@@ -82,3 +82,22 @@ describe("dispatch ticket presentation", () => {
     expect(html).toContain("Mouvement 1 sur 2");
   });
 });
+
+
+it("ne présente pas un solde inconnu comme zéro et conserve les coordonnées du mouvement", () => {
+  const movement = { ...row("contact", now), client: "Client Test", phone: "0612345678", balance: undefined };
+  const html = renderToStaticMarkup(createElement(DispatchTicket, { rows: [movement], now, lang: "fr", counts: [0, 1, 0], partial: false, onOpen: () => {}, agenda: null }));
+  expect(html).toContain('href="tel:0612345678"');
+  expect(html).toContain('href="https://wa.me/212612345678?text=');
+  expect(html).not.toContain("0 MAD");
+  expect(html).toContain("Ouvrir la réservation");
+});
+
+it("ne fabrique pas une heure lorsque la date d’un mouvement est invalide", () => {
+  const unknown = row("unknown-time", "");
+  expect(rankDispatchMovements([unknown], now)).toEqual([]);
+  const html = renderToStaticMarkup(createElement(DispatchTicket, { rows: [unknown], now, lang: "fr", counts: [0, 1, 0], partial: true, onOpen: () => {}, agenda: null }));
+  expect(html).toContain("Aperçu incomplet");
+  expect(html).not.toContain("00:00");
+  expect(html).not.toContain("Aucun mouvement aujourd’hui");
+});

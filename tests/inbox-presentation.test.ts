@@ -63,3 +63,23 @@ it.each([
 ] as const)("identifie le montant de l’action %s", (kind, label) => {
   expect(render({ kind, amount: 700 })).toContain(`<dt>${label}</dt><dd><bdi dir="ltr">700 MAD</bdi></dd>`);
 });
+
+it("sépare les boutons de détail et de navigation sans les imbriquer", () => {
+  const html = render();
+  expect(html).toContain('aria-expanded="false"');
+  expect(html).toContain('class="inbox-details-label"');
+  expect(html).toContain('class="inbox-open-label"');
+  expect(html).not.toMatch(/<button[^>]*>[^<]*<button/);
+});
+
+it("ne propose pas de navigation lorsque la destination n’est pas autorisée", () => {
+  const html = render({}, "fr", { onAction: undefined });
+  expect(html).toContain('class="inbox-details-label"');
+  expect(html).not.toContain('class="queue-open inbox-open"');
+});
+
+it("n’ajoute pas de divulgation vide", () => {
+  const html = render({ kind: "maintenance", title: "Véhicule", detail: "", amount: undefined });
+  expect(html).not.toContain('class="inbox-summary"');
+  expect(html).toContain('class="queue-open inbox-open"');
+});

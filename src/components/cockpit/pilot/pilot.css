@@ -251,18 +251,18 @@
 .gantt .scheduler-filter[aria-pressed=true] { color:var(--ds-ink); background:var(--ds-tint); box-shadow:inset 0 -2px var(--booking-edge,var(--lower-focus)); border-radius:5px 5px 0 0 }
 
 /* Booking tokens also apply in the portaled detail, outside the dashboard. */
-:is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=late] { --booking-edge:#b64551; --booking-bg:#f9e6e9; --booking-ink:#70242e }
-:is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=pending] { --booking-edge:#a76217; --booking-bg:#f9eed9; --booking-ink:#674213 }
-:is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=rented] { --booking-edge:#3c72b0; --booking-bg:#e4eefb; --booking-ink:#224c7e }
-:is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=reserved] { --booking-edge:#7653ae; --booking-bg:#eee7fa; --booking-ink:#533787 }
-:is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=unavailable] { --booking-edge:#727c8b; --booking-bg:#ebedf1; --booking-ink:#3e4756 }
-:is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=completed] { --booking-edge:#8992a0; --booking-bg:#f3f4f6; --booking-ink:#465262 }
-:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=late] { --booking-edge:#fa8693; --booking-bg:#40282e; --booking-ink:#ffc0c9 }
-:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=pending] { --booking-edge:#ecab60; --booking-bg:#3b3025; --booking-ink:#ffd398 }
-:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=rented] { --booking-edge:#78b4fa; --booking-bg:#233549; --booking-ink:#c0dcff }
-:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=reserved] { --booking-edge:#b69bea; --booking-bg:#352b48; --booking-ink:#e2d2ff }
-:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=unavailable] { --booking-edge:#8996a9; --booking-bg:#2a303a; --booking-ink:#d8e0ec }
-:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status)[data-legend=completed] { --booking-edge:#8996a9; --booking-bg:#252a32; --booking-ink:#c5cedc }
+:is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=late] { --booking-edge:#b64551; --booking-bg:#f9e6e9; --booking-ink:#70242e }
+:is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=pending] { --booking-edge:#a76217; --booking-bg:#f9eed9; --booking-ink:#674213 }
+:is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=rented] { --booking-edge:#3c72b0; --booking-bg:#e4eefb; --booking-ink:#224c7e }
+:is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=reserved] { --booking-edge:#7653ae; --booking-bg:#eee7fa; --booking-ink:#533787 }
+:is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=unavailable] { --booking-edge:#727c8b; --booking-bg:#ebedf1; --booking-ink:#3e4756 }
+:is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=completed] { --booking-edge:#8992a0; --booking-bg:#f3f4f6; --booking-ink:#465262 }
+:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=late] { --booking-edge:#fa8693; --booking-bg:#40282e; --booking-ink:#ffc0c9 }
+:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=pending] { --booking-edge:#ecab60; --booking-bg:#3b3025; --booking-ink:#ffd398 }
+:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=rented] { --booking-edge:#78b4fa; --booking-bg:#233549; --booking-ink:#c0dcff }
+:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=reserved] { --booking-edge:#b69bea; --booking-bg:#352b48; --booking-ink:#e2d2ff }
+:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=unavailable] { --booking-edge:#8996a9; --booking-bg:#2a303a; --booking-ink:#d8e0ec }
+:is(.midnight,.dark) :is(.gantt-bar,.scheduler-filter,.gantt-detail-status,.mobile-timeline-bar)[data-legend=completed] { --booking-edge:#8996a9; --booking-bg:#252a32; --booking-ink:#c5cedc }
 
 .gantt-scroll { --gantt-id:clamp(212px,16vw,248px); scroll-padding-inline-start:var(--gantt-id); overflow-x:auto; overscroll-behavior-inline:contain; border-block:1px solid var(--ds-line) }
 .gantt-grid { --gantt-bar-height:40px; min-width:calc(var(--gantt-id) + 7 * 102px) }
@@ -760,3 +760,86 @@ button.pilot-collection-row:hover, .pilot-collection-link { text-decoration: und
 
 .cockpit-finance-disclosure > summary { cursor: pointer; padding: .75rem 1rem; font-weight: 600; }
 .cockpit-finance-disclosure .finance-mini { box-shadow: none; }
+
+/* Phone planning shares the scheduler's data and status tokens. */
+.mobile-planning { display:grid; gap:12px; min-width:0; color:var(--ds-ink) }
+.mobile-planning-head,.mobile-week-heading,.mobile-planning-shortcuts,.mobile-planning-search { display:flex; align-items:center; gap:8px; min-width:0 }
+.mobile-planning-head > div { flex:1; min-width:0 }
+.pilot-root .mobile-planning-head h2 { margin:0; font:var(--section-title); font-size:18px; line-height:1.25 }
+.mobile-planning-head p,.mobile-planning-scope,.mobile-filter-options p { color:var(--ds-muted); font-size:12px; line-height:1.4 }
+.mobile-planning-icon,.mobile-planning-more summary,.mobile-planning-filter { display:grid; place-items:center; flex:none; width:48px; min-height:48px; border:1px solid var(--ds-line); border-radius:10px; color:var(--ds-ink) }
+.mobile-planning-more { position:relative; flex:none }
+.mobile-planning-more summary { list-style:none; font-size:20px; font-weight:700; cursor:pointer }
+.mobile-planning-more summary::-webkit-details-marker { display:none }
+.mobile-planning-more summary::after { display:none }
+.mobile-planning-more > div { position:absolute; z-index:12; inset-inline-end:0; top:calc(100% + 4px); display:grid; width:210px; padding:6px; border:1px solid var(--ds-line); border-radius:10px; background:var(--ds-surface); box-shadow:var(--panel-popover) }
+.mobile-planning-more button { display:flex; align-items:center; gap:8px; text-align:start; padding:8px; border-radius:7px; font-size:13px }
+.mobile-planning-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:4px; border-radius:12px; background:var(--ds-tint) }
+.mobile-planning-modes button { min-width:0; border-radius:9px; font-size:13px; font-weight:700; color:var(--ds-muted) }
+.mobile-planning-modes button[aria-pressed=true] { background:var(--ds-surface); color:var(--ds-ink); box-shadow:0 1px 3px #0002 }
+.mobile-week-heading { justify-content:space-between; gap:3px }
+.mobile-week-heading strong { flex:1; min-width:0; text-align:center; font-size:13px; line-height:1.3; font-variant-numeric:tabular-nums }
+.mobile-week-heading button { display:grid; place-items:center; flex:none; min-width:40px; padding:0 4px; border-radius:8px; font-size:12px; font-weight:700 }
+.mobile-week-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px }
+.mobile-week-days button { display:grid; justify-items:center; align-content:center; gap:2px; min-width:0; padding:4px 1px; border-radius:9px; color:var(--ds-ink); font-variant-numeric:tabular-nums }
+.mobile-week-days button span { font-size:11px; color:var(--ds-muted) }
+.mobile-week-days button bdi { font-size:16px; font-weight:750; line-height:1.1 }
+.mobile-week-days button[aria-pressed=true] { background:var(--garage-lime); color:#151719 }
+.mobile-week-days button[aria-pressed=true] span { color:#344115 }
+.mobile-week-days button i { width:4px; height:4px; border-radius:50%; background:currentColor }
+.mobile-planning-shortcuts { flex-wrap:wrap; border-block-start:1px solid var(--ds-line); padding-block-start:4px }
+.mobile-date-picker,.mobile-availability { position:relative; display:inline-flex; align-items:center; gap:6px; min-height:48px; min-width:0; padding:0 6px; color:var(--pilot-plot); font-size:12px; font-weight:700 }
+.mobile-date-picker input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+.mobile-date-picker:focus-within { outline:2px solid var(--lower-focus); outline-offset:2px; border-radius:5px }
+.mobile-availability { margin-inline-start:auto }
+.mobile-planning-search > div { display:flex; align-items:center; flex:1; min-width:0; gap:7px; padding-inline:10px; border:1px solid var(--ds-line); border-radius:10px; background:var(--ds-tint) }
+.mobile-planning-search input { min-width:0; width:100%; min-height:48px; background:transparent; font-size:13px; color:var(--ds-ink) }
+.mobile-planning-search > div > button { display:grid; place-items:center; flex:none; width:36px }
+.mobile-planning-filter[data-active] { border-color:var(--lower-focus); background:var(--lower-selected) }
+.mobile-planning-scope { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 8px }
+.mobile-planning-scope small { font-size:12px }
+.mobile-daily-agenda,.mobile-vehicle-groups { display:grid; gap:12px }
+.mobile-daily-agenda > h3 { margin:0; color:var(--ds-ink); font-size:15px; font-weight:750; text-transform:capitalize }
+.mobile-day-summary { display:flex; gap:18px; padding-block:7px; border-block:1px solid var(--ds-line); color:var(--ds-muted); font-size:12px }
+.mobile-day-summary span { display:flex; align-items:center; gap:6px }
+.mobile-day-summary bdi { color:var(--ds-ink); font-size:15px; font-weight:750 }
+.mobile-event-group h4 { display:flex; align-items:center; gap:7px; margin:0; padding-block:6px; color:var(--ds-ink); font-size:13px; font-weight:750 }
+.mobile-event-group h4 span { color:var(--ds-muted); font-size:12px; font-weight:600 }
+.mobile-planning-event { display:grid; grid-template-columns:43px minmax(0,1fr) 16px; align-items:center; gap:8px; width:100%; min-width:0; padding:9px 2px; border-block-start:1px solid var(--ds-line); text-align:start; color:var(--ds-ink) }
+.mobile-planning-event:not([data-clock]) { grid-template-columns:minmax(0,1fr) 16px }
+.mobile-event-time { align-self:start; font-size:13px; font-weight:750; font-variant-numeric:tabular-nums }
+.mobile-event-body { display:flex; align-items:center; flex-wrap:wrap; gap:4px 7px; min-width:0; font-size:13px; line-height:1.35 }
+.mobile-event-body strong { flex:1 1 auto; min-width:0; font-size:14px; overflow-wrap:anywhere }
+.mobile-event-body > span:last-child { flex-basis:100%; color:var(--ds-muted); font-size:12px }
+.mobile-planning-empty { margin:0; padding:14px 0; color:var(--ds-muted); font-size:13px; line-height:1.5 }
+.mobile-category { display:flex; align-items:center; gap:8px; width:100%; padding:5px 0; border-block-end:1px solid var(--ds-line); text-align:start; font-size:14px; font-weight:750 }
+.mobile-category span { flex:1; min-width:0 }
+.mobile-category bdi { color:var(--ds-muted); font-size:12px }
+.mobile-category[aria-expanded=false] svg { rotate:-90deg }
+[dir=rtl] .mobile-category[aria-expanded=false] svg { rotate:90deg }
+.mobile-vehicle-row { border-block-end:1px solid var(--ds-line) }
+.mobile-vehicle-summary { display:grid; gap:8px; width:100%; min-width:0; padding:10px 0; text-align:start; color:var(--ds-ink) }
+.mobile-vehicle-title { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; min-width:0 }
+.mobile-vehicle-title strong { font-size:14px; overflow-wrap:anywhere }
+.mobile-vehicle-timeline { display:grid; gap:5px; width:100%; min-width:0; font-variant-numeric:tabular-nums }
+.mobile-timeline-days,.mobile-timeline-lanes { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px }
+.mobile-timeline-days { color:var(--ds-muted); text-align:center; font-size:11px }
+.mobile-timeline-days bdi[data-selected] { border-block-end:2px solid var(--lower-focus); color:var(--ds-ink); font-weight:750 }
+.mobile-timeline-days bdi[data-today]:not([data-selected]) { text-decoration:underline; text-decoration-color:var(--lower-focus); text-underline-offset:2px }
+.mobile-timeline-lanes { min-height:8px; border-radius:4px; background:var(--ds-tint) }
+.mobile-timeline-bar { min-width:0; border-radius:3px; background:var(--booking-edge,#77828f); opacity:.8 }
+.mobile-timeline-bar[data-start] { border-inline-start:2px solid var(--ds-ink) }
+.mobile-timeline-bar[data-end] { border-inline-end:2px solid var(--ds-ink) }
+.mobile-vehicle-more { display:flex; flex-wrap:wrap; align-items:center; gap:4px; color:var(--ds-muted); font-size:12px }
+.mobile-vehicle-summary[aria-expanded=true] .mobile-vehicle-more svg { rotate:180deg }
+.mobile-vehicle-events { padding-inline:6px; border-inline-start:2px solid var(--ds-line) }
+.mobile-vehicle-events p { padding:8px; color:var(--ds-muted); font-size:12px }
+.mobile-planning-expand { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; border-block-start:1px solid var(--ds-line); color:var(--pilot-plot); font-size:13px; font-weight:700 }
+.gantt-mobile-return { display:flex; align-items:center; min-height:48px; color:var(--pilot-plot); font-size:13px; font-weight:700 }
+.mobile-planning-sheet { --ds-surface:var(--mobile-group); --ds-ink:var(--mobile-sheet-ink); --ds-muted:var(--mobile-sheet-muted); --ds-line:var(--mobile-sheet-line); color:var(--mobile-sheet-ink) }
+.mobile-planning-sheet .mobile-sheet-body { padding-block-start:6px }
+.mobile-filter-options { display:grid; gap:6px }
+.mobile-filter-options > button { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border:1px solid var(--mobile-sheet-line); border-radius:10px; text-align:start; font-size:13px }
+.mobile-filter-options > button[aria-pressed=true] { border-color:var(--mobile-focus); background:var(--mobile-sheet-hover) }
+.mobile-filter-options > button:disabled { opacity:.6 }
+.mobile-filter-options .mobile-filter-done { justify-content:center; margin-block-start:4px; background:var(--mobile-sheet-ink); color:var(--mobile-sheet-surface); font-weight:700 }

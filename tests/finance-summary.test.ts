@@ -12,13 +12,13 @@ vi.mock("@/components/cockpit/workspace.css", () => ({}));
 vi.mock("@/components/cockpit/pilot/pilot.css", () => ({}));
 vi.mock("@/components/cockpit/operational-panels.css", () => ({}));
 
-function render(overrides: Partial<KpiData>, source: "demo" | "live" = "demo") {
+function render(overrides: Partial<KpiData>, source: "demo" | "live" = "demo", mobile = false) {
   const snapshot = buildDemoSnapshot({}, "month", new Date("2026-12-03T14:00:00Z"));
   snapshot.source = source;
   const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue")!;
   Object.assign(revenue, { value: 1500, spark: [100, 1100, 300], prevSpark: undefined, prevTotal: undefined, delta: undefined }, overrides);
   if (revenue.prevTotal != null) revenue.delta = comparableDelta(revenue.value, revenue.prevTotal) ?? undefined;
-  return renderToStaticMarkup(createElement(FinanceSummary, { snapshot, lang: "fr", onOpen() {} }));
+  return renderToStaticMarkup(createElement(FinanceSummary, { snapshot, lang: "fr", mobile, onOpen() {} }));
 }
 
 describe("dashboard financial analysis", () => {
@@ -80,6 +80,36 @@ describe("dashboard financial analysis", () => {
     expect(html).toContain(formatMAD(6_000_000));
     expect(html).toContain(formatMAD(10_000_000));
     expect(html).toContain("+20\u00a0%");
+  });
+
+  it("shows chronological activity only for a complete actual daily series", () => {
+    const complete = render({ value: 1100, spark: [100, 0, 1000] }, "demo", true);
+    expect(complete).toContain('class="finance-activity"');
+    expect(complete.match(/data-value="positive"/g)).toHaveLength(2);
+    expect(complete.match(/data-value="zero"/g)).toHaveLength(1);
+    const correction = render({ value: 1090, spark: [100, -10, 1000] }, "demo", true);
+    expect(correction.match(/data-value="negative"/g)).toHaveLength(1);
+    expect(correction).toContain("1 jour à montant négatif");
+    const incomplete = render({ value: 1500, spark: [100, 200] }, "demo", true);
+    expect(incomplete).toContain("Série journalière incomplète");
+    expect(incomplete).not.toContain('class="finance-activity"');
+    expect(incomplete).toContain("Meilleure journée</dt><dd><bdi>—");
+  });
+
+  it("does not create a comparison curve from a previous aggregate alone on mobile", () => {
+    const html = render({ prevTotal: 1200, prevSpark: undefined }, "demo", true);
+    expect(html).toContain(formatMAD(1200));
+    expect(html).toContain("Historique comparatif indisponible");
+    expect(html).not.toContain('class="finance-line-previous"');
+  });
+
+  it("keeps an aggregate without inventing a mobile chart or daily activity", () => {
+    const html = render({ value: 1500, spark: null }, "demo", true);
+    expect(html).toContain("1\u00a0500<small> MAD</small>");
+    expect(html).toContain("Aucune série journalière");
+    expect(html).not.toContain('role="slider"');
+    expect(html).not.toContain('class="finance-activity"');
+    expect(html).not.toContain("finance-table-toggle");
   });
 });
 

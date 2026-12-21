@@ -18,6 +18,8 @@ import {
   type FleetPlanningRow, type GanttLegendKey, type PlanningCalendar, type PlanningSegment, type PlanningTone, type PlanningVehicle,
 } from "@/lib/cockpit/fleet-planning";
 import { MoroccanPlate } from "./pilot/moroccan-plate";
+import { MobileFleetPlanning } from "./mobile-fleet-planning";
+import { daysDiff } from "@/lib/cockpit/dashboard-period";
 
 const labels: Record<PlanningTone, Record<Locale, string>> = {
   free: { fr: "Disponible", ar: "متاحة" },
@@ -80,6 +82,15 @@ export function filterPlanningVehicles(rows: FleetPlanningRow[], searchQuery: st
   return { filteredRows, counts, total: matches.length };
 }
 
+const phoneQuery = "(max-width: 600px)";
+function subscribePhone(notify: () => void) {
+  const media = window.matchMedia(phoneQuery);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+function phoneSnapshot() { return window.matchMedia(phoneQuery).matches; }
+function serverPhoneSnapshot() { return false; }
+
 type Drag = { rowId: string; anchor: number; current: number };
 type PlanningResponse = { query: string; asOf: string; payload: { vehicles: PlanningVehicle[]; calendar: PlanningCalendar } | null };
 
@@ -88,13 +99,18 @@ export function planningResponseState(response: PlanningResponse | undefined, qu
   return { payload, revalidating: live && allowed && payload != null && response?.asOf !== now };
 }
 
-export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpenReservation, onReserve, onVehicles }: {
+export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpenReservation, onReserve, onVehicles, onAvailabilitySearch, availabilityAnchor }: {
   now: string; lang: Locale; live: boolean; allowed: boolean; preview: PlanningRow[]; onOpen: () => void;
   onOpenReservation?: (id: string) => void;
   /** Création pré-remplie (véhicule + dates) depuis un glisser sur des cases libres. */
   onVehicles?: (vehicles: readonly PlanningVehicle[]) => void;
   onReserve?: (vehicleId: string, dates: AvailabilityDates) => void;
+  onAvailabilitySearch?: (dates: AvailabilityDates) => void;
+  availabilityAnchor?: string;
 }) {
+  const phone = React.useSyncExternalStore(subscribePhone, phoneSnapshot, serverPhoneSnapshot);
+  const [mobileMode, setMobileMode] = React.useState<"day" | "vehicle" | "grid">("day");
+  const [selectedDay, setSelectedDay] = React.useState(0);
   const [week, setWeek] = React.useState(0);
   const requestedWeek = React.useRef<number | null>(null);
   const [revealedCategory, setRevealedCategory] = React.useState<string>();
@@ -192,8 +208,9 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
   const eventFor = (segment: PlanningSegment) => reservations.get(segment.id)
     ?? (segment.id.startsWith("late-") ? reservations.get(segment.id.slice(5)) : undefined);
   const dateTime = (instant: string) => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(instant)) return summary.format(date(instant));
     const time = new Date(instant);
-    return `${eventDate.format(time)} · ${eventClock.format(time)}`;
+    return Number.isFinite(time.getTime()) ? `${eventDate.format(time)} · ${eventClock.format(time)}` : "—";
   };
   const bookingRange = (start: string, end: string) => {
     const from = new Date(start), to = new Date(end);
@@ -259,7 +276,14 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
     return () => { unsubscribe(); cancel(); };
   }, [week, loading, payload]);
 
-  const changeWeek = (offset: number) => { requestedWeek.current = offset; setWeek(offset); setOpened(null); setDrag(null); setRefused(null); };
+  const changeWeek = (offset: number) => { requestedWeek.current = offset; setWeek(offset); setSelectedDay(0); setOpened(null); setDrag(null); setRefused(null); };
+  const pickMobileDate = (key: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !Number.isFinite(+date(key))) return;
+    const difference = daysDiff(date(today), date(key));
+    const offset = Math.floor(difference / 7);
+    changeWeek(offset);
+    setSelectedDay(difference - offset * 7);
+  };
   const selectStatus = (status: GanttLegendKey | null) => {
     setLegendFilter(status);
     setExpanded(false);
@@ -342,7 +366,8 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
   const pct = (n: number) => `${(n / keys.length) * 100}%`;
   const period = summary.formatRange(date(keys[0]), date(keys[6]));
   // A refresh may replace or withdraw a booking while its popover is open.
-  const selectedRow = selection && visibleRows.find(row => row.id === selection.rowId);
+  const selectableRows = phone && mobileMode === "day" ? groups.flatMap(group => group.rows) : visibleRows;
+  const selectedRow = selection && selectableRows.find(row => row.id === selection.rowId);
   const selectedSegment = selectedRow && selectedRow.segments.find(segment => segment.id === selection.segmentId);
   const opened = selectedRow && selectedSegment ? { row: selectedRow, segment: selectedSegment } : null;
   if (selection && !opened) setOpened(null);
@@ -360,6 +385,20 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
 
   return (
     <section className="gantt" data-density={dense ? "compact" : "comfort"} aria-labelledby="fleet-planning-title" aria-busy={loading || revalidating || undefined} dir={direction}>
+      {phone && mobileMode !== "grid" ? <MobileFleetPlanning
+        lang={lang} keys={keys} today={today} selectedDay={selectedDay} period={period}
+        rows={rows} filteredRows={filteredRows} groups={groups} counts={counts} legendFilter={legendFilter} labels={legendLabels}
+        search={searchQuery} expanded={expanded} remaining={remaining} collapsed={collapsed}
+        loading={loading} restricted={live && !allowed} failed={payload === null} revalidating={revalidating}
+        mode={mobileMode} onMode={mode => { setOpened(null); setMobileMode(mode); }}
+        onSelectDay={index => { setOpened(null); setSelectedDay(index); }} onWeek={changeWeek} week={week} onPickDate={pickMobileDate}
+        onSearch={query => { setSearchQuery(query); selectStatus(legendFilter); }} onStatus={selectStatus} onReset={resetFilters}
+        onExpanded={() => setExpanded(value => !value)} onCategory={toggleCategory} onOpen={onOpen} onGrid={() => { setOpened(null); setMobileMode("grid"); }}
+        onExport={exportCsv} onRetry={() => setRetry(value => value + 1)} onAvailability={onAvailabilitySearch} availabilityAnchor={availabilityAnchor}
+        onSegment={openSegment} eventFor={eventFor} segmentStatus={segmentStatus} segmentLabel={segmentLabel} range={range}
+        categoryLabel={category => category ? CATEGORY_LABELS[category]?.[lang] ?? category : tx("Sans catégorie", "بدون فئة")}
+      /> : <>
+      {phone && <button type="button" className="gantt-mobile-return" onClick={() => { setOpened(null); setMobileMode("day"); }}>{tx("Retour à l’agenda", "العودة إلى الأجندة")}</button>}
       <header className="gantt-head">
         <div className="gantt-heading">
           <h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte", "تخطيط الأسطول")}</h2>
@@ -557,11 +596,12 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
         </footer>
       </>}
 
+      </>}
       <div ref={setOverlayHost} />
-      <Popover open={opened !== null} onOpenChange={open => { if (!open) setOpened(null); }}>
+      <Popover modal={phone} open={opened !== null} onOpenChange={open => { if (!open) setOpened(null); }}>
         {opened && <PopoverAnchor virtualRef={returnFocusRef} />}
         <PopoverContent id={detailId} aria-labelledby={`${detailId}-title`} dir={direction} className="gantt-detail" collisionPadding={12} sideOffset={8}
-          onInteractOutside={() => { restoreFocusRef.current = false; }}
+          onInteractOutside={() => { if (!phone) restoreFocusRef.current = false; }}
           onCloseAutoFocus={event => {
             event.preventDefault();
             if (restoreFocusRef.current && returnFocusRef.current?.isConnected) returnFocusRef.current.focus();

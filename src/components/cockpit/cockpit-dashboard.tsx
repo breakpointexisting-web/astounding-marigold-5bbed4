@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import * as ActionPopover from "@radix-ui/react-popover";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { DispatchTicket } from "./dispatch-ticket";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { DashboardLoading } from "./dashboard-loading";
@@ -96,11 +97,19 @@ const movementTabs = Object.keys(MOVEMENT_TABS) as MovementTab[];
 
 const ACTION_LIMIT = 4;
 const MOVEMENT_LIMIT = 6;
+const mobileQuery = "(max-width: 600px)";
+function subscribeMobile(onChange: () => void) {
+  const media = window.matchMedia(mobileQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+function mobileSnapshot() { return window.matchMedia(mobileQuery).matches; }
+function serverMobileSnapshot() { return false; }
 const PERIOD_KEYS: DashboardPeriodKey[] = ["month", "previous", "week"];
 
 function focusRegisterAction(list: HTMLUListElement | null, actionId: string) {
   const row = Array.from(list?.children ?? []).find((element) => element.getAttribute("data-action-id") === actionId);
-  const button = row?.querySelector<HTMLButtonElement>(".queue-open");
+  const button = row?.querySelector<HTMLButtonElement>(".queue-open") ?? row?.querySelector<HTMLButtonElement>(".inbox-summary");
   if (!button) return false;
   button.focus({ preventScroll: true });
   button.scrollIntoView({ block: "center", behavior: "instant" });
@@ -174,6 +183,14 @@ export function CockpitDashboard({
   const pendingActionFocus = React.useRef<string>(null);
   const actionSearchRef = React.useRef<HTMLInputElement>(null);
   const [actionFiltersOpen, setActionFiltersOpen] = React.useState(false);
+  const isMobile = React.useSyncExternalStore(subscribeMobile, mobileSnapshot, serverMobileSnapshot);
+  const filterTitleRef = React.useRef<HTMLHeadingElement>(null);
+  React.useEffect(() => {
+    const media = window.matchMedia(mobileQuery);
+    const close = () => setActionFiltersOpen(false);
+    media.addEventListener("change", close);
+    return () => media.removeEventListener("change", close);
+  }, []);
   const movementSearchRef = React.useRef<HTMLInputElement>(null);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
 
@@ -420,8 +437,13 @@ export function CockpitDashboard({
   const active = snapshot.kpis.find(kpi => kpi.id === "active");
   const finances = (
     <>
-      {revenue && <FinanceSummary presentation={financialPresentation} snapshot={snapshot} lang={lang} onOpen={financeDetail ? undefined : onFinances}
-        periodControl={<select aria-label={fr ? "Période financière" : "الفترة المالية"} value={periodKey}
+      {revenue && <FinanceSummary presentation={financialPresentation} snapshot={snapshot} lang={lang} mobile={isMobile && !financeDetail} onOpen={financeDetail ? undefined : onFinances}
+        periodControl={isMobile && !financeDetail ? <div className="finance-period-mobile" role="group" aria-label={fr ? "Période financière" : "الفترة المالية"}>
+          {periodLabels.map(({ key, label }) => <button type="button" key={key} aria-pressed={key === periodKey} aria-label={label}
+            onClick={() => updateDashboardUrl({ period: key })}>
+            {key === "month" ? (fr ? "Ce mois" : "هذا الشهر") : key === "previous" ? (fr ? "Mois préc." : "الشهر الماضي") : (fr ? "7 jours" : "7 أيام")}
+          </button>)}
+        </div> : <select aria-label={fr ? "Période financière" : "الفترة المالية"} value={periodKey}
           onChange={event => updateDashboardUrl({ period: parseDashboardPeriod(event.target.value) })}>
           {periodLabels.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
         </select>} />}
@@ -492,39 +514,39 @@ export function CockpitDashboard({
       {finances}
     </div>
   );
-  return (
-    <div className="pilot-root" data-hierarchy={attention?.kind ?? "calm"} aria-busy={refreshing || undefined}>
-      {hero}
-      {billing && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
-        setBilling(false);
-        if (restoreFocus) requestAnimationFrame(() => {
-          if (billingReturnFocus.current?.isConnected) billingReturnFocus.current.focus();
-        });
-      }} onOpen={onOpenReservation} />}
-      <PilotKpis snapshot={snapshot} lang={lang}
-        access={{ fleet: canNavigate("vehicles"), reservations: canNavigate("reservations"), invoices: canNavigate("invoices") }}
-        onInvoices={canNavigate("invoices") ? () => onNavigate("invoices") : undefined}
-        onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
-        onAvailabilitySearch={onAvailabilitySearch}
-        onCollections={canNavigate("invoices") ? scope => onNavigate("invoices", { kind: "collections", scope }) : undefined}
-        onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
-          billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-          setBilling(true);
-        } : undefined} />
-      <div className="shift-grid-primary">
-        <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox">
-          <header className="shift-section">
-            <h2 id="ck-actions-title" tabIndex={-1}>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</h2>
-            <strong role="status" dir="ltr">{formatCount(actions.length)}</strong>
-          {actions.length > 0 && (
-            <ActionPopover.Root open={actionFiltersOpen} onOpenChange={setActionFiltersOpen}>
-              <ActionPopover.Trigger className="queue-filter-trigger" data-filtered={hasActiveActionFilters}>
-                <SlidersHorizontal size={14} aria-hidden="true" />
-                {hasActiveActionFilters ? (lang === "fr" ? "Filtres actifs" : "فلاتر نشطة") : (lang === "fr" ? "Filtres" : "الفلاتر")}
-                <ChevronDown size={14} aria-hidden="true" /></ActionPopover.Trigger>
-              <ActionPopover.Content className="shift-action-toolbar queue-controls" align={lang === "ar" ? "start" : "end"}
-                sideOffset={8} collisionPadding={12} aria-label={lang === "fr" ? "Filtres des actions" : "فلاتر الإجراءات"}
-                onOpenAutoFocus={event => { event.preventDefault(); actionSearchRef.current?.focus(); }}>
+  const actionFilterTrigger = <>
+    <SlidersHorizontal size={16} aria-hidden="true" />
+    <span className="queue-filter-label">{hasActiveActionFilters ? (lang === "fr" ? "Filtres actifs" : "فلاتر نشطة") : (lang === "fr" ? "Filtres" : "الفلاتر")}</span>
+    <ChevronDown className="queue-filter-chevron" size={14} aria-hidden="true" />
+  </>;
+  const actionSearch = <>
+                <div className="shift-search-field">
+                  <Search size={14} aria-hidden="true" />
+                  <input
+                    ref={actionSearchRef}
+                    type="search"
+                    value={actionQuery}
+                    onChange={(event) => {
+                      setActionQuery(event.target.value);
+                      setActionsExpanded(false);
+                    }}
+                    placeholder={lang === "fr" ? "Véhicule, plaque ou dossier…" : "مركبة أو لوحة أو ملف…"}
+                    aria-label={lang === "fr" ? "Rechercher dans les actions à traiter" : "البحث في الإجراءات المطلوبة"}
+                  />
+                  {actionQuery && (
+                    <button
+                      type="button"
+                      className="shift-search-clear"
+                      onClick={() => { setActionQuery(""); actionSearchRef.current?.focus(); }}
+                      aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
+                    >
+                      <X size={13} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+  </>;
+  const actionFilterControls = <>
+                {isMobile && actionSearch}
                 <p className="queue-filter-scope">{lang === "fr" ? "Totaux avant recherche" : "الإجماليات قبل البحث"}</p>
                 <div className="shift-pill-group" role="group" aria-label={lang === "fr" ? "Urgence" : "الأولوية"}>
                   {ACTION_URGENCIES.map((option) => (
@@ -553,30 +575,7 @@ export function CockpitDashboard({
                     </option>
                   ))}
                 </select>
-                <div className="shift-search-field">
-                  <Search size={14} aria-hidden="true" />
-                  <input
-                    ref={actionSearchRef}
-                    type="search"
-                    value={actionQuery}
-                    onChange={(event) => {
-                      setActionQuery(event.target.value);
-                      setActionsExpanded(false);
-                    }}
-                    placeholder={lang === "fr" ? "Véhicule, plaque ou dossier…" : "مركبة أو لوحة أو ملف…"}
-                    aria-label={lang === "fr" ? "Rechercher dans les actions à traiter" : "البحث في الإجراءات المطلوبة"}
-                  />
-                  {actionQuery && (
-                    <button
-                      type="button"
-                      className="shift-search-clear"
-                      onClick={() => { setActionQuery(""); actionSearchRef.current?.focus(); }}
-                      aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
-                    >
-                      <X size={13} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
+                {!isMobile && actionSearch}
                 {hasActiveActionFilters && (
                   <button
                     type="button"
@@ -587,104 +586,27 @@ export function CockpitDashboard({
                     <span>{lang === "fr" ? "Réinitialiser" : "إعادة الضبط"}</span>
                   </button>
                 )}
-              </ActionPopover.Content>
-            </ActionPopover.Root>
-          )}
-
-          </header>
-
-          {hasActionWarning && (
-            <p role="status" className="dispatch-data-notice mb-3">
-              {lang === "fr" ? "Liste partielle : certains dossiers sont indisponibles." : "القائمة غير مكتملة: بعض الملفات غير متاحة."}
-            </p>
-          )}
-
-          {filteredActions.length === 0 ? (
-            <div className="py-4">
-              <QueueMessage
-                clear={actions.length === 0 && !hasActionWarning && hasActionSources && !stale}
-                title={
-                  !hasActionSources ? (lang === "fr" ? "Accès aux actions restreint" : "الوصول إلى الإجراءات مقيّد")
-                    : stale && !actions.length ? (lang === "fr" ? "Données non actualisées" : "البيانات غير محدّثة")
-                    : actions.length
-                    ? lang === "fr"
-                      ? "Aucune action ne correspond à ces filtres"
-                      : "لا توجد إجراءات لهذا الفلتر"
-                    : hasActionWarning
-                      ? lang === "fr"
-                        ? "Dossiers indisponibles"
-                        : "الملفات غير متاحة"
-                      : lang === "fr"
-                        ? "Aucune action prioritaire"
-                        : "لا يلزم أي إجراء"
-                }
-                hint={
-                  actions.length
-                    ? lang === "fr"
-                      ? "Essayez un autre terme ou réinitialisez les filtres actifs."
-                      : "جرّب عبارة أخرى أو أعد ضبط الفلاتر النشطة."
-                    : !hasActionWarning && hasActionSources && !stale
-                      ? lang === "fr"
-                        ? "Aucun dossier ne demande votre attention pour le moment."
-                        : "ستظهر هنا الملفات التي تتطلب انتباهك."
-                      : undefined
-                }
-              />
-              {actions.length > 0 && hasActiveActionFilters && (
-                <div className="ops-empty-reset">
-                  <button type="button" className="shift-reset-btn" onClick={resetActionFilters}>
-                    <RotateCcw size={13} aria-hidden="true" />
-                    <span>{lang === "fr" ? "Réinitialiser les filtres" : "إعادة ضبط الفلاتر"}</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <ul ref={actionListRef} key={actionTab} className="shift-action-list" id="ck-queue-items">
-              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item, index) => {
-                const vehicle = item.kind === "late_return" ? returns.find(row => `ret-${row.id}` === item.id) : undefined;
-                const documentVehicle = item.kind === "document" && canLoadPlanning && snapshot.source === "live" ? planningVehicles.find(row => row.id === item.recordId) : undefined;
-                return <ActionItem
-                  key={item.id}
-                  item={item}
-                  reveal={index >= ACTION_LIMIT && filteredActions.length - ACTION_LIMIT <= 12}
-                  lang={lang}
-                  onAction={onAction}
-                  movement={vehicle}
-                  vehicle={vehicle ? { name: vehicle.vehicle, plate: vehicle.plate, photo: photosByPlate.get(vehicle.plate) }
-                    : documentVehicle ? { name: `${documentVehicle.brand} ${documentVehicle.model}`, plate: documentVehicle.plate, photo: documentVehicle } : undefined}
-                />;
-              })}
-            </ul>
-          )}
-
-          {actions.length > 0 && (
-            <div className="queue-timeline-footer">
-              <span role="status">{lang === "fr"
-                ? `${formatCount(visibleActionCount)} action${visibleActionCount === 1 ? "" : "s"} affichée${visibleActionCount === 1 ? "" : "s"} sur ${formatCount(filteredActions.length)}${hasActiveActionFilters ? " résultats" : ""}`
-                : `${formatCount(visibleActionCount)} من ${formatCount(filteredActions.length)} إجراءات`}</span>
-              {remainingActions > 0 && (
-                <button
-                  className="shift-show-more-btn"
-                  type="button"
-                  aria-expanded={actionsExpanded}
-                  aria-controls="ck-queue-items"
-                  onClick={event => {
-                    if (actionsExpanded) collapseActionsRef.current = event.currentTarget;
-                    setActionsExpanded(value => !value);
-                  }}
-                >
-                  <span>{actionsExpanded
-                    ? lang === "fr" ? "Réduire la liste" : "طي القائمة"
-                    : lang === "fr" ? (remainingActions === 1 ? "Voir l’autre action" : `Voir les ${formatCount(remainingActions)} autres actions`)
-                    : (remainingActions === 1 ? "عرض الإجراء الآخر" : `عرض ${formatCount(remainingActions)} إجراءات أخرى`)}</span>
-                  <ChevronDown size={16} aria-hidden="true" className={actionsExpanded ? "rotate-180" : undefined} />
-                </button>
-              )}
-            </div>
-          )}
-        </section>
-
+  </>;
+  return (
+    <div className="pilot-root" data-hierarchy={attention?.kind ?? "calm"} aria-busy={refreshing || undefined}>
+      {hero}
+      {billing && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
+        setBilling(false);
+        if (restoreFocus) requestAnimationFrame(() => {
+          if (billingReturnFocus.current?.isConnected) billingReturnFocus.current.focus();
+        });
+      }} onOpen={onOpenReservation} />}
+      <PilotKpis snapshot={snapshot} lang={lang}
+        access={{ fleet: canNavigate("vehicles"), reservations: canNavigate("reservations"), invoices: canNavigate("invoices") }}
+        onInvoices={canNavigate("invoices") ? () => onNavigate("invoices") : undefined}
+        onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
+        onAvailabilitySearch={onAvailabilitySearch}
+        onCollections={canNavigate("invoices") ? scope => onNavigate("invoices", { kind: "collections", scope }) : undefined}
+        onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
+          billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          setBilling(true);
+        } : undefined} />
+      {(!isMobile || hasActionSources || canSeeMovementDetails) && <div className="shift-grid-primary">
         {canSeeMovementDetails && (
           <section id="ck-activity" data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="dispatch-ticket-shell">
             <Sheet open={agendaOpen} onOpenChange={setAgendaOpen}>
@@ -895,7 +817,135 @@ export function CockpitDashboard({
           </section>
         )}
 
-      </div>
+        {(!isMobile || hasActionSources) && <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox">
+          <header className="shift-section">
+            <h2 id="ck-actions-title" tabIndex={-1}>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</h2>
+            <strong role="status" dir="ltr">{formatCount(actions.length)}</strong>
+          {actions.length > 0 && (isMobile ? (
+              <DialogPrimitive.Root open={actionFiltersOpen} onOpenChange={setActionFiltersOpen}>
+                <DialogPrimitive.Trigger className="queue-filter-trigger" data-filtered={hasActiveActionFilters}>
+                  {actionFilterTrigger}
+                </DialogPrimitive.Trigger>
+                <DialogPrimitive.Portal>
+                  <DialogPrimitive.Overlay className="mobile-sheet-overlay" />
+                  <DialogPrimitive.Content className="mobile-sheet mobile-filter-sheet" dir={lang === "ar" ? "rtl" : "ltr"}
+                    aria-describedby={undefined} onOpenAutoFocus={event => { event.preventDefault(); filterTitleRef.current?.focus(); }}>
+                    <div className="mobile-sheet-heading">
+                      <DialogPrimitive.Title ref={filterTitleRef} tabIndex={-1}>{lang === "fr" ? "Filtres des actions" : "فلاتر الإجراءات"}</DialogPrimitive.Title>
+                      <DialogPrimitive.Close className="mobile-sheet-close" aria-label={lang === "fr" ? "Fermer" : "إغلاق"}>×</DialogPrimitive.Close>
+                    </div>
+                    <div className="mobile-sheet-body queue-controls">{actionFilterControls}</div>
+                  </DialogPrimitive.Content>
+                </DialogPrimitive.Portal>
+              </DialogPrimitive.Root>
+            ) : (
+              <ActionPopover.Root open={actionFiltersOpen} onOpenChange={setActionFiltersOpen}>
+                <ActionPopover.Trigger className="queue-filter-trigger" data-filtered={hasActiveActionFilters}>
+                  {actionFilterTrigger}
+                </ActionPopover.Trigger>
+                <ActionPopover.Content className="shift-action-toolbar queue-controls" align={lang === "ar" ? "start" : "end"}
+                  sideOffset={8} collisionPadding={12} aria-label={lang === "fr" ? "Filtres des actions" : "فلاتر الإجراءات"}
+                  onOpenAutoFocus={event => { event.preventDefault(); actionSearchRef.current?.focus(); }}>
+                  {actionFilterControls}
+                </ActionPopover.Content>
+              </ActionPopover.Root>
+            ))}
+
+          </header>
+
+          {hasActionWarning && (
+            <p role="status" className="dispatch-data-notice mb-3">
+              {lang === "fr" ? "Liste partielle : certains dossiers sont indisponibles." : "القائمة غير مكتملة: بعض الملفات غير متاحة."}
+            </p>
+          )}
+
+          {filteredActions.length === 0 ? (
+            <div className="py-4">
+              <QueueMessage
+                clear={actions.length === 0 && !hasActionWarning && hasActionSources && !stale}
+                title={
+                  !hasActionSources ? (lang === "fr" ? "Accès aux actions restreint" : "الوصول إلى الإجراءات مقيّد")
+                    : stale && !actions.length ? (lang === "fr" ? "Données non actualisées" : "البيانات غير محدّثة")
+                    : actions.length
+                    ? lang === "fr"
+                      ? "Aucune action ne correspond à ces filtres"
+                      : "لا توجد إجراءات لهذا الفلتر"
+                    : hasActionWarning
+                      ? lang === "fr"
+                        ? "Dossiers indisponibles"
+                        : "الملفات غير متاحة"
+                      : lang === "fr"
+                        ? "Aucune action prioritaire"
+                        : "لا يلزم أي إجراء"
+                }
+                hint={
+                  actions.length
+                    ? lang === "fr"
+                      ? "Essayez un autre terme ou réinitialisez les filtres actifs."
+                      : "جرّب عبارة أخرى أو أعد ضبط الفلاتر النشطة."
+                    : !hasActionWarning && hasActionSources && !stale
+                      ? lang === "fr"
+                        ? "Aucun dossier ne demande votre attention pour le moment."
+                        : "ستظهر هنا الملفات التي تتطلب انتباهك."
+                      : undefined
+                }
+              />
+              {actions.length > 0 && hasActiveActionFilters && (
+                <div className="ops-empty-reset">
+                  <button type="button" className="shift-reset-btn" onClick={resetActionFilters}>
+                    <RotateCcw size={13} aria-hidden="true" />
+                    <span>{lang === "fr" ? "Réinitialiser les filtres" : "إعادة ضبط الفلاتر"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <ul ref={actionListRef} key={actionTab} className="shift-action-list" id="ck-queue-items">
+              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item, index) => {
+                const vehicle = item.kind === "late_return" ? returns.find(row => `ret-${row.id}` === item.id) : undefined;
+                const documentVehicle = item.kind === "document" && canLoadPlanning && snapshot.source === "live" ? planningVehicles.find(row => row.id === item.recordId) : undefined;
+                return <ActionItem
+                  key={item.id}
+                  item={item}
+                  reveal={index >= ACTION_LIMIT && filteredActions.length - ACTION_LIMIT <= 12}
+                  lang={lang}
+                  onAction={canNavigate(item.target) ? onAction : undefined}
+                  movement={vehicle}
+                  vehicle={vehicle ? { name: vehicle.vehicle, plate: vehicle.plate, photo: photosByPlate.get(vehicle.plate) }
+                    : documentVehicle ? { name: `${documentVehicle.brand} ${documentVehicle.model}`, plate: documentVehicle.plate, photo: documentVehicle } : undefined}
+                />;
+              })}
+            </ul>
+          )}
+
+          {actions.length > 0 && (
+            <div className="queue-timeline-footer">
+              <span role="status">{lang === "fr"
+                ? `${formatCount(visibleActionCount)} action${visibleActionCount === 1 ? "" : "s"} affichée${visibleActionCount === 1 ? "" : "s"} sur ${formatCount(filteredActions.length)}${hasActiveActionFilters ? " résultats" : ""}`
+                : `${formatCount(visibleActionCount)} من ${formatCount(filteredActions.length)} إجراءات`}</span>
+              {remainingActions > 0 && (
+                <button
+                  className="shift-show-more-btn"
+                  type="button"
+                  aria-expanded={actionsExpanded}
+                  aria-controls="ck-queue-items"
+                  onClick={event => {
+                    if (actionsExpanded) collapseActionsRef.current = event.currentTarget;
+                    setActionsExpanded(value => !value);
+                  }}
+                >
+                  <span>{actionsExpanded
+                    ? lang === "fr" ? "Réduire la liste" : "طي القائمة"
+                    : lang === "fr" ? (remainingActions === 1 ? "Voir l’autre action" : `Voir les ${formatCount(remainingActions)} autres actions`)
+                    : (remainingActions === 1 ? "عرض الإجراء الآخر" : `عرض ${formatCount(remainingActions)} إجراءات أخرى`)}</span>
+                  <ChevronDown size={16} aria-hidden="true" className={actionsExpanded ? "rotate-180" : undefined} />
+                </button>
+              )}
+            </div>
+          )}
+        </section>}
+
+      </div>}
       {canNavigate("calendar") && (
         <>
           <div className="shift-grid-planning" data-desk-target="fleet-planning-title">
@@ -911,6 +961,8 @@ export function CockpitDashboard({
                 onOpen={() => onNavigate("calendar")}
                 onOpenReservation={canNavigate("reservations") ? onOpenReservation : undefined}
                 onReserve={onReserveVehicle}
+                onAvailabilitySearch={onAvailabilitySearch}
+                availabilityAnchor={snapshot.source === "demo" && canNavigate("vehicles") ? "#pilot-kpi-available" : undefined}
               />
             </div>
           </div>
