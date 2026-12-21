@@ -42,8 +42,9 @@ describe("signal intégré au héros", () => {
 
   it("ne propose pas de navigation interdite ni de signal pendant le chargement ou l’erreur", () => {
     const header = hero(render(snapshot, { canNavigate: () => false }));
-    expect(header).toContain('data-attention="critical"');
+    expect(header).not.toContain('data-attention=');
     expect(header).not.toContain("Voir le dossier");
+    expect(header).not.toContain("véhicules disponibles");
     expect(hero(render(snapshot, { loading: true }))).not.toContain('data-attention=');
     expect(hero(render(snapshot, { error: true }))).not.toContain('data-attention=');
   });
@@ -89,4 +90,23 @@ describe("identité de l’alerte mobile", () => {
     expect(header).toContain("RES-TEST");
     expect(header).not.toContain("attention-mobile-subject");
   });
+});
+
+
+it("isole la plaque d’un retour en retard sans mouvement associé", () => {
+  const action = { ...snapshot.actions[0], id: "ret-unlinked", kind: "late_return" as const, severity: "critical" as const,
+    title: "Mercedes-Benz Classe C · 24680-ب-8" };
+  const header = hero(render({ ...snapshot, actions: [action], movements: { departures: [], returns: [] } }));
+  expect(header).toContain("Mercedes-Benz Classe C");
+  expect(header).toContain('dir="ltr" title="24680-ب-8"');
+  expect(header).toMatch(/>24680<\/span><span[^>]*>ب<\/span><span[^>]*>8<\/span>/);
+});
+
+
+it("n’affiche pas un retour détaillé sans accès aux clients", () => {
+  const action = snapshot.actions.find(item => item.kind === "late_return")!;
+  const data = { ...snapshot, actions: [action] };
+  const html = hero(render(data, { canNavigate: target => ["dashboard", "reservations", "vehicles"].includes(target) }));
+  expect(html).not.toContain('data-attention=');
+  expect(html).not.toContain("Retour de véhicule en retard");
 });

@@ -17,3 +17,9 @@ export function restoreNavigationAfterResize(event: Event, trigger?: HTMLElement
   const selector = window.matchMedia("(min-width: 1024px)").matches ? ".rail-collapse" : ".dispatch-mobile-menu";
   document.querySelector<HTMLElement>(selector)?.focus();
 }
+
+/** A relative viewport change while editing; toolbar changes and pinch zoom are not keyboards. */
+export function isKeyboardViewportOccluded(initialHeight: number, visibleHeight: number, scale: number): boolean {
+  if (scale !== 1 || initialHeight <= 0 || visibleHeight <= 0) return false;
+  return initialHeight - visibleHeight > Math.max(80, Math.min(180, initialHeight * 0.18));
+}

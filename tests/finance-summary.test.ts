@@ -140,3 +140,23 @@ describe("dashboard financial workspace", () => {
     expect(dashboard(true, false)).not.toContain("ck-collections-title");
   });
 });
+
+
+describe("présentation selon les droits", () => {
+  it("ne montre ni la flotte ni les réservations d’un instantané ancien à un profil factures", () => {
+    const snapshot = buildDemoSnapshot({}, "month", new Date("2026-12-19T14:00:00Z"));
+    const noop = () => {};
+    const html = renderToStaticMarkup(createElement(CockpitDashboard, {
+      snapshot, lang: "fr", financeDetail: true, canNavigate: tab => ["dashboard", "invoices", "clients"].includes(tab),
+      onNavigate: noop, onSummary: noop, onFinances: noop, onAction: noop,
+      onFleetStatus: noop, onMovementAction: noop, onOpenReservation: noop,
+    }));
+    expect(html).toContain("ck-collections-title");
+    expect(html).not.toContain('id="finance-mini-title"');
+    expect(html).not.toContain("daily-reading");
+    expect(html).not.toContain("period-comparison");
+    expect(html).not.toContain("Locations en cours");
+    expect(html).not.toContain("pilot-kpi-unbilled");
+    expect(html).not.toContain("véhicules disponibles");
+  });
+});

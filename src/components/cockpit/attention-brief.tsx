@@ -41,6 +41,7 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
   const subject = localized(item.title, lang);
   // Reuse the operational inbox interpretation of the existing action title.
   const departureIdentity = item.kind === "late_departure" ? inboxIdentity(item.kind, subject) : null;
+  const returnIdentity = item.kind === "late_return" ? inboxIdentity(item.kind, subject) : null;
   return <section className="attention-brief" data-attention={attention.kind} aria-labelledby="attention-title">
     <div className="attention-signal">
       <span className="attention-icon" aria-hidden="true"><TriangleAlert size={20} /></span>
@@ -52,7 +53,9 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
         ? <p className="attention-vehicle"><bdi>{linkedReturn.vehicle}</bdi> <PlateBadge plate={linkedReturn.plate} compact /> {linkedReturn.reference && <bdi className="attention-reference" dir="ltr">{linkedReturn.reference}</bdi>}</p>
         : departureIdentity?.plate && departureIdentity.reference
           ? <p className="attention-vehicle"><span className="attention-desktop-subject"><bdi>{subject}</bdi></span><span className="attention-mobile-subject"><bdi>{departureIdentity.name}</bdi> <PlateBadge plate={departureIdentity.plate} compact /> <bdi className="attention-reference" dir="ltr">{departureIdentity.reference}</bdi></span></p>
-          : <p className="attention-vehicle"><bdi>{subject}</bdi></p>}
+          : returnIdentity?.plate
+            ? <p className="attention-vehicle"><bdi>{returnIdentity.name}</bdi> <PlateBadge plate={returnIdentity.plate} compact /></p>
+            : <p className="attention-vehicle"><bdi>{subject}</bdi></p>}
     </div>
     {canNavigate(item.target) && <button type="button" onClick={() => onLocateAction(item)}><span className="attention-action-label">{fr ? "Voir le dossier" : "عرض الملف"}</span> <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>}
   </section>;

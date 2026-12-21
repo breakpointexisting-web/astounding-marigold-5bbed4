@@ -10,6 +10,28 @@
     box-shadow: 0 3px 12px rgb(0 0 0 / 20%);
   }
 
+  /* La fiche de réservation est portée hors de la coque ; elle reçoit ses propres rôles de surface. */
+  :root:is(.dark,.midnight) body:has(.dispatch-module[data-module]) [data-slot="dialog-content"][data-reservation-form] {
+    --dispatch-paper:#191d22; --dispatch-ink:#f4f6f8; --dispatch-line:#3a4149;
+    --surface-overlay:#191d22; --surface-card:#252a31; --foreground:#f4f6f8;
+    --ck-ink:#f4f6f8; --ck-text:#e2e7ed; --ck-muted:#bdc6d0; --ck-subtle:#bdc6d0;
+    --ds-ink:#f4f6f8; --ds-muted:#bdc6d0; --text-meta:#bdc6d0; --text-subtitle:#bdc6d0;
+    --ds-field-border:#59636f; --ds-field-placeholder:#bdc6d0; --line:#3a4149;
+    --arc-toolbar-wash:#252a31; color-scheme:dark;
+  }
+  :root:is(.dark,.midnight) body:has(.dispatch-module[data-module]) [data-slot="dialog-content"][data-reservation-form] > [data-slot="dialog-header"] {
+    background:#20252b; border-color:#3a4149;
+  }
+  :root:is(.dark,.midnight) body:has(.dispatch-shell) [data-slot="dialog-content"][data-reservation-form]
+    :is([data-slot="input"], [data-slot="select-trigger"]):not(:disabled):not([aria-disabled="true"]):not([aria-invalid="true"]):not(:focus-visible) {
+    background-color:#252a31; border-color:#59636f; color:#f4f6f8; box-shadow:none;
+  }
+
+  :root:is(.dark,.midnight) body:has(.dispatch-shell) [data-reservation-form] :is([data-slot="input"], [data-slot="select-trigger"]):focus-visible {
+    background-color:#252a31; color:#f4f6f8;
+  }
+  :root:is(.dark,.midnight) body:has(.dispatch-module[data-module]) [data-reservation-form] [data-slot="dialog-footer"] button[type="button"] { color:#f4f6f8; }
+
   /* Les volets et fiches sont rendus dans un portail en dehors du module. */
   body:has(.dispatch-shell) :is(.dispatch-module, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="filter-sheet-content"])
     :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], select:not([aria-hidden="true"]), .mobile-filter-control):not(:disabled):not([aria-disabled="true"]):not([aria-invalid="true"]):not(:focus-visible) {

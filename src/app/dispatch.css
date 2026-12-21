@@ -617,6 +617,11 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
 [data-dialog-layout="sections"] [data-slot="dialog-body"] {
   padding: var(--ui-dialog-inset, 1rem);
 }
+@media (max-width: 639px) {
+  [data-reservation-form] [data-slot="dialog-body"] { scroll-padding-block: 1rem; }
+  [data-reservation-form] :is(input, [data-slot="select-trigger"]) { min-block-size:48px; font-size:16px; scroll-margin-block:1rem; }
+  [data-reservation-form] [data-slot="dialog-footer"] { padding-block-end:calc(var(--ui-dialog-inset, 1rem) + env(safe-area-inset-bottom, 0px)); }
+}
 @media (min-width: 640px) {
   [data-dialog-layout="sections"] { --ui-dialog-inset: 1.25rem; }
 }

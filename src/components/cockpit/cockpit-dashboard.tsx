@@ -199,10 +199,13 @@ export function CockpitDashboard({
     () => PERIOD_KEYS.map((key) => ({ key, label: dashboardPeriod(now, key).period.label[lang] })),
     [now, lang],
   );
-  const revenue = snapshot.kpis.find((kpi) => kpi.id === "revenue");
+  const revenue = canNavigate("reservations") ? snapshot.kpis.find((kpi) => kpi.id === "revenue") : undefined;
   const revenueCompare = revenue?.compareLabel;
 
-  const actions = React.useMemo(() => sortActions(snapshot.actions), [snapshot.actions]);
+  const canSeeMovements = canNavigate("reservations");
+  const canSeeMovementDetails = canSeeMovements && canNavigate("vehicles") && canNavigate("clients");
+  const actions = React.useMemo(() => sortActions(snapshot.actions.filter(item =>
+    canNavigate(item.target) && (item.kind !== "late_return" || canSeeMovementDetails))), [snapshot.actions, canNavigate, canSeeMovementDetails]);
   const { returns, departures } = snapshot.movements;
 
   const normalizedActionQuery = normalizeSearch(actionQuery);
@@ -228,8 +231,6 @@ export function CockpitDashboard({
   const category = ACTION_CATEGORIES.find((option) => option.id === actionTab);
   const actionCount = (filter: string) => formatCount(actions.filter((item) => matchesAction(item, filter)).length);
   const hasActionWarning = snapshot.warnings?.some((key) => key.startsWith("actions."));
-  const canSeeMovements = canNavigate("reservations");
-  const canSeeMovementDetails = canSeeMovements && canNavigate("vehicles") && canNavigate("clients");
   const hasActionSources = ["reservations", "vehicles", "invoices", "maintenance", "infractions", "sinistres"].some(canNavigate);
   const canLoadPlanning = ["vehicles", "reservations", "clients"].every(canNavigate);
   const photosByPlate = new Map(canLoadPlanning && snapshot.source === "live" ? planningVehicles.map(vehicle => [vehicle.plate, vehicle]) : []);
@@ -389,11 +390,12 @@ export function CockpitDashboard({
     .sort((a, b) => (a.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER) - (b.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER));
   const isLive = snapshot.source === "live";
 
-  const attention = dashboardAttention(snapshot, canSeeMovements);
-  const linkedReturn = attention && "action" in attention && attention.action.kind === "late_return"
+  const attention = dashboardAttention({ ...snapshot, actions }, canSeeMovementDetails);
+  const linkedReturn = canSeeMovementDetails && attention && "action" in attention && attention.action.kind === "late_return"
     ? returns.find(row => `ret-${row.id}` === attention.action.id)
     : undefined;
-  const hero = <DispatchHero snapshot={snapshot} lang={lang} onNew={onNewReservation}
+  const hero = <DispatchHero snapshot={snapshot} lang={lang} canViewFleet={canNavigate("vehicles")}
+    onNew={canNavigate("reservations") ? onNewReservation : undefined}
     onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())}
     pending={loading || refreshing} stale={stale} loading={loading} error={error} showMovements={canSeeMovementDetails}
     attention={!loading && !error && attention ? <AttentionBrief attention={attention} linkedReturn={linkedReturn} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} /> : undefined}
@@ -434,7 +436,7 @@ export function CockpitDashboard({
   }
 
   const fr = lang === "fr";
-  const active = snapshot.kpis.find(kpi => kpi.id === "active");
+  const active = canNavigate("reservations") ? snapshot.kpis.find(kpi => kpi.id === "active") : undefined;
   const finances = (
     <>
       {revenue && <FinanceSummary presentation={financialPresentation} snapshot={snapshot} lang={lang} mobile={isMobile && !financeDetail} onOpen={financeDetail ? undefined : onFinances}
@@ -497,7 +499,7 @@ export function CockpitDashboard({
               listUnavailable={!!snapshot.warnings?.includes("actions.unpaid")}
               totalAmount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.value}
               invoiceCount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.unpaidCount}
-              unbilledReservations={snapshot.unbilledReservations}
+              unbilledReservations={canNavigate("reservations") ? snapshot.unbilledReservations : undefined}
               lang={lang}
               onOpen={() => onNavigate("invoices", { kind: "collections", scope: "outstanding" })}
               onOpenUnbilled={canNavigate("reservations") ? () => onNavigate("reservations") : undefined}
@@ -590,7 +592,7 @@ export function CockpitDashboard({
   return (
     <div className="pilot-root" data-hierarchy={attention?.kind ?? "calm"} aria-busy={refreshing || undefined}>
       {hero}
-      {billing && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
+      {billing && canNavigate("reservations") && canNavigate("invoices") && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
         setBilling(false);
         if (restoreFocus) requestAnimationFrame(() => {
           if (billingReturnFocus.current?.isConnected) billingReturnFocus.current.focus();

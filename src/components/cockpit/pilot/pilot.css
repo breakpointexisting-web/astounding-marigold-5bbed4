@@ -461,6 +461,13 @@
   --dial-line:#a3adba; --dial-rail:#424b56; --dial-progress:var(--kpi-lime); --dial-tip:var(--kpi-paper);
   --kpi-positive:#8be2bf; --kpi-critical:#ffa0a5; --kpi-tint:#2e343d;
 }
+/* Recompose only when a capability removes whole instruments. */
+.pilot-kpis:not(:has([data-kpi=available])) { max-inline-size:720px }
+.pilot-kpis:not(:has([data-kpi=available])) :is([data-kpi=revenue],[data-kpi=collect]) { grid-column:1/-1 }
+.pilot-kpis:has([data-kpi=available]):not(:has([data-kpi=revenue])):not(:has([data-kpi=collect])) {
+  grid-template-columns:repeat(2,minmax(0,1fr)); max-inline-size:900px;
+}
+.pilot-kpis:has([data-kpi=available]):not(:has([data-kpi=revenue])):not(:has([data-kpi=collect])) [data-kpi=available] { grid-row:auto }
 .pilot-kpi {
   min-width:0; display:flex; flex-direction:column; gap:6px; padding:12px var(--inset);
   border:1px solid var(--kpi-line); background:var(--kpi-paper); border-radius:var(--panel-radius); box-shadow:var(--panel-highlight);
@@ -779,22 +786,27 @@ button.pilot-collection-row:hover, .pilot-collection-link { text-decoration: und
 .mobile-planning-modes button[aria-pressed=true] { background:var(--ds-surface); color:var(--ds-ink); box-shadow:0 1px 3px #0002 }
 .mobile-week-heading { justify-content:space-between; gap:3px }
 .mobile-week-heading strong { flex:1; min-width:0; text-align:center; font-size:13px; line-height:1.3; font-variant-numeric:tabular-nums }
-.mobile-week-heading button { display:grid; place-items:center; flex:none; min-width:40px; padding:0 4px; border-radius:8px; font-size:12px; font-weight:700 }
-.mobile-week-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px }
+.mobile-week-heading button { display:grid; place-items:center; flex:none; min-width:44px; padding:0 4px; border-radius:8px; font-size:12px; font-weight:700 }
+.mobile-week-days { display:grid; grid-template-columns:repeat(7,minmax(44px,1fr)); gap:2px; overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin }
 .mobile-week-days button { display:grid; justify-items:center; align-content:center; gap:2px; min-width:0; padding:4px 1px; border-radius:9px; color:var(--ds-ink); font-variant-numeric:tabular-nums }
 .mobile-week-days button span { font-size:11px; color:var(--ds-muted) }
 .mobile-week-days button bdi { font-size:16px; font-weight:750; line-height:1.1 }
 .mobile-week-days button[aria-pressed=true] { background:var(--garage-lime); color:#151719 }
 .mobile-week-days button[aria-pressed=true] span { color:#344115 }
 .mobile-week-days button i { width:4px; height:4px; border-radius:50%; background:currentColor }
+@media (prefers-reduced-motion:no-preference) {
+  .mobile-planning :is(.mobile-week-days button,.mobile-planning-modes button) {
+    transition:background-color 160ms var(--ops-ease, ease-out), color 160ms var(--ops-ease, ease-out);
+  }
+}
 .mobile-planning-shortcuts { flex-wrap:wrap; border-block-start:1px solid var(--ds-line); padding-block-start:4px }
 .mobile-date-picker,.mobile-availability { position:relative; display:inline-flex; align-items:center; gap:6px; min-height:48px; min-width:0; padding:0 6px; color:var(--pilot-plot); font-size:12px; font-weight:700 }
 .mobile-date-picker input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
 .mobile-date-picker:focus-within { outline:2px solid var(--lower-focus); outline-offset:2px; border-radius:5px }
 .mobile-availability { margin-inline-start:auto }
 .mobile-planning-search > div { display:flex; align-items:center; flex:1; min-width:0; gap:7px; padding-inline:10px; border:1px solid var(--ds-line); border-radius:10px; background:var(--ds-tint) }
-.mobile-planning-search input { min-width:0; width:100%; min-height:48px; background:transparent; font-size:13px; color:var(--ds-ink) }
-.mobile-planning-search > div > button { display:grid; place-items:center; flex:none; width:36px }
+.mobile-planning-search input { min-width:0; width:100%; min-height:48px; background:transparent; font-size:16px; color:var(--ds-ink) }
+.mobile-planning-search > div > button { display:grid; place-items:center; flex:none; width:44px }
 .mobile-planning-filter[data-active] { border-color:var(--lower-focus); background:var(--lower-selected) }
 .mobile-planning-scope { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 8px }
 .mobile-planning-scope small { font-size:12px }

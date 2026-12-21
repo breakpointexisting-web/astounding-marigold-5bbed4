@@ -4,6 +4,7 @@ import { ArrowDownLeft, ArrowUpRight, Plus, RefreshCw } from "lucide-react";
 import { formatCount, greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import { cleJour, jourCivilMaroc } from "@/lib/date-maroc";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
+import { observeStudioPhoto } from "./studio-photo";
 
 type Movement = "departures" | "returns";
 
@@ -14,45 +15,18 @@ function StudioPhoto() {
   useLayoutEffect(() => {
     const node = stage.current;
     if (!node) return;
-    const root = document.documentElement;
-    const night = () => root.matches(".midnight, .dark");
-    const initial = night();
-    node.dataset.base = initial ? "night" : "day";
-    let disposed = false;
-    let incoming: HTMLImageElement | undefined;
-    const update = () => {
-      const alternate = night() !== initial;
-      node.toggleAttribute("data-alternate", alternate);
-      if (!alternate || incoming) return;
-      const file = "/cockpit/hero/automotive-" + (initial ? "daylight" : "night");
-      incoming = new Image();
-      incoming.srcset = file + ".webp 1x, " + file + "@2x.webp 2x";
-      incoming.decode().then(() => {
-        if (!disposed) node.setAttribute("data-ready", "");
-      }).catch(() => {
-        // Retain the first photograph on a failed request.
-      });
-    };
-    const observer = new MutationObserver(update);
-    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
-    return () => {
-      disposed = true;
-      observer.disconnect();
-      node.removeAttribute("data-ready");
-      node.removeAttribute("data-alternate");
-      node.removeAttribute("data-base");
-    };
+    return observeStudioPhoto(node, document.documentElement);
   }, []);
   return <div ref={stage} className="shift-vehicle" aria-hidden="true" />;
 }
 
-export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, onMovement, attention}: {
+export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, canViewFleet = true, onMovement, attention}: {
   snapshot: DashboardSnapshot; lang: Locale; onNew?: () => void; onRefresh?: () => void; pending?: boolean; stale?: boolean;
-  loading?: boolean; error?: boolean; showMovements?: boolean; onMovement?: (movement: Movement) => void;
+  loading?: boolean; error?: boolean; showMovements?: boolean; canViewFleet?: boolean; onMovement?: (movement: Movement) => void;
   attention?: ReactNode;
 }) {
   const now = new Date(snapshot.now), fr = lang === "fr";
-  const availability = !loading && !error && !stale && !snapshot.warnings?.includes("fleet")
+  const availability = canViewFleet && !loading && !error && !stale && !snapshot.warnings?.includes("fleet")
     ? snapshot.kpis.find(kpi => kpi.id === "available")
     : undefined;
   const summary = availability && availability.totalActive != null && availability.totalActive > 0
