@@ -1,3 +1,5 @@
+import { ajouterJours, instantEnMaroc } from "@/lib/date-maroc";
+
 /** Les fenêtres restent dans un mois ; la suivante commence après le dernier jour visible. */
 export function shiftCalendarWindow(current: Date, span: number, direction: -1 | 1): Date {
   const year = current.getFullYear();
@@ -10,10 +12,22 @@ export function shiftCalendarWindow(current: Date, span: number, direction: -1 |
   return new Date(year, month, 1 - Math.min(span, previousMonthDays));
 }
 
+/** Déplace une fenêtre complète sans sauter ni répéter de jours aux changements de mois. */
+export function shiftContinuousCalendarWindow(current: Date, span: number, direction: -1 | 1): Date {
+  return new Date(current.getFullYear(), current.getMonth(), current.getDate() + span * direction, 12);
+}
+
+/** Bornes inclusives d'un jour civil marocain, y compris hors du mois donné. */
+export function calendarDayBounds(year: number, month: number, day: number) {
+  const normalized = new Date(Date.UTC(year, month, day));
+  const civil = { annee: normalized.getUTCFullYear(), mois: normalized.getUTCMonth() + 1, jour: normalized.getUTCDate() };
+  return { start: instantEnMaroc(civil), end: new Date(instantEnMaroc(ajouterJours(civil, 1)).getTime() - 1) };
+}
+
 /** Géométrie des barres pour laisser une piste distincte à chaque chevauchement. */
-export function calendarRowGeometry(lanes: number, compact: boolean) {
+export function calendarRowGeometry(lanes: number, compact: boolean, touch = false) {
   const count = Math.max(1, lanes);
-  const barHeight = compact ? 23 : 29;
+  const barHeight = touch ? 44 : compact ? 23 : 29;
   const gap = compact ? 4 : 6;
   const barsHeight = count * barHeight + (count - 1) * gap;
   const height = Math.max(compact ? 48 : 68, 16 + barsHeight);

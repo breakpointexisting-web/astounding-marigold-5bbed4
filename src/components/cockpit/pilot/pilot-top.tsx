@@ -187,6 +187,21 @@ function Money({ value }: { value: number }) {
   return <bdi dir="ltr" className="pilot-money" data-wide-amount={Math.abs(Math.round(value)) >= 10_000_000 || undefined}>{formatMAD(value).replace(/\u00a0MAD$/, "")} <small>MAD</small></bdi>;
 }
 
+/** Decorative artwork only: its pixels do not represent fleet or financial data. */
+const INSTRUMENT_PIXELS = [
+  [10, 80, .1], [26, 80, .2], [42, 80, .34], [58, 80, .14], [74, 80, .4], [90, 80, .22], [106, 80, .5], [122, 80, .3], [138, 80, .38], [154, 80, .2], [170, 80, .12],
+  [10, 64, .12], [26, 64, .25], [42, 64, .4], [58, 64, .18], [74, 64, .5], [90, 64, .32], [106, 64, .65], [122, 64, .3], [138, 64, .45], [154, 64, .2],
+  [26, 48, .1], [42, 48, .2], [58, 48, .42], [74, 48, .18], [90, 48, .48], [106, 48, .24], [122, 48, .6], [138, 48, .28], [154, 48, .4], [170, 48, .16],
+  [58, 32, .16], [74, 32, .27], [90, 32, .12], [106, 32, .35], [122, 32, .2], [138, 32, .48], [154, 32, .22], [170, 32, .35],
+  [106, 16, .14], [122, 16, .24], [138, 16, .12], [154, 16, .3], [170, 16, .2],
+  [138, 0, .1], [154, 0, .16], [170, 0, .1],
+];
+function InstrumentPixels() {
+  return <svg className="pilot-instrument-pixels" viewBox="0 0 192 96" aria-hidden="true" focusable="false">
+    {INSTRUMENT_PIXELS.map(([x, y, opacity], index) => <rect key={index} x={x} y={y} width="9" height="9" data-accent={index % 3 === 0 ? "secondary" : undefined} opacity={opacity} />)}
+  </svg>;
+}
+
 /** Véhicules libres un jour donné, à partir du même aperçu planning que le
  * live et la démo. Décision conservatrice : un véhicule immobilisé ou hors
  * service n'est jamais compté libre, et une barre « maintenance » non plus. */
@@ -258,6 +273,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
   return (
     <section className="pilot-kpis" aria-label={fr ? "Indicateurs clés" : "المؤشرات الرئيسية"}>
       {showFleet && <article className="pilot-kpi" data-kpi="available" aria-labelledby="pilot-kpi-available">
+        <InstrumentPixels />
         <h3 id="pilot-kpi-available">{fr ? "Disponibilité de la flotte" : "توفر الأسطول"}</h3>
         <div className="pilot-fleet-stage">
           <div className="pilot-fleet-reading">
@@ -316,6 +332,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
       </article>}
 
       {showFleet && <article className="pilot-kpi" data-kpi="occupancy" aria-labelledby="pilot-kpi-occupancy">
+        <InstrumentPixels />
         <div className="pilot-kpi-heading">
           <h3 id="pilot-kpi-occupancy"><span className="pilot-desktop-label">{fr ? "Taux d’occupation" : "نسبة الإشغال"}</span><span className="pilot-mobile-label" aria-hidden="true">{fr ? "Occupation" : "الإشغال"}</span></h3>
           <KpiInformation lang={lang} label={fr ? "Comprendre le taux d’occupation" : "فهم نسبة الإشغال"}>
@@ -336,6 +353,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
       </article>}
 
       {showReservations && <article className="pilot-kpi" data-kpi="revenue" data-wide-comparison={revenue?.prevTotal != null && Math.abs(Math.round(revenue.prevTotal)) >= 10_000_000 || undefined} aria-labelledby="pilot-kpi-revenue">
+        <InstrumentPixels />
         <header>
           <div className="pilot-kpi-heading">
             <h3 id="pilot-kpi-revenue"><span className="pilot-desktop-label">{snapshot.period.key && snapshot.period.key !== "month" ? t(snapshot.period.label, lang) : fr ? "Réservations du mois (TTC)" : "حجوزات الشهر (شاملة الضريبة)"}</span><span className="pilot-mobile-label" aria-hidden="true">{fr ? "Réservations" : "الحجوزات"}<small>{snapshot.period.key && snapshot.period.key !== "month" ? `${t(snapshot.period.label, lang)} · ${fr ? "TTC" : "شامل الضريبة"}` : fr ? "Ce mois · TTC" : "هذا الشهر · شامل الضريبة"}</small></span></h3>
@@ -366,6 +384,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
 
       {(showUnpaid || showUnbilled) && <article className="pilot-kpi pilot-billing" data-kpi="collect" aria-label={fr ? "Facturation" : "الفوترة"}>
         {showUnpaid && <section className="pilot-billing-side" aria-labelledby="pilot-kpi-unpaid">
+          <InstrumentPixels />
           <h3 id="pilot-kpi-unpaid"><ReceiptText size={17} aria-hidden="true" /><span><span className="pilot-desktop-label">{fr ? "Factures impayées" : "فواتير غير مسددة"}</span><span className="pilot-mobile-label" aria-hidden="true">{fr ? "Impayées" : "فواتير غير مسددة"}</span></span></h3>
           <p className="pilot-kpi-value">{unpaid ? <Money value={unpaid.value} /> : "—"}</p>
           <div className="pilot-billing-status">
@@ -384,6 +403,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
           </button>}
         </section>}
         {showUnbilled && <section className="pilot-billing-side" aria-labelledby="pilot-kpi-unbilled">
+          <InstrumentPixels />
           <h3 id="pilot-kpi-unbilled"><FileClock size={17} aria-hidden="true" />{fr ? "À facturer" : "للفوترة"}</h3>
           <p className="pilot-kpi-value">{unbilled ? <Money value={unbilled.amount} /> : "—"}</p>
           <div className="pilot-billing-status pilot-billing-count">{unbilledIncomplete ? (fr ? "Données incomplètes" : "بيانات غير مكتملة") : unbilled && <>{unbilled.count === 0 && unbilled.amount === 0 && <CircleCheck size={14} aria-hidden="true" />}{fr ? (unbilled.count === 0 && unbilled.amount === 0 ? "Aucun dossier à facturer" : `${formatCount(unbilled.count)} ${unbilled.count === 1 ? "dossier" : "dossiers"} à facturer`) : unbilled.count === 0 && unbilled.amount === 0 ? "لا توجد ملفات للفوترة" : arabicUnbilledCount(unbilled.count)}</>}</div>

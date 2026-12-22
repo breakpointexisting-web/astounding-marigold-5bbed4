@@ -1,9 +1,9 @@
 "use client";
 
-import { RegisterOverview } from "@/components/shared/register-overview";
+import { WorkspaceCommandBar, WorkspaceMetricStrip, WorkspacePageHeader, WorkspaceSearch } from "@/components/shared/workspace-register";
 import { CalendarAvailability } from "@/components/views/calendar-availability";
 import type { AvailabilityDates } from "@/lib/rental-availability";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatDate } from "@/lib/format";
@@ -16,49 +16,26 @@ import { PlateBadge } from "@/components/cockpit/ck-primitives";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
-import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useI18n } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CalendarMobile } from "@/components/views/calendar-mobile";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { plural } from "@/lib/cockpit/dashboard-cockpit";
-import { calendarRowGeometry, shiftCalendarWindow } from "@/lib/calendar-planning-layout";
+import { calendarDayBounds, calendarRowGeometry, shiftContinuousCalendarWindow } from "@/lib/calendar-planning-layout";
+import { dateDuJourMaroc, FUSEAU_MAROC, instantEnMaroc, jourCivilMaroc } from "@/lib/date-maroc";
 
-/* ------------------------------------------------------------------
-   FRISE (timeline) — refonte visuelle uniquement.
-   La logique métier (fetch /api/calendar, statuts, handlers) est inchangée :
-   RESERVATION_STATUS reste la source de vérité pour les libellés ; la palette
-   ci-dessous ne concerne QUE les barres de la frise et suit le mapping
-   unique : Confirmée = violet, En cours = bleu, Terminée = vert,
-   En attente = ambre (warning), No-show / En retard = rouge danger,
-   Immobilisé = ardoise plein (jamais hachuré, jamais bordeaux).
-   Chaque entrée porte fond + texte (jamais `text-white` nu sur un aplat) :
-   le 1er token reste le fond (utilisé par les pastilles mobiles).
-   ------------------------------------------------------------------ */
+/* Le premier token est partagé par les barres et les pastilles de l'agenda. */
 export const BAR_TONES: Record<string, string> = {
-  confirmed: "bg-reserved-solid text-on-reserved hover:bg-reserved-solid",
-  active: "bg-info-solid text-on-info hover:bg-info-solid",
-  completed: "bg-success-solid text-on-success hover:bg-success-solid",
-  // En attente = ambre (mapping unique pending → warning, phase 2 § 6) :
-  // encre sur warning-solid 8,96:1 (C0-1 : blanc sur gris 2,58:1) +
-  // filet warning-600 (exception phase 2 § 6 : tout aplat warning-solid
-  // sur fond clair porte un filet 1 px).
-  pending: "bg-warning-solid text-on-warning border border-warning hover:bg-warning-solid",
-  no_show: "bg-danger-solid text-on-danger hover:bg-danger-solid",
-  overdue: "bg-danger-solid text-on-danger hover:bg-danger-solid",
+  confirmed: "calendar-tone-confirmed",
+  active: "calendar-tone-active",
+  completed: "calendar-tone-completed",
+  pending: "calendar-tone-pending",
+  no_show: "calendar-tone-danger",
+  overdue: "calendar-tone-danger",
 };
 
 type RangeMode = "week" | "14d" | "month";
 type Density = "comfort" | "compact";
-
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
 interface ImmobilisationBlock {
   id: string;
@@ -121,17 +98,26 @@ function Segmented<T extends string>({
   );
 }
 
-export function CalendarView({ availability, onReserve }: { availability?: AvailabilityDates; onReserve?: (vehicleId: string, dates: AvailabilityDates) => void } = {}) {
+export function CalendarView({ availability, onReserve, onOpenReservation }: { availability?: AvailabilityDates; onReserve?: (vehicleId: string, dates: AvailabilityDates) => void; onOpenReservation?: (id: string) => void } = {}) {
   const { lang, dir, t } = useI18n();
   const ar = lang === "ar";
   const tx = (fr: string, arabic: string) => ar ? arabic : fr;
-  const [currentDate, setCurrentDate] = useState(() => availability ? new Date(`${availability.from}T12:00:00`) : new Date());
+  const [currentDate, setCurrentDate] = useState(() => {
+    if (availability) return new Date(`${availability.from}T12:00:00`);
+    const now = jourCivilMaroc(new Date());
+    return new Date(now.annee, now.mois - 1, now.jour, 12);
+  });
   const [events, setEvents] = useState<CalEvent[]>([]);
   const [blocks, setBlocks] = useState<ImmobilisationBlock[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [desktopView, setDesktopView] = useState<"timeline" | "month">("timeline");
+  const [mobileTimeline, setMobileTimeline] = useState(false);
 
   /* --- État purement visuel de la frise (aucune incidence sur les données) --- */
   // null = défaut responsif : 7 jours sur mobile, 14 jours sur desktop.
@@ -145,6 +131,18 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
   const month = currentDate.getMonth();
   const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
   const monthLabel = new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-FR", { month: "long", year: "numeric" }).format(currentDate);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const anchorDay = currentDate.getDate();
+  const span = mode === "week" ? 7 : mode === "14d" ? 14 : 0;
+  const includeNext = anchorDay + Math.max(span, isMobile ? 7 : 0) - 1 > daysInMonth;
+  const adjacentKey = (offset: number) => {
+    const d = new Date(year, month + offset, 1, 12);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  };
+  // La requête mensuelle existante peut commencer en UTC avant minuit marocain.
+  // Charger aussi le mois précédent évite de perdre les événements de la première heure.
+  const previousKey = adjacentKey(-1);
+  const nextKey = includeNext ? adjacentKey(1) : "";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -152,13 +150,26 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
     const frame = window.requestAnimationFrame(async () => {
       setLoading(true);
       setLoadError(false);
+      setEvents([]);
+      setBlocks([]);
       try {
-        const res = await fetch(`/api/calendar?month=${monthKey}`, { signal });
-        if (!res.ok) throw new Error("Calendrier indisponible");
-        const data = await res.json();
+        const results = await Promise.all([previousKey, monthKey, nextKey].filter(Boolean).map(async key => {
+          const res = await fetch(`/api/calendar?month=${key}`, { signal });
+          if (!res.ok) throw new Error("Calendrier indisponible");
+          return res.json() as Promise<{ events: CalEvent[]; blocks: ImmobilisationBlock[] }>;
+        }));
         if (signal.aborted) return;
-        setEvents(data.events || []);
-        setBlocks(data.blocks || []);
+        const bookings = new Map<string, CalEvent>();
+        const unavailable = new Map<string, ImmobilisationBlock>();
+        for (const data of results) {
+          for (const event of data.events || []) bookings.set(event.id, event);
+          for (const block of data.blocks || []) {
+            const previous = unavailable.get(block.id);
+            if (!previous || new Date(block.endDate) > new Date(previous.endDate)) unavailable.set(block.id, block);
+          }
+        }
+        setEvents([...bookings.values()]);
+        setBlocks([...unavailable.values()]);
       } catch {
         if (!signal.aborted) {
           setEvents([]);
@@ -170,58 +181,66 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
       }
     });
     return () => { window.cancelAnimationFrame(frame); controller.abort(); };
-  }, [monthKey, retryCount]);
+  }, [monthKey, previousKey, nextKey, retryCount]);
 
-  // Jours du mois (la fenêtre de la frise est toujours contenue dans ce mois :
-  // le fetch mensuel existant couvre donc tout ce qui est affiché).
-  const lastDay = new Date(year, month + 1, 0);
-  const daysInMonth = lastDay.getDate();
+  // Le calendrier mensuel et les fenêtres glissantes partagent les mêmes données.
   const days: number[] = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
   // Fenêtre affichée : 7 / 14 jours ancrés sur le jour courant, ou mois entier.
   const step = mode === "week" ? 7 : mode === "14d" ? 14 : daysInMonth;
-  const anchorDay = currentDate.getDate();
   const windowDays =
     mode === "month"
       ? days
-      : days.slice(anchorDay - 1, Math.min(daysInMonth, anchorDay - 1 + step));
+      : Array.from({ length: step }, (_, index) => anchorDay + index);
   const colCount = windowDays.length;
 
   // Événements pour un jour donné (inchangé)
-  const dayBounds = (day: number) => ({
-    start: new Date(year, month, day, 0, 0, 0),
-    end: new Date(year, month, day, 23, 59, 59),
-  });
+  const boundsCache = useMemo(() => {
+    const [y, m] = monthKey.split("-").map(Number);
+    const length = new Date(y, m, 0).getDate() + 14;
+    return Array.from({ length }, (_, index) => calendarDayBounds(y, m - 1, index + 1));
+  }, [monthKey]);
+  const dayBounds = (day: number) => boundsCache[day - 1];
+  const query = search.trim().toLocaleLowerCase();
+  const matchesVehicle = (v: { brand: string; model: string; plate: string }) =>
+    !query || `${v.brand} ${v.model} ${v.plate}`.toLocaleLowerCase().includes(query);
+  const visibleEvents = events.filter(e => (statusFilter === "all" || e.status === statusFilter) && (matchesVehicle(e.vehicle) || !query || `${e.client.name} ${e.reference}`.toLocaleLowerCase().includes(query)));
+  const visibleBlocks = blocks.filter(b => (statusFilter === "all" || statusFilter === "blocked") && (matchesVehicle(b.vehicle) || !query || b.reference.toLocaleLowerCase().includes(query)));
   const getEventsForDay = (day: number): CalEvent[] => {
     const { start, end } = dayBounds(day);
-    return events.filter((e) => new Date(e.startDate) <= end && new Date(e.endDate) >= start);
+    return visibleEvents.filter((e) => new Date(e.startDate) <= end && new Date(e.endDate) >= start);
   };
   const getBlocksForDay = (day: number): ImmobilisationBlock[] => {
     const { start, end } = dayBounds(day);
-    return blocks.filter((b) => new Date(b.startDate) <= end && new Date(b.endDate) >= start);
+    return visibleBlocks.filter((b) => new Date(b.startDate) <= end && new Date(b.endDate) >= start);
   };
 
   const today = new Date();
-  const isToday = (day: number) =>
-    today.getDate() === day && today.getMonth() === month && today.getFullYear() === year;
+  const todayCivil = jourCivilMaroc(today);
+  const isToday = (day: number) => {
+    const normalized = new Date(Date.UTC(year, month, day));
+    return todayCivil.jour === normalized.getUTCDate() && todayCivil.mois === normalized.getUTCMonth() + 1 && todayCivil.annee === normalized.getUTCFullYear();
+  };
 
   const prevMonth = () => setCurrentDate(new Date(year, month - 1, 1));
   const nextMonth = () => setCurrentDate(new Date(year, month + 1, 1));
-  const goToday = () => setCurrentDate(new Date());
+  const goToday = () => setCurrentDate(new Date(todayCivil.annee, todayCivil.mois - 1, todayCivil.jour, 12));
   // Navigation de la frise : réutilise setCurrentDate (le fetch mensuel suit).
   const goPrev = () =>
-    mode === "month" ? prevMonth() : setCurrentDate(shiftCalendarWindow(currentDate, step, -1));
+    mode === "month" ? prevMonth() : setCurrentDate(shiftContinuousCalendarWindow(currentDate, step, -1));
   const goNext = () =>
-    mode === "month" ? nextMonth() : setCurrentDate(shiftCalendarWindow(currentDate, step, 1));
+    mode === "month" ? nextMonth() : setCurrentDate(shiftContinuousCalendarWindow(currentDate, step, 1));
 
   // Libellés d'en-tête de la fenêtre affichée
   const rangeFmt = new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-FR", { day: "numeric", month: "short" });
   const weekdayFmt = new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-FR", { weekday: "short" });
   const dayLabelFmt = new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const eventDateFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU_MAROC, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const windowEnd = new Date(year, month, windowDays[colCount - 1]);
   const rangeLabel =
     mode === "month"
       ? monthLabel
-      : `${rangeFmt.format(new Date(year, month, windowDays[0]))} – ${rangeFmt.format(new Date(year, month, windowDays[colCount - 1]))} ${year}`;
+      : `${rangeFmt.format(new Date(year, month, windowDays[0]))}${windowEnd.getFullYear() !== year ? ` ${year}` : ""} – ${rangeFmt.format(windowEnd)} ${windowEnd.getFullYear()}`;
   const prevLabel =
     mode === "week"
       ? tx("Semaine précédente", "الأسبوع السابق")
@@ -236,8 +255,9 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
         : tx("Mois suivant", "الشهر التالي");
 
   // Stats du mois (inchangées)
-  const monthRevenue = events.reduce((s, e) => s + (e.status !== "cancelled" ? e.totalTTC : 0), 0);
-  const activeCount = events.filter((e) => e.status === "active").length;
+  const monthlyEvents = events.filter(e => new Date(e.startDate) <= dayBounds(daysInMonth).end && new Date(e.endDate) >= dayBounds(1).start);
+  const monthRevenue = monthlyEvents.reduce((s, e) => s + (e.status !== "cancelled" ? e.totalTTC : 0), 0);
+  const activeCount = monthlyEvents.filter((e) => e.status === "active").length;
 
   /* --- Lignes véhicules + segments de barres (géométrie d'affichage) --- */
   // Lignes dérivées des données chargées (aucun fetch supplémentaire).
@@ -251,8 +271,10 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
       }
       return r;
     };
-    for (const e of events) rowFor(e.vehicle).events.push(e);
-    for (const b of blocks) rowFor(b.vehicle).blocks.push(b);
+    const start = dayBounds(windowDays[0]).start;
+    const end = dayBounds(windowDays[colCount - 1]).end;
+    for (const e of visibleEvents) if (new Date(e.startDate) <= end && new Date(e.endDate) >= start) rowFor(e.vehicle).events.push(e);
+    for (const b of visibleBlocks) if (new Date(b.startDate) <= end && new Date(b.endDate) >= start) rowFor(b.vehicle).blocks.push(b);
     return [...map.values()].sort((a, b) => a.plate.localeCompare(b.plate));
   })();
 
@@ -272,7 +294,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
     return first === -1 ? null : { first, last };
   };
 
-  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const startOfToday = instantEnMaroc(todayCivil);
   const isOverdue = (e: CalEvent) => e.status !== "completed" && new Date(e.endDate) < startOfToday;
   const barTone = (e: CalEvent) => BAR_TONES[isOverdue(e) ? "overdue" : e.status] || BAR_TONES.pending;
   const eventStatus = (e: CalEvent) => {
@@ -353,8 +375,10 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
   };
 
   // Événements du jour sélectionné (inchangé)
-  const selectedDayEvents = selectedDay ? getEventsForDay(selectedDay) : [];
-  const selectedDayBlocks = selectedDay ? getBlocksForDay(selectedDay) : [];
+  const selectedDayEvents = selectedDay ? getEventsForDay(selectedDay).filter(e => !selectedEventId || e.id === selectedEventId) : [];
+  const selectedDayBlocks = selectedDay && !selectedEventId ? getBlocksForDay(selectedDay) : [];
+  const selectDay = (day: number | null) => { setSelectedEventId(null); setSelectedDay(day); };
+  const selectEvent = (event: CalEvent, day: number) => { setSelectedEventId(event.id); setSelectedDay(day); };
   // « Voir tout » local : 3 éléments dépliés, pas de défilement interne.
   const [showAllDayEvents, setShowAllDayEvents] = useState(false);
 
@@ -373,7 +397,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
             <span className="status-chip h-badge tone-slate">{tx("Immobilisé", "متوقفة")}</span>
           </div>
           <p className="mt-1 flex items-center gap-1.5">
-            <PlateBadge plate={block.vehicle.plate} compact />
+            <bdi><PlateBadge plate={block.vehicle.plate} compact /></bdi>
             <span className="h-ref">{block.reference}</span>
           </p>
           <p className="h-meta mt-1 tabular-nums">
@@ -393,10 +417,11 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
           </p>
           <div className="mt-1.5 flex items-end justify-between gap-2">
             <p className="h-ref tabular-nums">
-              {e.reference} · {formatDate(e.startDate)} <span className="inline-block rtl:-scale-x-100">→</span> {formatDate(e.endDate)} ({e.days}j)
+              <bdi dir="ltr">{e.reference} · {eventDateFmt.format(new Date(e.startDate))} → {eventDateFmt.format(new Date(e.endDate))}</bdi> ({e.days} {ar ? "يوم" : "j"})
             </p>
             <p className="h-amount-sm">{formatMAD(e.totalTTC)}</p>
           </div>
+          {onOpenReservation && <Button variant="outline" size="sm" className="mt-3" onClick={() => onOpenReservation(e.id)}>{tx("Ouvrir la réservation", "فتح الحجز")}</Button>}
         </div>
       ))}
       {selectedDayEvents.length > 3 && (
@@ -414,54 +439,59 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
   );
 
   const legendItems = [
-    { label: tx("Confirmée", "مؤكدة"), dot: "bg-reserved-solid", icon: "check" },
-    { label: tx("En cours", "جارية"), dot: "bg-info-solid", icon: "calendar" },
-    { label: tx("En retard", "متأخرة"), dot: "bg-danger-solid", icon: "danger" },
-    { label: tx("No-show", "لم يحضر"), dot: "bg-danger-solid", icon: "error" },
-    { label: tx("Terminée", "منتهية"), dot: "bg-success-solid", icon: "success" },
-    { label: tx("En attente", "قيد الانتظار"), dot: "bg-warning-solid", icon: "pending" },
-    { label: tx("Immobilisé", "متوقفة"), dot: "bg-slate-solid", icon: "maintenance" },
+    { label: tx("Confirmée", "مؤكدة"), dot: "calendar-tone-confirmed", icon: "check" },
+    { label: tx("En cours", "جارية"), dot: "calendar-tone-active", icon: "calendar" },
+    { label: tx("En retard", "متأخرة"), dot: "calendar-tone-danger", icon: "danger" },
+    { label: tx("No-show", "لم يحضر"), dot: "calendar-tone-danger", icon: "error" },
+    { label: tx("Terminée", "منتهية"), dot: "calendar-tone-completed", icon: "success" },
+    { label: tx("En attente", "قيد الانتظار"), dot: "calendar-tone-pending", icon: "pending" },
+    { label: tx("Immobilisé", "متوقفة"), dot: "calendar-tone-maintenance", icon: "maintenance" },
   ] satisfies { label: string; dot: string; icon: AppIconName }[];
 
   const headerTitle = tx("Calendrier", "التقويم");
-  const headerSubtitle = tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات");
   const headerActions = <Button variant="outline" onClick={goToday}>{tx("Aujourd'hui", "اليوم")}</Button>;
+  const todayKey = dateDuJourMaroc(today);
+  const todayLoaded = todayCivil.annee === year && todayCivil.mois === month + 1;
+  const todayStarts = events.filter(e => dateDuJourMaroc(new Date(e.startDate)) === todayKey).length;
+  const todayReturns = events.filter(e => dateDuJourMaroc(new Date(e.endDate)) === todayKey).length;
 
   return (
     <PageShell
-      dir={dir}
-      header={<>
-        <div className="contents lg:hidden">
-          <AppHeader variant="page" title={headerTitle} subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
-        </div>
-        <div className="hidden lg:contents">
-          <PageHeaderBanner title={headerTitle} subtitle={headerSubtitle} actions={headerActions} />
-        </div>
-      </>}
+      dir={dir} className="workspace-register calendar-workspace"
+      header={<WorkspacePageHeader title={headerTitle} category={tx("Gestion locative", "إدارة التأجير")} description={tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات")} actions={headerActions} />}
     >
       {availability && <CalendarAvailability initial={availability} lang={lang}
         onNavigateDate={from => setCurrentDate(new Date(`${from}T12:00:00`))} onReserve={onReserve} />}
       {loadError ? <SectionLoadError title={tx("Calendrier indisponible", "التقويم غير متاح")}
         retryLabel={tx("Réessayer", "إعادة المحاولة")} onRetry={() => setRetryCount(count => count + 1)} /> : <>
-      {/* Stats rapides (desktop) — la version mobile compacte vit dans CalendarMobile */}
-      <div className="hidden lg:block"><RegisterOverview title={tx("Synthèse du mois", "ملخص الشهر")}><div className="workspace-stats" aria-label={tx("Synthèse du mois", "ملخص الشهر")}>
-        {[
-          { icon: "reservation" as const, label: tx("Réservations", "الحجوزات"), value: events.length },
-          { icon: "calendar" as const, label: tx("En cours", "جارية"), value: activeCount },
-          { icon: "payment" as const, label: tx("Revenus du mois", "مداخيل الشهر"), value: formatMAD(monthRevenue) },
-          { icon: "maintenance" as const, label: tx("Immobilisés", "متوقفة"), value: blocks.filter((b) => b.active).length },
-        ].map((item) => <div className="workspace-stat" key={item.label}>
-          <span className="workspace-stat-icon"><AppIcon name={item.icon} size="md" /></span><span>{item.label}</span><strong>{item.value}</strong>
-        </div>)}
-      </div></RegisterOverview></div>
+      <WorkspaceMetricStrip label={tx("Synthèse du mois affiché", "ملخص الشهر المعروض")} busy={loading} items={[
+        { id: "reservations", label: tx("Réservations du mois", "حجوزات الشهر"), value: loading ? "—" : monthlyEvents.length },
+        { id: "active", label: tx("En cours ce mois", "الجارية هذا الشهر"), value: loading ? "—" : activeCount, tone: "success" },
+        { id: "starts", label: tx("Départs aujourd’hui", "مغادرات اليوم"), value: loading || !todayLoaded ? "—" : todayStarts },
+        { id: "returns", label: tx("Retours aujourd’hui", "عودات اليوم"), value: loading || !todayLoaded ? "—" : todayReturns, tone: "info" },
+        { id: "blocked", label: tx("Immobilisations actives", "المركبات المتوقفة"), value: loading ? "—" : blocks.filter(b => b.active && new Date(b.startDate) <= dayBounds(daysInMonth).end && new Date(b.endDate) >= dayBounds(1).start).length, tone: "warning" },
+        { id: "total", label: tx("Réservations TTC du mois", "حجوزات الشهر شاملة الضريبة"), value: loading ? "—" : formatMAD(monthRevenue) },
+      ]} />
+      <WorkspaceCommandBar label={tx("Recherche du planning", "بحث الجدول")}>
+        <WorkspaceSearch label={tx("Rechercher un véhicule, une plaque, un client ou une référence", "البحث عن مركبة أو لوحة أو عميل أو مرجع")} placeholder={tx("Véhicule, plaque, client…", "مركبة أو لوحة أو عميل…")} clearLabel={tx("Effacer la recherche", "مسح البحث")} value={search} onChange={setSearch} />
+        <label className="workspace-sort"><span className="sr-only">{tx("Filtrer les événements", "تصفية الأحداث")}</span>
+          <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+            <option value="all">{tx("Tous", "الكل")}</option>
+            <option value="active">{tx("En cours", "جارية")}</option>
+            <option value="confirmed">{tx("Confirmées", "مؤكدة")}</option>
+            <option value="pending">{tx("En attente", "قيد الانتظار")}</option>
+            <option value="completed">{tx("Terminées", "منتهية")}</option>
+            <option value="no_show">{tx("No-show", "لم يحضر")}</option>
+            <option value="blocked">{tx("Immobilisations", "توقف المركبات")}</option>
+          </select>
+        </label>
+      </WorkspaceCommandBar>
 
       {/* Vue mobile (< lg) : Agenda / Véhicules — mêmes données, mêmes handlers,
           réutilise notamment setSelectedDay (identique au clic sur une barre). */}
       <CalendarMobile
         tx={tx}
         ar={ar}
-        events={events}
-        blocks={blocks}
         rows={rows}
         year={year}
         month={month}
@@ -469,16 +499,13 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
         currentDate={currentDate}
         setCurrentDate={setCurrentDate}
         onToday={goToday}
-        setSelectedDay={setSelectedDay}
+        setSelectedDay={selectDay}
+        onSelectEvent={selectEvent}
+        showTimeline={mobileTimeline}
+        onShowTimeline={setMobileTimeline}
         getEventsForDay={getEventsForDay}
         getBlocksForDay={getBlocksForDay}
         barTone={barTone}
-        stats={{
-          total: events.length,
-          active: activeCount,
-          revenue: monthRevenue,
-          blocked: blocks.filter((b) => b.active).length,
-        }}
       />
 
       {/* Frise horizontale (desktop uniquement, cf. CalendarMobile ci-dessus) :
@@ -486,7 +513,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
           pleine largeur) pour rester lisible sur grand écran. Les détails du
           jour ne réservent plus 25 % de l'écran : ils s'ouvrent dans un
           panneau latéral coulissant. */}
-      <div className="calendar-planning-workspace hidden min-w-0 lg:block">
+      <div className={cn("calendar-planning-workspace min-w-0", mobileTimeline ? "block" : "hidden lg:block")}>
           <div className="calendar-board">
             {/* En-tête de fenêtre : navigation + bascules vue / densité */}
             <div className="calendar-board-header flex flex-col gap-4 p-4 sm:p-5">
@@ -496,19 +523,27 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                   <h2>{tx("Planning des véhicules", "جدول المركبات")}</h2>
                   <p>{tx("Une ligne par véhicule · Sélectionnez un jour pour voir le détail", "سطر لكل مركبة · اختر يوماً لعرض التفاصيل")}</p>
                 </div>
-                <span className="calendar-board-count">{ar ? `${rows.length} مركبة` : `${rows.length} véhicule${rows.length > 1 ? "s" : ""} ce mois`}</span>
+                <span className="calendar-board-count">{ar ? `${rows.length} مركبة` : `${rows.length} véhicule${rows.length > 1 ? "s" : ""} sur la période`}</span>
               </div>
               <div className="calendar-board-controls flex flex-wrap items-center justify-between gap-3">
                 <div className="calendar-range flex min-w-0 items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={goPrev} aria-label={prevLabel}>
+                  <Button variant="outline" size="sm" onClick={desktopView === "month" ? prevMonth : goPrev} aria-label={desktopView === "month" ? tx("Mois précédent", "الشهر السابق") : prevLabel}>
                     <AppIcon name="chevron-left" size="sm" className="rtl:-scale-x-100" />
                   </Button>
-                  <span className="calendar-range-label" title={rangeLabel}>{rangeLabel}</span>
-                  <Button variant="outline" size="sm" onClick={goNext} aria-label={nextLabel}>
+                  <span className="calendar-range-label" title={desktopView === "month" ? monthLabel : rangeLabel}>{desktopView === "month" ? monthLabel : rangeLabel}</span>
+                  <Button variant="outline" size="sm" onClick={desktopView === "month" ? nextMonth : goNext} aria-label={desktopView === "month" ? tx("Mois suivant", "الشهر التالي") : nextLabel}>
                     <AppIcon name="chevron-right" size="sm" className="rtl:-scale-x-100" />
                   </Button>
+                  <input className="calendar-date-jump" type="date" aria-label={tx("Choisir une date", "اختر تاريخاً")}
+                    value={`${year}-${String(month + 1).padStart(2, "0")}-${String(anchorDay).padStart(2, "0")}`}
+                    onChange={event => { if (event.target.value) setCurrentDate(new Date(`${event.target.value}T12:00:00`)); }} />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  <Segmented ariaLabel={tx("Vue du planning", "عرض الجدول")} value={desktopView} onChange={setDesktopView} options={[
+                    { value: "timeline", label: tx("Planning", "الجدول") },
+                    { value: "month", label: tx("Calendrier", "التقويم") },
+                  ]} />
+                  {desktopView === "timeline" && <>
                   <Segmented
                     ariaLabel={tx("Période affichée", "الفترة المعروضة")}
                     value={mode}
@@ -528,12 +563,13 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                       { value: "compact", label: tx("Compact", "مضغوط") },
                     ]}
                   />
+                  </>}
                 </div>
               </div>
             </div>
 
             {/* Légende */}
-            <div className="calendar-legend flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
+            {desktopView === "timeline" && <div className="calendar-legend flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
               <span className="h-eyebrow">{tx("Légende", "مفتاح")} :</span>
               {legendItems.map((item) => (
                 <span key={item.label} className="flex items-center gap-1.5 text-ck-meta font-medium text-ink">
@@ -545,10 +581,23 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
               <span className="ms-auto hidden text-ck-meta text-ck-muted md:block">
                 {tx("Glissez horizontalement pour voir plus de jours", "اسحب أفقياً لعرض المزيد من الأيام")}
               </span>
-            </div>
+            </div>}
+
+            {desktopView === "month" && <div className="calendar-month-grid" aria-label={monthLabel}>
+              {Array.from({ length: (new Date(year, month, 1).getDay() + 6) % 7 }, (_, index) => <span key={`blank-${index}`} aria-hidden="true" />)}
+              {days.map(day => {
+                const bookings = getEventsForDay(day).length;
+                const unavailable = getBlocksForDay(day).length;
+                return <button type="button" key={day} onClick={() => selectDay(day)} className={cn("calendar-month-day", isToday(day) && "calendar-month-today")}>
+                  <span>{weekdayFmt.format(new Date(year, month, day))} <strong>{day}</strong></span>
+                  <small>{ar ? `${bookings} حجز` : plural(bookings, "réservation")}</small>
+                  {unavailable > 0 && <small>{ar ? `${unavailable} توقف` : plural(unavailable, "immobilisation")}</small>}
+                </button>;
+              })}
+            </div>}
 
             {/* Piste défilante */}
-            <div className="relative">
+            {desktopView === "timeline" && <div className="relative">
               <div
                 ref={scrollerRef}
                 onTouchStart={onTouchStart}
@@ -557,7 +606,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
               >
                 {/* Semaine mobile : la piste se cale sur 7 colonnes tapables ;
                     sinon gabarit 900 / 1100 px avec défilement horizontal. */}
-                <div style={{ minWidth: 220 + colCount * 72 }}>
+                <div style={{ minWidth: (isMobile ? 110 : 220) + colCount * 72 }}>
                   {/* En-tête des jours */}
                   <div className="sticky top-0 z-30 flex border-b border-line/60 bg-surface-card">
                     <div className="calendar-identity-heading sticky start-0 z-20 flex h-16 w-55 shrink-0 items-center border-e border-line/60 bg-surface-card px-4">
@@ -571,6 +620,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                         return (
                           <div
                             key={d}
+                            data-weekend={[0, 6].includes(new Date(year, month, d).getDay()) || undefined}
                             className={cn(
                               "calendar-day-heading flex h-16 min-w-[72px] flex-1 flex-col items-center justify-center border-s border-line",
                               t && "calendar-day-today"
@@ -580,7 +630,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                               {weekdayFmt.format(new Date(year, month, d))}
                             </span>
                             <span className={cn("text-sm font-semibold tabular-nums", t ? "text-ink" : "text-ink")}>
-                              {d}
+                              {new Date(year, month, d).getDate()}
                             </span>
                           </div>
                         );
@@ -607,7 +657,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                   {rows.map((row) => {
                     const segs = buildSegs(row);
                     const laneCount = Math.max(1, ...segs.map(s => s.lane + 1));
-                    const geometry = calendarRowGeometry(laneCount, compact);
+                    const geometry = calendarRowGeometry(laneCount, compact, isMobile);
                     const busy = new Set<number>();
                     for (const s of segs) for (let i = s.first; i <= s.last; i++) busy.add(windowDays[i]);
                     return (
@@ -618,7 +668,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                             {row.brand} {row.model}
                           </p>
                           {!compact && (
-                            <PlateBadge plate={row.plate} compact className="mt-0.5 self-start" />
+                            <bdi><PlateBadge plate={row.plate} compact className="mt-0.5 self-start" /></bdi>
                           )}
                         </div>
                         {/* Piste des jours + barres */}
@@ -630,10 +680,11 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                               <button
                                 type="button"
                                 key={d}
-                                onClick={() => setSelectedDay(selectedDay === d ? null : d)}
+                                data-weekend={[0, 6].includes(new Date(year, month, d).getDay()) || undefined}
+                                onClick={() => selectDay(selectedDay === d ? null : d)}
                                 aria-pressed={selectedDay === d}
-                                aria-label={`${row.brand} ${row.model} · ${row.plate} · ${dayLabelFmt.format(new Date(year, month, d))} · ${free ? tx("Libre", "متاح") : tx("Événement affiché", "حدث معروض")}`}
-                                title={free ? tx("Libre", "متاح") : undefined}
+                                aria-label={`${row.brand} ${row.model} · ${row.plate} · ${dayLabelFmt.format(new Date(year, month, d))} · ${free ? tx("Aucun événement affiché", "لا أحداث معروضة") : tx("Événement affiché", "حدث معروض")}`}
+                                title={free ? tx("Aucun événement affiché", "لا أحداث معروضة") : undefined}
                                 className={cn(
                                   "calendar-day-cell group relative min-w-[72px] flex-1 border-s border-line bg-surface-card transition-colors hover:bg-surface-hover focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                                   t && "calendar-day-today",
@@ -650,7 +701,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                                     "pointer-events-none absolute inset-0 flex items-center justify-center text-ck-meta text-ck-subtle opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
                                     selectedDay === d && "opacity-100",
                                   )}>
-                                    {tx("Libre", "متاح")}
+                                    {tx("Aucun événement", "لا أحداث")}
                                   </span>
                                 )}
                               </button>
@@ -667,10 +718,11 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                                   <button
                                     key={`b-${b.id}`}
                                     type="button"
-                                    onClick={() => setSelectedDay(windowDays[s.first])}
+                                    onClick={() => selectDay(windowDays[s.first])}
                                     title={`${tx("Immobilisé", "متوقفة")} · ${b.vehicle.plate} · ${b.reference}`}
                                     aria-label={`${tx("Immobilisé", "متوقفة")} · ${b.vehicle.brand} ${b.vehicle.model} · ${b.vehicle.plate} · ${b.reference}`}
                                     className="calendar-event pointer-events-auto absolute flex items-center gap-1 overflow-hidden bg-slate-solid px-2 text-xs font-medium text-on-slate hover:bg-slate-solid"
+                                    data-status="maintenance"
                                     style={{ insetInlineStart: left, width, top: geometry.top(s.lane), height: geometry.barHeight }}
                                   >
                                     <AppIcon name="maintenance" size="sm" />
@@ -681,29 +733,29 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                               const e = s.event!;
                               const span = s.last - s.first + 1;
                                 const status = eventStatus(e);
-                                const eventLabel = `${status} · ${e.vehicle.brand} ${e.vehicle.model} · ${e.vehicle.plate} · ${e.client.name} · ${e.reference} · ${formatDate(e.startDate)} → ${formatDate(e.endDate)}`;
+                                const eventLabel = `${status} · ${e.vehicle.brand} ${e.vehicle.model} · ${e.vehicle.plate} · ${e.client.name} · ${e.reference} · ${eventDateFmt.format(new Date(e.startDate))} → ${eventDateFmt.format(new Date(e.endDate))} · ${formatMAD(e.totalTTC)}`;
                               return (
                                 <button
                                   key={`e-${e.id}`}
                                   type="button"
-                                  onClick={() => setSelectedDay(windowDays[s.first])}
+                                  onClick={() => selectEvent(e, windowDays[s.first])}
                                   title={eventLabel}
                                   aria-label={eventLabel}
                                   className={cn(
                                     "calendar-event pointer-events-auto absolute flex items-center gap-1 overflow-hidden px-2 text-xs font-medium",
                                     barTone(e)
                                   )}
+                                  data-status={isOverdue(e) ? "overdue" : e.status}
                                   style={{ insetInlineStart: left, width, top: geometry.top(s.lane), height: geometry.barHeight }}
                                 >
                                   <AppIcon name={eventIcon(e)} size="sm" />
                                   {/* Les barres courtes affichent l'icône et le début du statut. */}
                                   <span className="hidden min-w-0 truncate md:block">
-                                    {span >= 3 ? `${status} · ${e.client.name}` : status}
+                                    {span >= 2 ? `${e.client.name} · ${e.reference}` : e.client.name}
                                   </span>
-                                  {/* Mobile : pastille + 2 lettres */}
-                                  <span className="flex items-center gap-1 md:hidden">
+                                  <span className="flex min-w-0 items-center gap-1 md:hidden">
                                     <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white/80" />
-                                    {initialsOf(e.client.name)}
+                                    <span className="truncate">{e.client.name}</span>
                                   </span>
                                 </button>
                               );
@@ -723,13 +775,13 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                   )}
                 </div>
               </div>
-            </div>
+            </div>}
 
 
           </div>
       </div>
 
-      <Dialog open={selectedDay !== null} onOpenChange={(o) => { if (!o) setSelectedDay(null); }}>
+      <Dialog open={selectedDay !== null} onOpenChange={(o) => { if (!o) selectDay(null); }}>
         <DialogContent layout="sections" className="max-w-lg">
           <DialogHeader className="border-b border-line p-4 pe-12 text-start">
             <DialogTitle className="text-sm">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { calendarRowGeometry, shiftCalendarWindow } from "@/lib/calendar-planning-layout";
+import { calendarDayBounds, calendarRowGeometry, shiftCalendarWindow, shiftContinuousCalendarWindow } from "@/lib/calendar-planning-layout";
+import { dateDuJourMaroc } from "@/lib/date-maroc";
 
 describe("navigation du planning", () => {
   it("n'omet aucun jour quand la fenêtre atteint la fin du mois", () => {
@@ -14,6 +15,20 @@ describe("navigation du planning", () => {
       expect(layout.top(0)).toBeGreaterThanOrEqual(0);
       expect(layout.top(1)).toBeGreaterThan(layout.top(0) + layout.barHeight);
       expect(layout.top(2) + layout.barHeight).toBeLessThanOrEqual(layout.height);
+    }
+    expect(calendarRowGeometry(1, true, true).barHeight).toBe(44);
+  });
+  it("déplace une fenêtre entière entre deux mois ou deux années", () => {
+    expect(shiftContinuousCalendarWindow(new Date(2026, 11, 27, 12), 7, 1)).toEqual(new Date(2027, 0, 3, 12));
+    expect(shiftContinuousCalendarWindow(new Date(2027, 0, 3, 12), 7, -1)).toEqual(new Date(2026, 11, 27, 12));
+    expect(shiftContinuousCalendarWindow(new Date(2028, 1, 27, 12), 7, 1)).toEqual(new Date(2028, 2, 5, 12));
+  });
+  it("délimite les jours marocains sans trou au passage de l'année et au changement d'heure", () => {
+    for (const [year, month, day, expected] of [[2026, 11, 32, "2027-01-01"], [2026, 2, 22, "2026-03-22"]] as const) {
+      const { start, end } = calendarDayBounds(year, month, day);
+      expect(dateDuJourMaroc(start)).toBe(expected);
+      expect(dateDuJourMaroc(end)).toBe(expected);
+      expect(+calendarDayBounds(year, month, day + 1).start).toBe(+end + 1);
     }
   });
 });
