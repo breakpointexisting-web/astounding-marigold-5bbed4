@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
-import { LedgerSeal } from "@/components/shared/ledger-seal";
+import { WorkspacePageHeader } from "@/components/shared/workspace-register";
 import { AppIcon } from "@/components/shared/app-icon";
 import { TypeIcon, type InformationType } from "@/components/shared/semantic-colors";
 import { useIsPreloadingNavigation } from "@/components/shared/navigation-readiness";
@@ -245,6 +245,15 @@ export function AppHeader({
     return () => io.disconnect();
   }, [isPreloadingNavigation, setTitleScrolledAway]);
 
+  if (!hero) {
+    return (
+      <div className="relative min-w-0">
+        <WorkspacePageHeader title={title} category={eyebrow} description={subtitle && <div className={subtitleClassName}>{subtitle}</div>} actions={mobileActions ?? actions} className={className} />
+        <div ref={sentinelRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px" />
+      </div>
+    );
+  }
+
   return (
     /* display: contents — le <header> reste le parent sémantique unique de
        (a) et (b), mais ne crée pas de boîte : la barre sticky n'est plus
@@ -277,11 +286,11 @@ export function AppHeader({
       >
 
 
-        {!hero && <ModuleSignature />}
+
 
         {/* — Colonne texte — (relative : au-dessus de la lueur desktop) */}
         <div className={cn("relative min-w-0", hero && "px-4 pt-1 lg:p-0")}>
-          {!hero && <ModuleOverline />}
+
           {hero && (eyebrow || loading) ? (
             <p
               className={cn(
@@ -461,22 +470,13 @@ export function AppHeaderStat({
   );
 }
 
-/* ============================================================
-   PageHeaderBanner — ANCIENNE BANNIÈRE, conservée le temps de la
-   migration progressive (phase 2 : Réservations, Calendrier, Clients,
-   Factures, Maintenance…). Seul correctif appliqué : `!text-white` sur
-   le titre — les règles non-layerées de globals.css écrasaient la
-   couleur et affichaient le titre en noir sur le bleu. Ne pas faire
-   évoluer ce bloc : les pages migrent vers <AppHeader />.
-   ============================================================ */
+/** Compatibility entry point for PageShell and existing section headers. */
 export function PageHeaderBanner({
   title,
-  typeIcon,
   subtitle,
   label,
   actions,
   aside,
-  size = "compact",
   className,
   actionsClassName,
 }: {
@@ -496,62 +496,6 @@ export function PageHeaderBanner({
   className?: string;
   actionsClassName?: string;
 }) {
-  const large = size === "large";
-  return (
-    <div
-      className={cn(
-        "dispatch-module-banner relative overflow-hidden rounded-card border border-border bg-surface-card",
-        large ? "p-6" : "p-5",
-        className,
-      )}
-    >
-      <ModuleSignature />
-      {/* Une seule colonne sur mobile, texte + actions côte à côte sur desktop. */}
-      <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="min-w-0 flex-1">
-          {label ? (
-            <div className="mb-2 inline-flex items-center gap-2 h-eyebrow">{label}</div>
-          ) : <ModuleOverline />}
-          <div className="flex min-w-0 items-center gap-3">
-            {typeIcon && <TypeIcon type={typeIcon} size={36} className="lg:hidden" />}
-            <h1 className={cn("min-w-0 h-page text-text-title dark:text-ck-ink", large && "lg:text-[length:var(--type-h3)]")}>
-              {title}
-            </h1>
-          </div>
-          {subtitle ? (
-            <div className="mt-1.5 max-w-2xl text-ck-sm text-text-subtitle dark:text-ck-muted">
-              {subtitle}
-            </div>
-          ) : null}
-        </div>
-        {actions || aside ? (
-          <div className="flex min-w-0 shrink-0 flex-col gap-4 md:items-end">
-            {aside}
-            {actions ? (
-              <div
-                className={cn(
-                  "workspace-page-actions flex w-full flex-wrap items-center gap-2 md:w-auto md:justify-end",
-                  actionsClassName,
-                )}
-              >
-                {actions}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-function ModuleSignature() {
-  return <span className="dispatch-module-signature" aria-hidden="true"><LedgerSeal /></span>;
-}
-
-function ModuleOverline() {
-  return (
-    <span className="dispatch-module-label dispatch-label" aria-hidden="true">
-      <span lang="fr">Espace de travail</span><span lang="ar">مساحة العمل</span>
-    </span>
-  );
+  return <WorkspacePageHeader title={title} category={label} description={subtitle}
+    actions={actions} aside={aside} className={className} actionsClassName={actionsClassName} />;
 }

@@ -816,6 +816,14 @@ export function VehicleFormDialog({
 }) {
   const { t: trUi , lang } = useI18n();
   const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
+  const preparingPhoto = useRef(false);
+  const [photoProcessing, setPhotoProcessing] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const handlePhotoProcessing = (value: boolean) => {
+    preparingPhoto.current = value;
+    setPhotoProcessing(value);
+  };
   const isEdit = !!vehicle;
   const [categoryChoice, setCategoryChoice] = useState(vehicle?.categoryId ?? "");
   const categoryId = categoryChoice || categories[0]?.id || "";
@@ -846,12 +854,14 @@ export function VehicleFormDialog({
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitting.current || preparingPhoto.current) return;
     // Le motif de rejet est OBLIGATOIRE quand le statut portail est
     // « Rejeté » (même règle que la phase 1) : on bloque avant tout envoi.
     if (tasrih.tasrihVehicleStatus === "REJETE" && !tasrih.tasrihRejectReason.trim()) {
       toast.error(trUi("vehicle.form.reject_reason"));
       return;
     }
+    submitting.current = true;
     setSaving(true);
     const formData = new FormData(e.currentTarget);
     const data: Record<string, string> = {};
@@ -888,18 +898,22 @@ export function VehicleFormDialog({
 
       // 1bis) Champs Tasrih-Saeq (étape séparée : le véhicule est déjà
       // enregistré, un échec Tasrih ne bloque ni la photo ni le reste).
-      const tasrihRes = await fetch(`/api/tasrih/vehicles/${vehicleId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(tasrihFormValueToPayload(tasrih)),
-      });
-      if (!tasrihRes.ok) {
-        let message = trUi("vehicle.form.tasrih_error");
-        try {
-          const err = await tasrihRes.json();
-          if (err?.error) message = `Véhicule enregistré, mais Tasrih-Saeq : ${err.error}`;
-        } catch { /* réponse non-JSON */ }
-        toast.error(message);
+      try {
+        const tasrihRes = await fetch(`/api/tasrih/vehicles/${vehicleId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(tasrihFormValueToPayload(tasrih)),
+        });
+        if (!tasrihRes.ok) {
+          let message = trUi("vehicle.form.tasrih_error");
+          try {
+            const err = await tasrihRes.json();
+            if (err?.error) message = `Véhicule enregistré, mais Tasrih-Saeq : ${err.error}`;
+          } catch { /* réponse non-JSON */ }
+          toast.error(message);
+        }
+      } catch {
+        toast.error(trUi("vehicle.form.tasrih_error"));
       }
 
       // 2) Photo : import / remplacement via l'endpoint dédié
@@ -939,15 +953,19 @@ export function VehicleFormDialog({
         trUi("vehicle.form.network_error"),
       );
     } finally {
+      submitting.current = false;
       setSaving(false);
     }
   };
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="fleet-editor gap-0 sm:max-w-2xl">
+    <Dialog open onOpenChange={(o) => { if (!o && !submitting.current) onClose(); }}>
+      <DialogContent className="fleet-editor gap-0 sm:max-w-2xl" onOpenAutoFocus={event => {
+        event.preventDefault();
+        titleRef.current?.focus();
+      }}>
         <DialogHeader className="fleet-editor-header">
-          <DialogTitle>{isEdit ? trUi("vehicle.form.edit") : trUi("vehicle.form.add")}</DialogTitle>
+          <DialogTitle tabIndex={-1} ref={titleRef}>{isEdit ? trUi("vehicle.form.edit") : trUi("vehicle.form.add")}</DialogTitle>
           <DialogDescription>
             {trUi("ui.renseignez_les_informations_et_les_documents_du_vehicule")}
           </DialogDescription>
@@ -1098,6 +1116,7 @@ export function VehicleFormDialog({
                   <VehiclePhotoInput
                     id="vehicle-photo-file"
                     initialPhoto={initialPhoto}
+                    onProcessingChange={handlePhotoProcessing}
                     onFile={(file) => { setPhotoFile(file); setPhotoRemoved(false); }}
                     onRemove={() => { setPhotoFile(null); setPhotoRemoved(true); }}
                   />
@@ -1169,9 +1188,9 @@ export function VehicleFormDialog({
             />
           </div>
           <DialogFooter className="fleet-editor-footer">
-            <Button type="button" variant="outline" onClick={onClose}>{trUi("common.cancel")}</Button>
-            <Button type="submit" disabled={saving} aria-busy={saving} variant="brand">
-              {saving ? trUi("common.saving") : isEdit ? trUi("common.save") : trUi("vehicle.form.add_action")}
+            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>{trUi("common.cancel")}</Button>
+            <Button type="submit" disabled={saving || photoProcessing} aria-busy={saving || photoProcessing} variant="brand">
+              {saving ? trUi("common.saving") : photoProcessing ? trUi("fleet.preparing_photo") : isEdit ? trUi("common.save") : trUi("vehicle.form.add_action")}
             </Button>
           </DialogFooter>
         </form>
@@ -1222,11 +1241,13 @@ function VehiclePhotoInput({
   initialPhoto,
   onFile,
   onRemove,
+  onProcessingChange,
 }: {
   id?: string;
   initialPhoto: string;
   onFile: (file: File) => void;
   onRemove: () => void;
+  onProcessingChange?: (value: boolean) => void;
 }) {
   const { t: trUi } = useI18n();
   const [file, setFile] = useState<File | null>(null);
@@ -1252,6 +1273,7 @@ function VehiclePhotoInput({
       return;
     }
     setProcessing(true);
+    onProcessingChange?.(true);
     try {
       // Recompression navigateur ; les formats exotiques (HEIC iPhone, WebP…)
       // sont normalisés en JPEG standard lisible partout (site public inclus).
@@ -1277,6 +1299,7 @@ function VehiclePhotoInput({
       );
     } finally {
       setProcessing(false);
+      onProcessingChange?.(false);
     }
   };
 

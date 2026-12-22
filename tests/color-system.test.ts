@@ -160,17 +160,22 @@ describe("système de couleurs sémantique", () => {
     expect(card).toContain("border border-border"); expect(card).toContain("rounded-card");
     expect(tabs).toContain("bg-surface-hover"); expect(tabs).toMatch(/data-\[state=active\]:bg-surface-card/);
     expect(tabs).toMatch(/data-\[state=active\]:text-text-title/); expect(tabs).toMatch(/data-\[state=active\]:shadow/);
-    expect(reservations).toMatch(/SEGMENTS = \[\s*\{ key: "all"/);
-    expect(header).toContain("border-b border-border bg-surface-card");
+    expect(reservations).toContain('useState<string>("all")');
+    expect(reservations).toContain("selected: statusFilter === key");
+    expect(header).toContain("<WorkspacePageHeader");
+    expect(read("src/app/register-harmonization.css")).toMatch(/\.workspace-page-header\s*\{[^}]*border-block-end: 1px solid var\(--dispatch-line\)/);
     expect(header).not.toMatch(/backdrop-blur|bg-gradient-to-/);
     expect(read("src/components/ui/button.tsx")).toContain("border-line-strong");
   });
 
   it("conserve les rôles visuels des pages et les tuiles mobiles", () => {
     expect(PAGE_INFORMATION_TYPES).toEqual({ dashboard: null, vehicles: "vehicle", reservations: "date", calendar: "date", clients: "client", blacklist: "alert", invoices: "money", maintenance: "tool", sinistres: "alert", infractions: "legal", tasrih: "legal", declarations: "legal", settings: "doc", audit: "doc" });
-    expect(read("src/components/shared/app-header.tsx")).toContain('TypeIcon type={typeIcon} size={36} className="lg:hidden"');
-    expect(read("src/components/views/fleet-management-view.tsx")).toContain('typeIcon="vehicle"');
-    expect(read("src/components/views/reservations-view.tsx")).toContain('typeIcon="date"');
+    for (const [view, category] of [["fleet-management", "fleet"], ["reservations", "reservations"], ["clients", "clients"]]) {
+      const workspace = read(`src/components/views/${view}-view.tsx`);
+      expect(workspace).toContain("<WorkspacePageHeader");
+      expect(workspace).toContain(`workspace.category.${category}`);
+      expect(workspace).toContain("<WorkspaceMetricStrip");
+    }
     expect(read("src/components/views/dashboard-view.tsx")).not.toContain("typeIcon=");
   });
 

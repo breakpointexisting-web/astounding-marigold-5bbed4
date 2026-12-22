@@ -183,7 +183,7 @@
   --border: var(--dispatch-line);
   --line: var(--dispatch-line);
 }
-.dispatch-module > [data-slot=page-shell] { gap: var(--workspace-section); }
+.dispatch-module > [data-slot=page-shell]:not(.workspace-register) { gap: var(--workspace-section); }
 .dispatch-module :is(.dispatch-module-header, .dispatch-module-banner) {
   min-block-size: 0;
   margin: 0;
@@ -411,38 +411,6 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
 }
 
 /* Reservation register: a quiet summary followed by one bank of controls. */
-.reservation-summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  background: var(--dispatch-line);
-  border: 1px solid var(--dispatch-line);
-  border-radius: var(--dispatch-radius);
-}
-.reservation-summary > div { min-inline-size: 0; padding: var(--workspace-inset); background: var(--dispatch-paper); }
-.reservation-summary dt { font-size: var(--type-table-size); font-weight: 600; color: var(--dispatch-muted); }
-.reservation-summary dd:not(.reservation-summary-note) { margin-block: 4px; font: 680 var(--type-h3)/1.16 var(--dispatch-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.reservation-summary dd[data-attention=true] { color: var(--ds-warning); }
-.reservation-summary-note { margin: 0; }
-.reservation-summary small { color: var(--dispatch-muted); font-size: var(--type-label-size); }
-.reservation-toolbar {
-  display: grid;
-  gap: 12px;
-  min-inline-size: 0;
-}
-.reservation-statuses { display: flex; gap: 4px 6px; flex-wrap: wrap; }
-.reservation-statuses .dispatch-status-choice { gap: 8px; padding-inline: 10px; }
-.reservation-statuses .dispatch-status-choice span { background: var(--dispatch-canvas); }
-.reservation-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 10px;
-}
-.reservation-controls .reservation-view-switch { justify-self: end; }
-.reservation-filter-dot { inline-size: 6px; block-size: 6px; background: var(--studio-brand); border-radius: 50%; }
-.reservation-results { padding-inline: 0; }
 .reservation-table { container: reservation-register / inline-size; }
 /* A wide register can use the workspace scrollport and keep its sticky header. */
 @container reservation-register (min-width: 970px) {
@@ -455,23 +423,6 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
 .reservation-table [data-slot=table-body] tr:last-child td { border-block-end: 0; }
 .reservation-table [data-slot=table-header] tr { background: var(--dispatch-canvas); }
 .reservation-filter-sheet { inline-size: min(100%, 34rem); margin-inline: auto; }
-
-@media (max-width: 639px) {
-  .reservation-summary { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .reservation-summary > :last-child {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0,1fr) auto;
-    column-gap: 10px;
-    align-items: baseline;
-  }
-  .reservation-summary > :last-child dd:not(.reservation-summary-note) { grid-column: 2; grid-row: 1 / span 2; text-align: end; }
-  .reservation-summary > :nth-child(2) .reservation-summary-note { display: none; }
-  .reservation-controls { grid-template-columns: minmax(0,1fr) auto; }
-  .reservation-controls .reservation-view-switch { grid-column: 1 / -1; justify-self: stretch; }
-  .reservation-controls [data-slot=tabs-list] { display: flex; inline-size: 100%; }
-  .reservation-controls [role=tab] { flex: 1; padding-inline: 6px; }
-}
 
 .fleet-mileage-meter { display: block; inline-size: 100%; block-size: 4px; appearance: none; border: 0; border-radius: 4px; overflow: hidden; background: var(--dispatch-tint); }
 .fleet-mileage-meter::-webkit-meter-bar { block-size: 4px; border: 0; border-radius: 4px; background: var(--dispatch-tint); }
@@ -508,34 +459,6 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
   line-height: 1.2;
   letter-spacing: normal;
 }
-.fleet-summary {
-  min-inline-size: 0;
-  padding: 16px 20px;
-  border: 1px solid var(--dispatch-line);
-  border-radius: var(--dispatch-radius);
-  background: var(--dispatch-paper);
-}
-.fleet-summary h2 { color: var(--dispatch-ink); font-size: 16px; font-weight: 650; }
-.fleet-summary-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-block-start: 14px; }
-.fleet-summary-stat {
-  position: relative;
-  display: flex;
-  min-inline-size: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 6px 34px 6px 14px;
-  border-inline-start: 1px solid var(--dispatch-line);
-  border-radius: 0;
-  text-align: start;
-  color: var(--dispatch-ink);
-}
-.fleet-summary-stat:first-child { border-inline-start: 0; padding-inline-start: 0; }
-.fleet-summary-stat > span:not(.fleet-summary-icon), .fleet-summary-stat small { color: var(--dispatch-muted); font-size: 12px; }
-.fleet-summary-stat strong { font-size: 24px; line-height: 1.2; font-weight: 650; font-variant-numeric: tabular-nums; }
-.fleet-summary-stat[aria-pressed="true"] strong { text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 3px; text-underline-offset: 5px; }
-.fleet-summary-stat:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 6px; }
-.fleet-summary-icon { position: absolute; inset-block-start: 7px; inset-inline-end: 9px; color: var(--dispatch-muted); }
 .fleet-vehicle-row, .fleet-vehicle-card { background: var(--dispatch-paper); border-color: var(--dispatch-line); }
 .fleet-vehicle-row:hover { background: var(--dispatch-tint); }
 .fleet-detail-summary { min-inline-size: 0; }
@@ -555,69 +478,6 @@ body:has(.dispatch-shell) [data-fleet-detail] > [data-slot="dialog-header"] {
 @media (max-width: 639px) {
   .fleet-detail-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.fleet-metrics {
-  grid-template-columns: repeat(4,minmax(0,1fr)) minmax(0,1.35fr);
-  border: 1px solid var(--dispatch-line);
-  border-radius: var(--dispatch-radius);
-  background: var(--dispatch-paper);
-}
-.fleet-metric { padding: var(--fleet-inset); }
-.fleet-metric + .fleet-metric { border-inline-start: 1px solid var(--dispatch-line); }
-.fleet-metric:first-child { border-start-start-radius: inherit; border-end-start-radius: inherit; }
-.fleet-metric[aria-pressed=true], button.fleet-metric:hover { background: var(--dispatch-tint); }
-.fleet-register-tools { display: grid; gap: var(--fleet-gap); min-inline-size: 0; }
-.fleet-toolbar {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
-  grid-template-areas: "search filters";
-  align-items: center;
-  gap: calc(2 * var(--fleet-unit));
-}
-.fleet-search { grid-area: search; }
-.fleet-selects { grid-area: selects; }
-.fleet-filters { grid-area: filters; }
-.fleet-views { grid-area: views; justify-self: end; }
-.fleet-result-bar { min-inline-size: 0; }
-.fleet-result-meta { display: flex; min-inline-size: 0; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 6px; }
-@media (max-width: 1023px) {
-  .fleet-quick-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .fleet-quick-filter {
-    display: flex;
-    min-inline-size: 0;
-    min-block-size: 44px;
-    block-size: auto;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 8px;
-    border: 1px solid var(--dispatch-line);
-    border-radius: 8px;
-    color: var(--dispatch-ink);
-    font-size: 14px;
-    font-weight: 600;
-    text-align: start;
-    cursor: pointer;
-  }
-  .fleet-quick-filter[aria-pressed="true"] { background: var(--surface-selected); border-color: var(--brand-border); }
-  .fleet-quick-filter:hover { background: var(--surface-hover); }
-  .fleet-quick-filter[aria-pressed="true"]:hover { background: var(--surface-selected); }
-  .fleet-quick-label { display: inline-flex; min-inline-size: 0; align-items: center; gap: 7px; line-height: 1.25; white-space: normal; }
-  .fleet-quick-label > span:last-child { min-inline-size: 0; overflow-wrap: anywhere; }
-  .fleet-quick-count { flex: none; color: var(--dispatch-muted); font-weight: 700; }
-  .fleet-filters { position: relative; min-inline-size: 0; gap: 4px; padding-inline: 10px; font-size: 14px; }
-  .fleet-filter-label { font-size: 14px; }
-  .fleet-filter-count { position: absolute; inset-block-start: -5px; inset-inline-end: -5px; min-inline-size: 19px; padding: 1px 4px; border: 1px solid var(--dispatch-line); border-radius: 999px; line-height: 1.2; }
-  .fleet-clear-filters { margin-inline-start: auto; padding-inline: 6px; font-size: 13px; }
-  .fleet-result-bar { padding-block-start: 8px; border-block-start: 1px solid var(--dispatch-line); }
-}
-@media (max-width: 359px) {
-  .fleet-toolbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "filters"; }
-  .fleet-filters { justify-self: start; }
-  .fleet-quick-filter { padding-inline: 7px; font-size: 13px; }
-  .fleet-quick-label { gap: 5px; }
-}
-.fleet-card-image { aspect-ratio: var(--fleet-media-ratio); max-block-size: var(--fleet-media-max); }
-.fleet-card-body { gap: var(--fleet-gap); padding: var(--fleet-inset); }
-.fleet-card-price { padding-block-start: calc(2 * var(--fleet-unit)); }
 .fleet-vehicle-card { transition: background-color var(--ck-dur-1), box-shadow var(--ck-dur-1); }
 .fleet-vehicle-card:hover { background: var(--surface-card-hover); box-shadow: var(--shadow-hairline); }
 .fleet-card-skeleton { min-block-size: min(19rem, 75vw); }
@@ -636,18 +496,7 @@ body:has(.dispatch-shell) [data-fleet-detail] > [data-slot="dialog-header"] {
 @container maintenance-register (min-width: 1109px) {
   .maintenance-table [data-slot=table-container] { overflow: visible; max-block-size: none; }
 }
-@media (min-width: 1024px) {
-  .fleet-toolbar {
-    grid-template-columns: minmax(0,1fr) auto;
-    grid-template-areas: "search filters" "selects views";
-  }
-}
-@media (min-width: 1280px) {
-  .fleet-toolbar {
-    grid-template-columns: minmax(12rem,1fr) minmax(23rem, .9fr) auto auto;
-    grid-template-areas: "search selects filters views";
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .fleet-vehicle-card { transition: none; }
 }
@@ -1109,13 +958,9 @@ button.fleet-planning-segment {
   padding-block-start: 8px;
 }
 @media (max-width: 639px) {
-  .dispatch-module:not([data-module=sinistres]) > [data-slot=page-shell] { gap: 12px; }
+  .dispatch-module:not([data-module=sinistres]) > [data-slot=page-shell]:not(.workspace-register) { gap: 12px; }
   .dispatch-module:not([data-module=sinistres]) .dispatch-module-header { row-gap: 8px; }
   .dispatch-module .dispatch-register-controls { padding: 10px; }
-  .dispatch-module .dispatch-register-controls :is(.fleet-filters, .reservation-filter) { min-block-size: 44px; }
-  .reservation-controls [role=tab] { min-inline-size: 0; min-block-size: 44px; white-space: normal; }
-  .reservation-statuses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-  .reservation-statuses .dispatch-status-choice { justify-content: center; gap: 4px; padding-inline: 2px; line-height: 1.25; }
 
   .dispatch-module:not([data-module=sinistres]):where(:not([data-module=vehicles])) :is(.dispatch-module-header[data-variant=page], .dispatch-module-banner) h1 {
     font-size: var(--type-h2);
