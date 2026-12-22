@@ -69,11 +69,6 @@ html.signature:not(.dark) #contenu-principal .rb-dashboard :is(.priority-control
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module :is(.dispatch-filter,.dispatch-register-filters,.dispatch-register-controls,.register-result[data-slot=card],.reservation-record-card[data-slot=card],.tasrih-vehicle-card[data-slot=card],[data-sinistre-card],.module-record-card,.fleet-client-card[data-slot=card],.fleet-client-row) { background: #fff; border-color: #e0e3dd; }
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module button.bg-brand-solid { background: var(--signature-accent); color: var(--signature-ink); }
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module button.bg-brand-solid:hover { background: var(--signature-accent-hover); }
-html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .fleet-metric { --module-cover-start: #eff3e7; --module-cover-end: #f8f9f6; background: #fff; }
-html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .fleet-metric:nth-child(4n + 2) { --module-cover-start: #edf3e5; --module-cover-end: #f8faf6; }
-html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .fleet-metric:nth-child(4n + 3) { --module-cover-start: #f0f2ec; --module-cover-end: #fbfcfa; }
-html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .fleet-metric:nth-child(4n) { --module-cover-start: #f2f2ea; --module-cover-end: #fcfcf9; }
-html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .fleet-metric::after { background: linear-gradient(140deg,var(--module-cover-start),var(--module-cover-end)); }
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .fleet-client-avatar { background: #f0f4ea; color: #394531; }
 
 /* Neon Pulse is reserved for actions and highlights; ink provides contrast. */
@@ -154,6 +149,21 @@ html.signature:not(.dark) .dispatch-shell .dispatch-workspace {
   --surface-card: #fff;
   --surface-subtle: #f5f6f8;
   background: #f5f6f8;
+}
+
+/* Operational modules inherit the workspace palette, including mounted subviews. */
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace[data-active-tab]:not([data-active-tab="dashboard"]) {
+  --arc-tarmac: #f1f3f7;
+  --signature-accent: #b9f227;
+  --signature-accent-hover: #a8df1e;
+  --dispatch-canvas: var(--arc-tarmac);
+  --dispatch-paper: #fff;
+  --dispatch-ink: #101318;
+  --dispatch-muted: #526071;
+  --dispatch-line: #dfe4eb;
+  --dispatch-tint: #edf0f5;
+  background: var(--dispatch-canvas);
+  color: var(--dispatch-ink);
 }
 
 /* The strategic revenue card and financial chart get the premium surface. */

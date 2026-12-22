@@ -2,7 +2,7 @@
 
 import { DetailOverview } from "@/components/shared/detail-overview";
 
-import { RegisterOverview } from "@/components/shared/register-overview";
+import { WorkspaceCommandBar, WorkspaceMetricStrip, WorkspacePageHeader, WorkspaceSearch } from "@/components/shared/workspace-register";
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -38,9 +38,7 @@ import { InfractionDetailDialog } from "@/components/views/infraction-detail-dia
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
-import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
-import { FilterBar } from "@/components/shared/filter-bar";
 import { SectionResults, SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -212,12 +210,11 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   };
 
   const clientCount = trUi(clients.length === 1 ? "clients.count_one" : "clients.count_many").replace("{count}", String(clients.length));
-  const headerSubtitle = <><span className="font-medium text-text-body tabular-nums">{clientCount}</span> · {trUi("clients.kyc_description")}</>;
-  const mobileHeaderSubtitle = <span className="font-medium text-text-body tabular-nums">{clientCount}</span>;
   const handleAddClient = () => { captureFormTrigger(); setEditing(null); setShowForm(true); };
   const headerActions = (
-    <Button onClick={handleAddClient} className="w-full sm:w-auto" variant="brand">
-      <AppIcon name="add" size="sm" /> {trUi("ui.ajouter_un_client")}
+    <Button onClick={handleAddClient} variant="brand" aria-label={trUi("ui.ajouter_un_client")}>
+      <AppIcon name="add" size="sm" />
+      <span className="lg:hidden">{trUi("workspace.new_client")}</span><span className="hidden lg:inline">{trUi("ui.ajouter_un_client")}</span>
     </Button>
   );
 
@@ -230,7 +227,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     ...Object.entries(CLIENT_KYC_STATUS).map(([key]) => ({
       key, label: trUi("clients.kyc_label").replace("{status}", trUi(`clients.kyc.${key}`)), matches: (client: Client) => client.kycStatus === key,
     })),
-    { key: "blacklisted", label: trUi("clients.blacklisted"), matches: (client: Client) => client.blacklisted },
+    { key: "blacklisted", label: trUi("workspace.blacklist"), matches: (client: Client) => client.blacklisted },
   ];
   const [directoryOrder, setDirectoryOrder] = useState("default");
   const displayed = clients.filter(segments.find(item => item.key === segment)!.matches);
@@ -239,43 +236,28 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   if (directoryOrder === "name") displayed.sort((a, b) => (a.companyName || a.lastName).localeCompare(b.companyName || b.lastName, "fr"));
 
   return (
-    <PageShell
-      className="max-lg:gap-4"
-      header={<>
-        <div className="contents lg:hidden">
-          <AppHeader variant="page" title={trUi("search.group.clients")} subtitle={mobileHeaderSubtitle} mobileActions={headerActions} className="max-lg:pb-0" />
-        </div>
-        <div className="hidden lg:contents">
-          <PageHeaderBanner title={trUi("search.group.clients")} subtitle={headerSubtitle} actions={headerActions} />
-        </div>
-      </>}
-    >
+    <PageShell className="workspace-register" header={<WorkspacePageHeader title={trUi("search.group.clients")}
+      category={trUi("workspace.category.clients")} count={!loading && !loadError ? clientCount : undefined} actions={headerActions} />}>
+      <WorkspaceMetricStrip label={trUi("ui.dossiers_clients")} busy={loading} items={segments.map(item => ({
+        id: item.key,
+        label: item.key === "all" ? trUi("workspace.directory") : item.label,
+        tone: item.key === "verified" ? "success" : item.key === "pending" ? "warning" : item.key === "blacklisted" ? "danger" : "neutral",
+        value: loading || loadError ? "—" : clients.filter(item.matches).length,
+        selected: item.key === segment,
+        onSelect: () => setSegment(item.key),
+      }))} />
 
-      <FilterBar contentClassName="block">
-        <div className="relative">
-          <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
-          <Input
-            aria-label={trUi("ui.rechercher_nom_cin_telephone_email")}
-            placeholder={trUi("ui.rechercher_nom_cin_telephone_email")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="ps-9"
-          />
-        </div>
-      </FilterBar>
-
-      <RegisterOverview title={trUi("ui.dossiers_clients")}>
-      <div className="workspace-stats workspace-stats-filters" role="group" aria-label={trUi("ui.dossiers_clients")}>
-        {segments.map(item => <button key={item.key} type="button" aria-pressed={item.key === segment}
-          onClick={() => setSegment(item.key)}><span className="workspace-stat-icon"><AppIcon name="clients" size="lg" /></span><span>{item.label}</span><b>{loading || loadError ? "—" : clients.filter(item.matches).length}</b></button>)}
-      </div>
-      </RegisterOverview>
-
-      {!loading && !loadError && clients.length > 1 && <label className="studio-order">{trUi("ui.ordre_du_repertoire")}
-        <select value={directoryOrder} onChange={e => setDirectoryOrder(e.target.value)}>
-          <option value="default">{trUi("ui.ordre_initial")}</option><option value="rentals">{trUi("ui.plus_de_locations")}</option><option value="name">{trUi("ui.nom_de_a_a_z")}</option>
-        </select>
-      </label>}
+      <WorkspaceCommandBar label={trUi("ui.commandes_du_registre")}>
+        <WorkspaceSearch label={trUi("ui.rechercher_nom_cin_telephone_email")} placeholder={trUi("workspace.search.clients")}
+          clearLabel={trUi("workspace.clear_search")} value={search} onChange={setSearch} />
+        {!loading && !loadError && clients.length > 1 && (
+          <label className="workspace-sort"><span>{trUi("ui.trier_par")}</span>
+            <select aria-label={trUi("ui.ordre_du_repertoire")} value={directoryOrder} onChange={event => setDirectoryOrder(event.target.value)}>
+              <option value="default">{trUi("ui.ordre_initial")}</option><option value="rentals">{trUi("ui.plus_de_locations")}</option><option value="name">{trUi("ui.nom_de_a_a_z")}</option>
+            </select>
+          </label>
+        )}
+      </WorkspaceCommandBar>
       {!loading && !loadError && <SectionResults label={trUi(displayed.length === 1 ? "clients.results_one" : "clients.results_many").replace("{count}", String(displayed.length))}
         onReset={search || segment !== "all" ? () => { setSearch(""); setSegment("all"); } : undefined} />}
 
@@ -385,13 +367,16 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
     ? (client.companyName || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toLocaleUpperCase("fr-MA")
     : `${client.firstName?.trim()[0] || ""}${client.lastName?.trim()[0] || ""}`.toLocaleUpperCase("fr-MA");
   const status = CLIENT_KYC_STATUS[client.kycStatus as keyof typeof CLIENT_KYC_STATUS];
-  const statusLabel = client.blacklisted ? t("ui.blackliste") : status ? t(`clients.kyc.${client.kycStatus}`) : client.kycStatus;
+  const statusLabel = client.blacklisted ? t("workspace.blacklist") : status ? t(`clients.kyc.${client.kycStatus}`) : client.kycStatus;
   const statusClass = client.blacklisted || client.kycStatus === "rejected"
     ? "bg-danger-soft text-danger"
     : client.kycStatus === "verified"
       ? "bg-success-soft text-success"
       : "bg-warning-soft text-warning";
   const reservationCount = client._count?.reservations ?? 0;
+  const rentalLabel = t(reservationCount === 1 ? "clients.reservation_count_one" : "clients.reservation_count").replace("{count}", String(reservationCount));
+  const identity = client.cin?.trim() || client.passportNumber?.trim();
+  const identityLabel = client.cin?.trim() ? t("ui.cin") : t("ui.passeport");
 
   return (
     <button
@@ -416,8 +401,9 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
         <span className="block truncate text-sm leading-[14px] text-ck-muted tabular-nums" title={`${formatPhoneForDisplay(client.phone)}${client.city ? ` · ${formatDisplayWords(client.city)}` : ""}`}>
           <bdi dir="ltr">{formatPhoneForDisplay(client.phone)}</bdi>{client.city ? ` · ${formatDisplayWords(client.city)}` : ""}
         </span>
-        <span className="block truncate text-xs leading-3 text-ck-subtle tabular-nums" title={`CIN \u2068${client.cin?.trim() || "—"}\u2069 · ${t("clients.reservation_count").replace("{count}", String(reservationCount))}`}>
-          CIN <bdi dir="ltr">{client.cin?.trim() || "—"}</bdi> · {t("clients.reservation_count").replace("{count}", String(reservationCount))}
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs text-ck-muted tabular-nums">
+          {identity && <span className="workspace-record-id">{identityLabel} <bdi>{identity}</bdi></span>}
+          <span>{rentalLabel}</span>
         </span>
       </span>
     </button>
@@ -439,7 +425,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
       <Card
         className={cn(
           "register-result cursor-pointer transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong active:scale-[0.99] focus-visible:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
-          c.blacklisted && ""
+          c.blacklisted && "border-s-danger-solid"
         )}
         onClick={onClick}
         // P1-1 audit : carte cliquable = aussi activable au clavier (WCAG 2.1.1).
@@ -461,7 +447,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
             <div
               className={cn(
                 "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-                c.blacklisted ? "bg-danger text-danger-foreground dark:bg-danger-soft dark:text-danger" : avatarTintClass(c.id || name || "")
+                c.blacklisted ? "bg-danger-soft text-danger" : "bg-surface-subtle text-ck-muted border border-line"
               )}
               aria-hidden="true"
             >
@@ -490,11 +476,12 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
             {kyc && (
               <StatusBadge tone={kyc.color.replace("tone-", "") as StatusTone} label={trUi("clients.kyc_label").replace("{status}", trUi(`clients.kyc.${c.kycStatus}`))} />
             )}
-            {c.cin && (
-              <span className="plate-chip">{trUi("ui.cin")} {c.cin}</span>
+            {(c.cin || c.passportNumber) && (
+              <span className="workspace-record-id">{trUi(c.cin ? "ui.cin" : "ui.passeport")} <bdi>{c.cin || c.passportNumber}</bdi></span>
             )}
+            <span className="text-xs text-ck-muted">{trUi(c._count?.reservations === 1 ? "clients.reservation_count_one" : "clients.reservation_count").replace("{count}", String(c._count?.reservations ?? 0))}</span>
             {c.blacklisted && (
-              <StatusBadge tone="danger" icon="blacklist" label={trUi("ui.blackliste")} />
+              <StatusBadge tone="danger" icon="blacklist" label={trUi("workspace.blacklist")} />
             )}
           </div>
 
@@ -542,7 +529,7 @@ function ClientDetailDialog({
           <div className="flex items-start gap-3">
             <div className={cn(
               "flex h-12 w-12 items-center justify-center rounded-full text-base font-bold",
-              c.blacklisted ? "bg-danger text-danger-foreground dark:bg-danger-soft dark:text-danger" : avatarTintClass(c.id || name || "")
+              c.blacklisted ? "bg-danger-soft text-danger" : "bg-surface-subtle text-ck-muted border border-line"
             )}>
               {isCompany
                 ? (c.companyName || "").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase()
@@ -556,7 +543,7 @@ function ClientDetailDialog({
                   <StatusBadge tone={kyc.color.replace("tone-", "") as StatusTone} label={trUi("clients.kyc_label").replace("{status}", trUi(`clients.kyc.${c.kycStatus}`))} />
                 )}
                 {c.blacklisted && (
-                  <StatusBadge tone="danger" icon="blacklist" label={trUi("ui.blackliste")} />
+                  <StatusBadge tone="danger" icon="blacklist" label={trUi("workspace.blacklist")} />
                 )}
                 <span className="h-meta">{trUi("ui.client_depuis")} {formatDate(c.createdAt)}</span>
               </DialogDescription>

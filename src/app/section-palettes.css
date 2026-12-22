@@ -79,58 +79,27 @@ body:has(.dispatch-module[data-module]:not([data-module="vehicles"])) {
 
 /* Les indicateurs de réservations reprennent les trois premières couleurs. */
 
-/* Retrouver les cartes claires et leurs accents variés, sans changer les statuts. */
-:root .dispatch-module:is([data-module="clients"], [data-module="reservations"])
-  :is(.dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 1) { --record-accent: #bce29f; }
-:root .dispatch-module:is([data-module="clients"], [data-module="reservations"])
-  :is(.dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 2) { --record-accent: #9fc0e3; }
-:root .dispatch-module:is([data-module="clients"], [data-module="reservations"])
-  :is(.dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 3) { --record-accent: #8eb69b; }
-:root .dispatch-module:is([data-module="clients"], [data-module="reservations"])
-  :is(.dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 4) { --record-accent: #f2a9b7; }
-:root .dispatch-module:is([data-module="clients"], [data-module="reservations"])
-  :is(.dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n) { --record-accent: #e6bd8f; }
+/* Réservations : mêmes rôles sémantiques sur les cartes et le tableau sombres. */
+:is(.dark,.midnight) .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] :is(.reservation-status-group, .reservation-table),
+:is(.dark,.midnight) body:has(.dispatch-module[data-module="reservations"]) [data-reservation-detail] {
+  --type-client-fg: var(--dispatch-muted); --type-client-bg: var(--ds-sunken);
+  --type-date-fg: var(--dispatch-muted); --type-date-bg: var(--ds-sunken);
+  --type-money-fg: var(--dark-role-th-success, #7ad8a9); --type-alert-fg: var(--dark-role-th-danger, #fda29b);
+  --warning-text: var(--dark-role-th-warning, #f7c77a); --warning-bg: var(--dark-role-th-warning-soft, #251b0c); --warning-border: var(--dark-role-warning-border, #694b22); --warning-strong: var(--dark-role-th-warning, #f7c77a);
+  --info-text: var(--dark-role-th-info, #83c8ff); --info-bg: var(--dark-role-th-info-soft, #152b40); --info-border: var(--dark-role-info-border, #365c7b); --info-strong: var(--dark-role-th-info, #83c8ff);
+  --success-text: var(--dark-role-th-success, #7ad8a9); --success-bg: var(--dark-role-th-success-soft, #163729); --success-border: var(--dark-role-success-border, #356548); --success-strong: var(--dark-role-th-success, #7ad8a9);
+  --danger-text: var(--dark-role-th-danger, #fda29b); --danger-bg: var(--dark-role-th-danger-soft, #40252a); --danger-border: var(--dark-role-danger-border, #87535a); --danger-strong: var(--dark-role-th-danger, #fda29b);
+  --success: var(--dark-role-th-success, #7ad8a9); --success-soft: var(--dark-role-th-success-soft, #163729);
+  --danger: var(--dark-role-th-danger, #fda29b); --danger-soft: var(--dark-role-th-danger-soft, #40252a);
+  --violet: var(--dark-role-violet, #bda7ff); --violet-tint: var(--dark-role-violet-tint, #302743); --violet-strong: var(--dark-role-violet, #bda7ff);
+  --teal: var(--dark-role-teal, #8bdad3); --teal-tint: var(--dark-role-teal-tint, #19383b);
+  --ck-warning: var(--dark-role-th-warning, #f7c77a); --ck-warning-soft: var(--dark-role-th-warning-soft, #251b0c); --ck-warning-line: var(--dark-role-warning-border, #694b22);
+  --ck-info: var(--dark-role-th-info, #83c8ff); --ck-info-soft: var(--dark-role-th-info-soft, #152b40);
+  --ck-success: var(--dark-role-th-success, #7ad8a9); --ck-success-soft: var(--dark-role-th-success-soft, #163729);
+  --ck-reserved: var(--dark-role-violet, #bda7ff); --ck-reserved-soft: var(--dark-role-violet-tint, #302743);
+  --ck-danger: var(--dark-role-th-danger, #fda29b); --ck-danger-soft: var(--dark-role-th-danger-soft, #40252a);
+}
+/* La photo reste un support sombre pour le texte, quel que soit le thème. */
 
-/* Le registre de flotte utilise les mêmes surfaces et textes que le cockpit. */
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
-  border-color: var(--border);
-  background: var(--surface-card);
-}
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) :is(h1, .dispatch-module-label, .text-text-subtitle) {
-  color: var(--text-title);
-}
-@media (max-width: 1023px) {
-  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
-    border: 0;
-    background: transparent;
-  }
-}
-
-:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="clients"], [data-module="reservations"])
-  :is(.fleet-client-card[data-slot="card"], .fleet-client-row, .register-result[data-slot="card"], .reservation-record-card[data-slot="card"]) {
-  border-color: #d9dfe8;
-  border-block-start: 5px solid var(--record-accent, #bce29f);
-  background: linear-gradient(110deg, color-mix(in srgb, var(--record-accent, #bce29f) 10%, white), white 75%);
-}
-:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .reservation-record-card[data-slot="card"][data-pending="true"] {
-  border-inline-start: 4px solid var(--ck-warning);
-}
-:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module[data-module="clients"] .module-record-card:has(.client-mobile-list) {
-  border-color: #d9dfe8;
-  background: #fff;
-}
-:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button:not(.border-s-danger-solid),
-:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace [data-module="reservations"] .reservation-table tbody > tr > td:first-child {
-  border-inline-start: 4px solid var(--record-accent, #bce29f);
-}
-:is(.dark,.midnight) .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="clients"], [data-module="reservations"])
-  :is(.fleet-client-card[data-slot="card"], .fleet-client-row, .register-result[data-slot="card"], .reservation-record-card[data-slot="card"]) {
-  border-block-start: 5px solid var(--record-accent, #bce29f);
-}
-:is(.dark,.midnight) .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .reservation-record-card[data-slot="card"][data-pending="true"] {
-  border-inline-start: 4px solid var(--ck-warning);
-}
-:is(.dark,.midnight) .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button:not(.border-s-danger-solid),
-:is(.dark,.midnight) .dispatch-shell .dispatch-workspace [data-module="reservations"] .reservation-table tbody > tr > td:first-child {
-  border-inline-start: 4px solid var(--record-accent, #bce29f);
+:is(.dark,.midnight) .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button:not(.border-s-danger-solid) {
 }

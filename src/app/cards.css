@@ -586,7 +586,6 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 /* ==========================================================================
    4. VEHICLE SHOWROOM CARDS (FleetVehicleCard & VehicleCard)
    ========================================================================== */
-[data-slot="card"].fleet-vehicle-card,
 .vehicle-showroom-card {
   position: relative;
   border-radius: var(--cx-r-lg);
@@ -600,7 +599,6 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     border-color var(--cx-dur-fast) var(--cx-ease);
 }
 
-[data-slot="card"].fleet-vehicle-card::after,
 .vehicle-showroom-card::after {
   content: "";
   position: absolute;
@@ -622,38 +620,32 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  [data-slot="card"].fleet-vehicle-card:hover,
   .vehicle-showroom-card:hover {
     transform: translateY(-3px);
     border-color: var(--cx-sheet-border-hover);
     box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow-hover);
   }
 
-  [data-slot="card"].fleet-vehicle-card:hover::after,
   .vehicle-showroom-card:hover::after {
     opacity: 1;
   }
 
-  [data-slot="card"].fleet-vehicle-card:hover .fleet-card-image img,
   .vehicle-showroom-card:hover .vehicle-stage img {
     transform: scale(1.045);
   }
 }
 
 /* Showroom photo stage with contrast vignette */
-.fleet-card-image,
 .vehicle-stage {
   position: relative;
   background: linear-gradient(160deg, #161B26 0%, #0E1219 100%);
   border-bottom: 1px solid var(--cx-sheet-border);
 }
 
-.fleet-card-image img,
 .vehicle-stage img {
   transition: transform var(--cx-dur-slow) var(--cx-ease);
 }
 
-.fleet-card-image::after,
 .vehicle-stage::after {
   content: "";
   position: absolute;
@@ -667,13 +659,8 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   pointer-events: none;
 }
 
-.fleet-card-image > div,
 .vehicle-stage > div {
   z-index: 2;
-}
-
-.fleet-card-image .fleet-photo-placeholder {
-  color: #cbd5e1;
 }
 
 /* Machined 2x2 spec micro-cells */
@@ -693,7 +680,6 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 }
 
 /* Docked Showroom Pricing Footer */
-.fleet-card-price,
 .vehicle-price-dock {
   background: var(--cx-sheet-band);
   border-top: 1px solid var(--cx-sheet-border);
@@ -702,7 +688,6 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   padding: 0.75rem 3.25rem 0.8rem 1rem;
 }
 
-[dir="rtl"] .fleet-card-price,
 [dir="rtl"] .vehicle-price-dock {
   padding: 0.75rem 1rem 0.8rem 3.25rem;
 }
@@ -817,7 +802,6 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     --cx-r-xl: 18px;
   }
 
-  .fleet-card-price,
   .vehicle-price-dock {
     padding-inline-end: 3rem;
   }
@@ -841,7 +825,6 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   .ck-card,
   .ck-card::before,
   .fleet-metrics > .fleet-metric,
-  .fleet-card-image img,
   .vehicle-stage img,
   .vehicle-showroom-card,
   .midnight-card,

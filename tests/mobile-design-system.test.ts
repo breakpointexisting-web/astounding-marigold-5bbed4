@@ -432,7 +432,7 @@ describe("Flotte mobile — carte allégée et bascule liste / cartes", () => {
 
   it("garde photo, badge, plaque, kilométrage, specs et prix dans la liste compacte", () => {
     const mobileRow = fleet.split("function FleetVehicleRow(")[1]?.split("function FleetVehicleTable(")[0] ?? "";
-    expect(mobileRow).toContain("aspect-[16/9]");
+    expect(mobileRow).toContain("aspect-[4/3]");
     expect(mobileRow).toContain("<VehicleImage");
     expect(mobileRow).toContain("<FleetStatusBadge");
     expect(mobileRow).toContain("<PlateBadge");
@@ -454,8 +454,8 @@ describe("Flotte mobile — carte allégée et bascule liste / cartes", () => {
 
   it("conserve les caractéristiques et l’édition directe de la carte partagée", () => {
     const card = fleet.split("function FleetVehicleCard(")[1]?.split("/** Ligne unique")[0] ?? "";
-    expect(card).toContain("fleet-card-image");
-    expect(card).toContain("FleetPhotoPlaceholder");
+    expect(card).toContain("fleet-record-photo");
+    expect(card).toContain("fallback={<CarFront");
     for (const field of ["VehicleImage", "FleetStatusBadge", "category", "PlateBadge", "fleet.doors", "mileage", "ui.tva_20_incluse", "onClick={onEdit}"]) {
       expect(card).toContain(field);
     }

@@ -19,7 +19,7 @@ import { InvoicesView } from "@/components/views/invoices-view";
 import { BlacklistView } from "@/components/views/blacklist-view";
 import { SettingsView } from "@/components/views/settings-view";
 import { CalendarView } from "@/components/views/calendar-view";
-import type { AvailabilityDates } from "@/lib/rental-availability";
+import { AVAILABILITY_MODULES, type AvailabilityDates } from "@/lib/rental-availability";
 import { AuditView } from "@/components/views/audit-view";
 import { InfractionsView } from "@/components/views/infractions-view";
 import { TasrihView } from "@/components/views/tasrih-view";
@@ -321,7 +321,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
   const renderTab = (tab: Tab) => (
     <>
       {tab === "vehicles" && <FleetManagementView initialVehicleId={cockpitDestination?.kind === "vehicle" ? cockpitDestination.id : undefined} initialStatus={cockpitDestination?.kind === "fleet-status" ? cockpitDestination.status : undefined} initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={canCreateReservation ? createReservationForVehicle : undefined} onScheduleMaintenance={canScheduleMaintenance ? scheduleMaintenanceForVehicle : undefined} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
-      {tab === "reservations" && <ReservationsView onOpenInvoice={canEdit.includes("invoices") ? id => handleNavigate("invoices", { kind: "invoice", id }) : undefined} initialReservationId={cockpitDestination?.kind === "reservation" ? cockpitDestination.id : deepLinkReservationId ?? undefined} initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
+      {tab === "reservations" && <ReservationsView canCheckAvailability={AVAILABILITY_MODULES.every(module => canView.includes(module))} onOpenInvoice={canEdit.includes("invoices") ? id => handleNavigate("invoices", { kind: "invoice", id }) : undefined} initialReservationId={cockpitDestination?.kind === "reservation" ? cockpitDestination.id : deepLinkReservationId ?? undefined} initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
       {tab === "tasrih" && <TasrihView canViewReservations={canView.includes("reservations")} />}
       {tab === "calendar" && <CalendarView availability={cockpitDestination?.kind === "calendar-availability" ? cockpitDestination.dates : undefined} onReserve={canCreateReservation && canView.includes("vehicles") ? createReservationForVehicle : undefined} />}
       {tab === "maintenance" && <MaintenanceView createForVehicle={fleetMaintenanceVehicle} />}
