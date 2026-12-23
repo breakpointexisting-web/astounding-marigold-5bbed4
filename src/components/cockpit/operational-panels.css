@@ -10,6 +10,7 @@
   --pilot-accent:#b9f227; --pilot-on-accent:#17200e;
   --pilot-plot:#14664c; --pilot-danger:#b52c31; --pilot-warning:#965600;
   --ds-fleet-rented:#506c80; --ds-fleet-available:#23835c; --ds-fleet-maintenance:#ba7718;
+  --panel-art-blue:#7299d0; --panel-art-teal:#64c5b2; --panel-art-violet:#ad94d7;
   --panel-secondary:#f8fafd;
   --panel-raised:0 1px 2px rgb(16 24 40 / .035), 0 4px 12px rgb(16 24 40 / .045);
   --panel-highlight:0 1px 2px rgb(16 24 40 / .03);
@@ -338,8 +339,8 @@
 }
 @media (1400px <= width < 1536px) and (min-height:821px) {
   @container agency (width > 950px) {
-    .shift-heading,.shift-vehicle { min-height:228px }
-    .shift-vehicle { width:min(78%,820px) }
+    .shift-heading,.shift-vehicle { min-height:216px }
+    .shift-vehicle { width:min(78%,775px) }
   }
 }
 @container agency (max-width:700px) {
@@ -408,6 +409,23 @@
 .pilot-root :is(.shift-grid-primary,.shift-grid-planning,.finance-mini,.finance-details) :focus-visible {
   outline-color:var(--lower-focus);
 }
+/* Decorative instrument artwork sits below content and never intercepts input. */
+.pilot-root :is(.operational-inbox,.dispatch-ticket,.finance-performance,.finance-analysis,.gantt) {
+  position:relative; isolation:isolate;
+}
+.pilot-root :is(.operational-inbox,.dispatch-ticket,.finance-performance,.finance-analysis,.gantt) > .pilot-instrument-pixels {
+  z-index:-1; inset-block-start:8px; inset-inline-end:12px; width:min(34%,160px); opacity:.9;
+}
+.pilot-root .operational-inbox > .pilot-instrument-pixels { inset-block-start:0; inset-inline-end:120px; width:min(26%,130px) }
+@container agency (min-width:701px) {
+  .pilot-root .finance-performance > .pilot-instrument-pixels { inset-inline-end:clamp(175px,21%,280px) }
+  .pilot-root .gantt > .pilot-instrument-pixels { inset-inline-end:clamp(200px,22%,300px) }
+  .pilot-root .dispatch-ticket > .pilot-instrument-pixels { inset-inline-end:140px; width:min(22%,90px) }
+}
+@media (max-width:600px) {
+  .pilot-root .operational-inbox > .pilot-instrument-pixels { inset-inline-end:60px; width:min(25%,96px) }
+}
+:is(.midnight,.dark) .pilot-root :is(.operational-inbox,.dispatch-ticket,.finance-performance,.finance-analysis,.gantt) > .pilot-instrument-pixels { opacity:.7 }
 .shift-grid-primary { display:grid; grid-template-columns:minmax(0,62fr) minmax(0,38fr); gap:var(--ops-gap,20px); align-items:start }
 /* At wide container sizes, keep related ticket and chart details readable
    without stretching them across the entire canvas. */
@@ -421,7 +439,8 @@
   min-width:0; background:var(--ds-surface); padding:var(--inset); border:1px solid var(--ds-line); border-radius:var(--panel-radius,18px);
   box-shadow:var(--panel-raised);
 }
-.gantt { padding-block:12px }
+.gantt { --kpi-pixel:var(--panel-art-blue); --kpi-pixel-alt:var(--panel-art-teal); padding-block:12px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--ds-surface) 94%,var(--panel-art-blue)),color-mix(in srgb,var(--ds-surface) 84%,var(--panel-art-blue))) }
 .shift-panel:only-child { grid-column:1/-1 }
 .shift-section { min-height:32px; margin-block-end:8px }
 .dispatch-agenda .shift-section h2 { font:700 18px/1.3 var(--garage-ui) }
@@ -455,7 +474,9 @@
 .queue-controls .shift-pill-group { flex-wrap:wrap; gap:4px 8px; font-size:13px }
 .queue-controls .shift-select { width:100% }
 /* Inbox: the decision row and its detail span the same full-width entry. */
-.operational-inbox { container:inbox / inline-size; align-self:start }
+.operational-inbox { --kpi-pixel:var(--panel-art-blue); --kpi-pixel-alt:var(--panel-art-violet);
+  container:inbox / inline-size; align-self:start;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--ds-surface) 94%,var(--panel-art-blue)),color-mix(in srgb,var(--ds-surface) 83%,var(--panel-art-blue))) }
 .shift-grid-primary :is(.operational-inbox,.dispatch-ticket) {
   --ops-focus:#35434a;
 }
@@ -593,8 +614,11 @@
 .dispatch-ticket {
   --ticket-face:var(--ds-surface); --ticket-edge:var(--ds-line); --ticket-text:var(--ds-ink);
   --ticket-muted:var(--ds-muted); --ticket-schedule:#eff2f6; --ticket-return:var(--garage-inverse-positive); --ticket-departure:#a6ccfb;
+  --kpi-pixel:var(--panel-art-teal); --kpi-pixel-alt:var(--panel-art-blue);
   display:flex; flex-direction:column; gap:12px; padding:16px var(--inset); min-width:0; border:1px solid var(--ticket-edge);
-  border-radius:var(--panel-radius,18px); background:var(--ticket-face); color:var(--ticket-text); box-shadow:var(--panel-raised);
+  border-radius:var(--panel-radius,18px);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--ticket-face) 94%,var(--panel-art-teal)),color-mix(in srgb,var(--ticket-face) 82%,var(--panel-art-teal)));
+  color:var(--ticket-text); box-shadow:var(--panel-raised);
 }
 :is(.midnight,.dark) .dispatch-ticket {
   --ticket-schedule:#2b313a; --garage-inverse-panel:#15191e;
@@ -871,7 +895,8 @@
   min-width:0; border-radius:var(--panel-radius,18px); padding:var(--inset);
   border:1px solid var(--ds-line); box-shadow:var(--panel-raised);
 }
-.finance-performance { background:var(--ds-surface); }
+.finance-performance { --kpi-pixel:var(--panel-art-teal); --kpi-pixel-alt:var(--panel-art-blue);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--ds-surface) 95%,var(--panel-art-teal)),color-mix(in srgb,var(--ds-surface) 86%,var(--panel-art-teal))) }
 .feedback-finance-error { display:grid; justify-items:start; gap:8px; color:var(--ds-ink) }
 .feedback-finance-error h2 { font:var(--section-title) }
 .feedback-finance-error p { color:var(--ds-muted) }
@@ -1009,7 +1034,10 @@
 .finance-analysis {
   --analysis-muted:var(--ds-muted); --analysis-edge:var(--ds-line);
   --analysis-action:var(--finance-series);
-  display:flex; flex-direction:column; gap:12px; background:var(--panel-secondary); color:var(--ds-ink);
+  --kpi-pixel:var(--panel-art-violet); --kpi-pixel-alt:var(--panel-art-blue);
+  display:flex; flex-direction:column; gap:12px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--panel-secondary) 94%,var(--panel-art-violet)),color-mix(in srgb,var(--panel-secondary) 82%,var(--panel-art-violet)));
+  color:var(--ds-ink);
 }
 :is(.midnight,.dark) .finance-analysis {
   --analysis-muted:var(--garage-inverse-muted); --analysis-edge:var(--garage-inverse-edge);
@@ -1060,7 +1088,7 @@
 @media (max-width:600px) {
   .finance-mini-mobile { --finance-plot-height:200px; gap:12px; }
   :is(.midnight,.dark) .finance-mini-mobile { --finance-series:#8cd9b5; }
-  .finance-mini-mobile :is(.finance-performance,.finance-analysis) { padding:16px; background:var(--ds-surface); }
+  .finance-mini-mobile :is(.finance-performance,.finance-analysis) { padding:16px; }
   .finance-mini-mobile .finance-performance-head { display:grid; grid-template-columns:minmax(0,1fr); justify-content:stretch; gap:10px; }
   .finance-mini-mobile .finance-period-mobile { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:3px; border-radius:10px; background:var(--ds-tint); }
   .finance-mini-mobile .finance-period-mobile button { min-width:0; min-height:40px; padding:6px 4px; border-radius:8px; color:var(--ds-muted); font-size:12px; line-height:1.2; font-weight:700; }

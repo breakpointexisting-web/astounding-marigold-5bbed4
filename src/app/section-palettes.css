@@ -41,7 +41,56 @@ body:has(.dispatch-module[data-module]:not([data-module="vehicles"])) {
 }
 :is(.dark,.midnight) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.register-result[data-slot="card"], .reservation-record-card[data-slot="card"], .tasrih-vehicle-card[data-slot="card"], [data-sinistre-card], .register-maintenance-result, .module-record-card, .fleet-client-card[data-slot="card"], .fleet-client-row, .calendar-mobile-vehicle[data-slot="card"]) {
   border-color: var(--section-dark-line, #414c66);
-  background: var(--dispatch-paper);
+  background: var(--section-card-surface, var(--dispatch-paper));
+}
+/* Decorative section identity is shared by records, not derived from their status. */
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] {
+  --section-effect-accent:#7299d0; --section-effect-art:url("/studio/workspace-pixels-light.svg");
+}
+:is(.midnight,.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] {
+  --section-effect-art:url("/studio/workspace-pixels-dark.svg");
+}
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] {
+  --dispatch-muted:#4b5563; --text-subtitle:#4b5563; --text-meta:#4b5563; --text-faint:#4b5563;
+  --ds-muted:#4b5563; --ds-subtle:#4b5563; --ck-muted:#4b5563;
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="reservations"], [data-module="invoices"]) { --section-effect-accent:#64c5b2 }
+:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="clients"], [data-module="sinistres"], [data-module="tasrih"]) { --section-effect-accent:#ad94d7 }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(
+  .fleet-vehicle-card, .fleet-vehicle-row, .reservation-record-card, .register-result,
+  .tasrih-vehicle-card, [data-sinistre-card], .register-maintenance-result,
+  .module-record-card, .calendar-mobile-vehicle, .infraction-result, .workspace-overview, .workspace-metric-strip
+) {
+  --section-card-surface:color-mix(in srgb,var(--dispatch-paper) 91%,var(--section-effect-accent));
+  position:relative; isolation:isolate; background:var(--section-card-surface);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(
+  .fleet-vehicle-card, .fleet-vehicle-row, .reservation-record-card, .register-result,
+  .tasrih-vehicle-card, [data-sinistre-card], .register-maintenance-result,
+  .module-record-card, .calendar-mobile-vehicle, .infraction-result, .workspace-overview, .workspace-metric-strip
+)::after {
+  content:""; position:absolute; inset-block-start:0; inset-inline-end:0;
+  inline-size:104px; block-size:52px; z-index:-1; pointer-events:none;
+  background:var(--section-effect-art) center / contain no-repeat;
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.fleet-vehicle-row, .register-result, .infraction-result):hover {
+  --section-card-surface:color-mix(in srgb,var(--dispatch-paper) 89%,var(--section-effect-accent));
+}
+:is(.midnight,.dark) .dispatch-shell .dispatch-workspace [data-module="maintenance"] .maintenance-check-adblue {
+  color:var(--dispatch-muted);
+}
+:is(.midnight,.dark) .dispatch-shell .dispatch-workspace [data-module="maintenance"] {
+  --danger:#fda29b; --danger-soft:#40252a; --danger-text:#fda29b; --danger-bg:#40252a; --danger-border:#87535a; --danger-strong:#fda29b;
+  --warning-text:#f7c77a; --warning-bg:#3b3025; --warning-border:#745737; --warning-strong:#f7c77a;
+}
+/* The showroom photo is opaque; repeat the small motif in its information area. */
+:root .dispatch-shell .dispatch-workspace [data-module="vehicles"] .fleet-record-body {
+  position:relative; isolation:isolate;
+}
+:root .dispatch-shell .dispatch-workspace [data-module="vehicles"] .fleet-record-body::after {
+  content:""; position:absolute; inset-block-start:0; inset-inline-end:0;
+  inline-size:104px; block-size:52px; z-index:-1; pointer-events:none;
+  background:var(--section-effect-art) center / contain no-repeat;
 }
 /* Les fenêtres utilisent la palette du module actif, même rendues dans un portail. */
 :root body:has(.dispatch-module[data-module]) [data-slot="dialog-content"]:where(:not([data-fleet-detail])) > [data-slot="dialog-header"] {

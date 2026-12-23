@@ -19,6 +19,7 @@ import {
 } from "@/lib/cockpit/fleet-planning";
 import { MoroccanPlate } from "./pilot/moroccan-plate";
 import { MobileFleetPlanning } from "./mobile-fleet-planning";
+import { InstrumentPixels } from "./instrument-pixels";
 import { daysDiff } from "@/lib/cockpit/dashboard-period";
 
 const labels: Record<PlanningTone, Record<Locale, string>> = {
@@ -385,6 +386,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
 
   return (
     <section className="gantt" data-density={dense ? "compact" : "comfort"} aria-labelledby="fleet-planning-title" aria-busy={loading || revalidating || undefined} dir={direction}>
+      <InstrumentPixels />
       {phone && mobileMode !== "grid" ? <MobileFleetPlanning
         lang={lang} keys={keys} today={today} selectedDay={selectedDay} period={period}
         rows={rows} filteredRows={filteredRows} groups={groups} counts={counts} legendFilter={legendFilter} labels={legendLabels}
@@ -401,8 +403,11 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
       {phone && <button type="button" className="gantt-mobile-return" onClick={() => { setOpened(null); setMobileMode("day"); }}>{tx("Retour à l’agenda", "العودة إلى الأجندة")}</button>}
       <header className="gantt-head">
         <div className="gantt-heading">
-          <h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte", "تخطيط الأسطول")}</h2>
-          {rows.length > 0 && <span title={tx("Taille totale du parc", "إجمالي الأسطول")}>{vehicleCount(rows.length)}</span>}
+          <div className="gantt-heading-title">
+            <h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte", "تخطيط الأسطول")}</h2>
+            {rows.length > 0 && <span title={tx("Taille totale du parc", "إجمالي الأسطول")}>{vehicleCount(rows.length)}</span>}
+          </div>
+          {rows.length > 0 && <p>{tx("Sélectionnez une réservation pour voir ses détails.", "اختر حجزاً لعرض تفاصيله.")}</p>}
         </div>
         <button type="button" className="gantt-calendar" onClick={onOpen} aria-label={tx("Ouvrir le calendrier", "فتح التقويم")}>
           <span className="gantt-calendar-full">{tx("Ouvrir le calendrier", "فتح التقويم")}</span>
@@ -441,6 +446,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
         </>}
       </div>
       {(!live || allowed) && rows.length > 0 && <div className="gantt-legend" role="group" aria-describedby="gantt-legend-scope" aria-label={tx("Filtrer par statut", "تصفية حسب الحالة")}>
+        <span className="gantt-legend-label" aria-hidden="true">{tx("Statuts", "الحالات")}</span>
         <button type="button" className="scheduler-filter" aria-pressed={legendFilter === null}
           onClick={() => selectStatus(null)}>
           {tx("Tous", "الكل")}
@@ -527,8 +533,8 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
                           tabIndex={(focusedRowVisible ? focus.rowId === row.id && focus.day === day : row === visibleRows[0] && day === Math.max(0, todayIndex)) ? 0 : -1}
                           aria-label={`${row.vehicle}, ${weekday.format(date(key))} ${dayNumber.format(date(key))} : ${status}`}
                           aria-selected={selected || undefined}
-                          onFocus={() => setFocus({ rowId: row.id, day })}
-                          onKeyDown={event => onCellKey(event, row, day)}
+                          onFocus={event => { if (event.target === event.currentTarget) setFocus({ rowId: row.id, day }); }}
+                          onKeyDown={event => { if (event.target === event.currentTarget) onCellKey(event, row, day); }}
                           onPointerDown={event => { if (!free || event.button !== 0 || event.pointerType === "touch") return; event.preventDefault(); setRefused(null); setDrag({ rowId: row.id, anchor: day, current: day }); }}
                           onPointerEnter={() => { if (drag?.rowId === row.id) setDrag({ ...drag, current: day }); }}
                           onPointerUp={event => {
@@ -539,46 +545,47 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
                               commitRange(row, drag.anchor, day);
                               setDrag(null);
                             }
-                          }} />;
-                      })}
-                      {row.segments.filter(s => s.tone !== "free").map(s => {
-                        const event = eventFor(s);
-                        const status = segmentStatus(row, s);
-                        const visibleStatus = ganttLegendKey(s.tone) === "late" ? <>
-                          <span className="gantt-long-delay">{status}</span>
-                          <span className="gantt-short-delay">{tx("Retard", "تأخير")}</span>
-                        </> : status;
-                        const selected = opened?.row.id === row.id && opened.segment.id === s.id;
-                        return <Tooltip.Root key={s.id}>
-                          <Tooltip.Trigger asChild>
-                            <button type="button" suppressHydrationWarning className="gantt-bar" data-muted={legendFilter !== null && ganttLegendKey(s.tone) !== legendFilter || undefined}
-                              data-legend={ganttLegendKey(s.tone)} data-maintenance={isMaintenance(row, s) || undefined}
-                              data-clip-start={s.clippedStart || undefined} data-clip-end={s.clippedEnd || undefined}
-                              style={{ insetInlineStart: pct(s.start), width: pct(s.end - s.start + 1), top: `calc(${s.lane} * var(--gantt-row) + (var(--gantt-row) - var(--gantt-bar-height)) / 2)` }}
-                              aria-haspopup="dialog" aria-expanded={selected} aria-controls={selected ? detailId : undefined}
-                              aria-label={segmentLabel(row, s)}
-                              onClick={e => openSegment(s, row, e.currentTarget)}>
-                              {s.clippedStart && <ChevronLeft className="pilot-dir" size={14} aria-hidden="true" />}
-                              {isMaintenance(row, s) && <Wrench size={15} aria-hidden="true" />}
-                              <span className="gantt-booking-copy" data-single={!s.client || undefined}>
-                                <bdi>{s.client || visibleStatus}</bdi>
-                                {s.client && <small>{visibleStatus}</small>}
-                              </span>
-                              {(event && s.tone !== "overdue" || s.reference) && <span className="gantt-booking-meta" aria-hidden="true">
-                                {event && s.tone !== "overdue" && bookingRange(event.startDate, event.endDate)}
-                                {s.reference && <bdi className="gantt-bar-ref">{s.reference}</bdi>}
-                              </span>}
-                              {s.clippedEnd && <ChevronRight className="pilot-dir" size={14} aria-hidden="true" />}
-                            </button>
-                          </Tooltip.Trigger>
-                          {!opened && overlayHost && <Tooltip.Portal container={overlayHost}>
-                            <Tooltip.Content className="gantt-preview" sideOffset={6} collisionPadding={12} dir={direction}>
-                              <strong>{s.client ?? status}</strong>
-                              <span>{row.vehicle} · {event ? `${dateTime(event.startDate)} – ${dateTime(event.endDate)}` : range(s)}</span>
-                              {s.client && <span>{status}</span>}
-                            </Tooltip.Content>
-                          </Tooltip.Portal>}
-                        </Tooltip.Root>;
+                          }}>
+                            {row.segments.filter(s => s.tone !== "free" && s.start === day).map(s => {
+                              const event = eventFor(s);
+                              const status = segmentStatus(row, s);
+                              const visibleStatus = ganttLegendKey(s.tone) === "late" ? <>
+                                <span className="gantt-long-delay">{status}</span>
+                                <span className="gantt-short-delay">{tx("Retard", "تأخير")}</span>
+                              </> : status;
+                              const selected = opened?.row.id === row.id && opened.segment.id === s.id;
+                              return <Tooltip.Root key={s.id}>
+                                <Tooltip.Trigger asChild>
+                                  <button type="button" suppressHydrationWarning className="gantt-bar" data-muted={legendFilter !== null && ganttLegendKey(s.tone) !== legendFilter || undefined}
+                                    data-legend={ganttLegendKey(s.tone)} data-maintenance={isMaintenance(row, s) || undefined}
+                                    data-clip-start={s.clippedStart || undefined} data-clip-end={s.clippedEnd || undefined}
+                                    style={{ insetInlineStart: pct(s.start), width: pct(s.end - s.start + 1), top: `calc(${s.lane} * var(--gantt-row) + (var(--gantt-row) - var(--gantt-bar-height)) / 2)` }}
+                                    aria-haspopup="dialog" aria-expanded={selected} aria-controls={selected ? detailId : undefined}
+                                    aria-label={segmentLabel(row, s)}
+                                    onClick={e => openSegment(s, row, e.currentTarget)}>
+                                    {s.clippedStart && <ChevronLeft className="pilot-dir" size={14} aria-hidden="true" />}
+                                    {isMaintenance(row, s) && <Wrench size={15} aria-hidden="true" />}
+                                    <span className="gantt-booking-copy" data-single={!s.client || undefined}>
+                                      <bdi>{s.client || visibleStatus}</bdi>
+                                      {s.client && <small>{visibleStatus}</small>}
+                                    </span>
+                                    {(event && s.tone !== "overdue" || s.reference) && <span className="gantt-booking-meta" aria-hidden="true">
+                                      {event && s.tone !== "overdue" && bookingRange(event.startDate, event.endDate)}
+                                      {s.reference && <bdi className="gantt-bar-ref">{s.reference}</bdi>}
+                                    </span>}
+                                    {s.clippedEnd && <ChevronRight className="pilot-dir" size={14} aria-hidden="true" />}
+                                  </button>
+                                </Tooltip.Trigger>
+                                {!opened && overlayHost && <Tooltip.Portal container={overlayHost}>
+                                  <Tooltip.Content className="gantt-preview" sideOffset={6} collisionPadding={12} dir={direction}>
+                                    <strong>{s.client ?? status}</strong>
+                                    <span>{row.vehicle} · {event ? `${dateTime(event.startDate)} – ${dateTime(event.endDate)}` : range(s)}</span>
+                                    {s.client && <span>{status}</span>}
+                                  </Tooltip.Content>
+                                </Tooltip.Portal>}
+                              </Tooltip.Root>;
+                            })}
+                        </div>;
                       })}
                     </div>
                   </div>;

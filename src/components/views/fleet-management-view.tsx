@@ -468,7 +468,7 @@ export function FleetManagementView({
         </div>
       )}
 
-      <WorkspaceCommandBar label={trUi("ui.registre_de_flotte")}>
+      <WorkspaceCommandBar label={trUi("ui.commandes_du_registre")}>
         <WorkspaceSearch value={search} onChange={setSearch} label={trUi("ui.rechercher_un_vehicule")}
           placeholder={trUi("workspace.search.fleet")} clearLabel={trUi("workspace.clear_search")} />
           <Button ref={filterTriggerRef} type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="workspace-filter-trigger"

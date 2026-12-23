@@ -17,6 +17,7 @@ import { ErrorState } from "./ck-primitives";
 import { DashboardVehicle, type DashboardVehiclePhoto } from "./dashboard-vehicle";
 import type { PlanningVehicle } from "@/lib/cockpit/fleet-planning";
 import { FleetPlanning } from "./fleet-planning";
+import { InstrumentPixels } from "./instrument-pixels";
 import { ACTION_PROBLEM, PRIORITY_LABEL, ActionItem, FleetSplit, KPI_DEFINITION, actionTiming, formatMovementAge } from "./dashboard-components";
 import { MovementScale, CollectionStatement } from "./operations-instruments";
 import { CountHistory, PeriodComparison } from "./reading-charts";
@@ -820,6 +821,7 @@ export function CockpitDashboard({
         )}
 
         {(!isMobile || hasActionSources) && <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox">
+          <InstrumentPixels />
           <header className="shift-section">
             <h2 id="ck-actions-title" tabIndex={-1}>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</h2>
             <strong role="status" dir="ltr">{formatCount(actions.length)}</strong>
@@ -948,28 +950,6 @@ export function CockpitDashboard({
         </section>}
 
       </div>}
-      {canNavigate("calendar") && (
-        <>
-          <div className="shift-grid-planning" data-desk-target="fleet-planning-title">
-            <div className="gantt-panel">
-              <FleetPlanning
-                key={canLoadPlanning ? "planning-authorized" : "planning-restricted"}
-                now={snapshot.now}
-                live={snapshot.source === "live"}
-                allowed={canLoadPlanning}
-                onVehicles={setPlanningVehicles}
-                preview={snapshot.planning.rows}
-                lang={lang}
-                onOpen={() => onNavigate("calendar")}
-                onOpenReservation={canNavigate("reservations") ? onOpenReservation : undefined}
-                onReserve={onReserveVehicle}
-                onAvailabilitySearch={onAvailabilitySearch}
-                availabilityAnchor={snapshot.source === "demo" && canNavigate("vehicles") ? "#pilot-kpi-available" : undefined}
-              />
-            </div>
-          </div>
-          </>
-        )}
       {snapshot.notices.length > 0 && (
         <section aria-label={lang === "fr" ? "Pour information" : "للعلم"} className="shift-notices">
           <button
@@ -1002,6 +982,26 @@ export function CockpitDashboard({
         </section>
       )}
       {finances}
+      {canNavigate("calendar") && (
+        <div className="shift-grid-planning" data-desk-target="fleet-planning-title">
+          <div className="gantt-panel">
+            <FleetPlanning
+              key={canLoadPlanning ? "planning-authorized" : "planning-restricted"}
+              now={snapshot.now}
+              live={snapshot.source === "live"}
+              allowed={canLoadPlanning}
+              onVehicles={setPlanningVehicles}
+              preview={snapshot.planning.rows}
+              lang={lang}
+              onOpen={() => onNavigate("calendar")}
+              onOpenReservation={canNavigate("reservations") ? onOpenReservation : undefined}
+              onReserve={onReserveVehicle}
+              onAvailabilitySearch={onAvailabilitySearch}
+              availabilityAnchor={snapshot.source === "demo" && canNavigate("vehicles") ? "#pilot-kpi-available" : undefined}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

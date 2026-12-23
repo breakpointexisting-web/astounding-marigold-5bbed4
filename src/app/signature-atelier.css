@@ -214,7 +214,7 @@ html.signature:not(.dark) {
   --primary-foreground: #111318;
   --ring: #405600;
 }
-html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-filter,.dispatch-register-filters,.dispatch-register-controls,.register-result[data-slot=card],.reservation-record-card[data-slot=card],.tasrih-vehicle-card[data-slot=card],[data-sinistre-card],.module-record-card,.fleet-client-card[data-slot=card],.fleet-client-row) { background: #fff; border-color: #e1e4e9; }
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-filter,.dispatch-register-filters,.dispatch-register-controls,.register-result[data-slot=card],.reservation-record-card[data-slot=card],.tasrih-vehicle-card[data-slot=card],[data-sinistre-card],.module-record-card,.fleet-client-card[data-slot=card],.fleet-client-row,.fleet-vehicle-card[data-slot=card],.infraction-result[data-slot=card]) { background: var(--section-card-surface, #fff); border-color: #e1e4e9; }
 html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=dialog-footer] button.bg-ink { background: #c3ff2e; color: #111318; }
 html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=dialog-footer] button.bg-ink:hover { background: #b3e927; }
 

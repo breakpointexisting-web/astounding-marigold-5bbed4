@@ -1062,7 +1062,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
     <Button
       variant="outline"
       onClick={handleCheckAdBlue}
-      className="flex-1 gap-2 text-info hover:bg-info/10 dark:text-info sm:flex-none"
+      className="maintenance-check-adblue flex-1 gap-2 text-info hover:bg-info/10 dark:text-info sm:flex-none"
     >
       <AppIcon name="adblue" size="sm" /> {trUi("ui.verifier_adblue")}
     </Button>
@@ -1253,7 +1253,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
                       <th className="px-4 py-3 h-eyebrow text-start">{trUi("ui.prestataire")}</th>
                       <th className="px-4 py-3 h-eyebrow text-end">{trUi("ui.cout_ht")}</th>
                       <th className="px-4 py-3 h-eyebrow text-start">{trUi("ui.statut")}</th>
-                      <th className="w-[44px] px-4 py-3" />
+                      <th className="w-[44px] px-4 py-3"><span className="sr-only">{trUi("ui.actions")}</span></th>
                     </tr>
                   </thead>
                   <tbody>

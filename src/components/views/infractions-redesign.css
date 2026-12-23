@@ -102,8 +102,8 @@
 .dark .infraction-result-aside { background: #2a3848; border-color: #414c66; }
 .dark .infraction-result[data-slot="card"]:hover { border-color: #899dbb; background: linear-gradient(110deg, #323d55, #212d3a 70%); }
 /* La règle commune des cartes a une spécificité plus forte que le composant. */
-:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module .infraction-result[data-slot="card"] { background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
-:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module .infraction-result[data-slot="card"]:hover { background: linear-gradient(110deg, #e6ecf9, #fafbfd 70%); }
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module .infraction-result[data-slot="card"] { background: var(--section-card-surface, #f0f3fc); }
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module .infraction-result[data-slot="card"]:hover { background: var(--section-card-surface, #e6ecf9); }
 
 /* Le bandeau garde sa lisibilité tout en reprenant la tonalité du registre. */
 :root .dispatch-module[data-module="infractions"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {

@@ -75,7 +75,7 @@ html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab=vehicles], body
   --ds-focus:#b9f227;
   --dispatch-ink:#f4f6f9; --dispatch-muted:#bac3cf; --dispatch-line:#3a4149; --dispatch-tint:#30363e;
   --surface-card:#1a1d22; --surface-overlay:#1a1d22; --surface-hover:#30363e; --surface-selected:#303a25;
-  --surface-card-hover:#30363e; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#bac3cf; --text-meta:#bac3cf;
+  --surface-card-hover:#30363e; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#bac3cf; --text-meta:#bac3cf; --text-faint:#bac3cf;
   --border:#3a4149; --line:#3a4149; --color-line:#3a4149; --foreground:#f4f6f9; --popover-foreground:#f4f6f9; --ink:#f4f6f9;
   --ck-ink:#f4f6f9; --ck-text:#e2e7ed; --ck-muted:#bac3cf; --ck-subtle:#bac3cf; --ck-surface:#1a1d22; --ck-sunken:#2a3038;
   --color-ck-ink:#f4f6f9; --color-ck-text:#e2e7ed; --color-ck-muted:#bac3cf; --color-ck-surface:#1a1d22; --color-ck-sunken:#2a3038;
@@ -89,7 +89,7 @@ html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab]:not([data-acti
   --dispatch-ink:#f4f6f9; --dispatch-muted:#bac3cf; --dispatch-selected:#303a25; --ds-field-placeholder:#bac3cf; --ds-field-border:#59636f; --dispatch-line:#3a4149; --dispatch-tint:#30363e;
   --surface-card:#1a1d22; --surface-overlay:#1a1d22; --surface-hover:#30363e; --surface-selected:#303a25;
   --surface-secondary:#292f37; --surface-raised:#292f37; --surface-subtle:#292f37; --surface-field:#292f37;
-  --surface-card-hover:#30363e; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#bac3cf; --text-meta:#bac3cf;
+  --surface-card-hover:#30363e; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#bac3cf; --text-meta:#bac3cf; --text-faint:#bac3cf;
   --border:#3a4149; --line:#3a4149; --color-line:#3a4149; --card-foreground:#f4f6f9; --color-card-foreground:#f4f6f9; --foreground:#f4f6f9; --popover-foreground:#f4f6f9; --ink:#f4f6f9;
   --ck-ink:#f4f6f9; --ck-text:#e2e7ed; --ck-muted:#bac3cf; --ck-subtle:#bac3cf; --ck-surface:#1a1d22; --ck-sunken:#2a3038;
   --color-ck-ink:#f4f6f9; --color-ck-text:#e2e7ed; --color-ck-muted:#bac3cf; --color-ck-surface:#1a1d22; --color-ck-sunken:#2a3038;
