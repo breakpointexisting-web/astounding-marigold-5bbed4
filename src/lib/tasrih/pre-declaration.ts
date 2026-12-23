@@ -1,3 +1,4 @@
+import { clientPortalAddress, resolveClientIdentity, type ClientTasrihProfile } from "./client-profile";
 // =============================================================================
 // Tasrih Saeq — « Déclaration préalable » (Phase 1)
 //
@@ -176,7 +177,7 @@ export function canPreDeclaration(role: string, action: PreDeclarationAction): b
  * Champs conformes au guide : période, plaque, déclaré (personne physique ou
  * morale). Aucun identifiant de portail, aucun code de validation.
  */
-export interface PreDeclarationSnapshot {
+export interface PreDeclarationSnapshot extends Partial<ReturnType<typeof clientPortalAddress>> {
   periodStart: string; // ISO
   periodEnd: string; // ISO
   plate: string;
@@ -201,7 +202,6 @@ export interface PreDeclarationSnapshot {
   companyName?: string;
   ice?: string;
   addressFr?: string;
-  addressAr?: string;
   city?: string;
   legalRepresentative?: string;
   takenAt: string; // ISO — date de création du snapshot
@@ -220,7 +220,7 @@ export interface SnapshotSourceReservation {
     plateLetterAr?: string | null;
     plateWilaya?: string | null;
   };
-  client: {
+  client: ClientTasrihProfile & {
     type?: string | null;
     firstName?: string | null;
     lastName?: string | null;
@@ -243,9 +243,7 @@ export function resolveIdentityDocument(client: SnapshotSourceReservation["clien
   idType: string;
   idNumber: string;
 } {
-  if (client.cin) return { idType: "cin", idNumber: client.cin };
-  if (client.passportNumber) return { idType: "passport", idNumber: client.passportNumber };
-  return { idType: "", idNumber: "" };
+  return resolveClientIdentity(client);
 }
 
 /** Construit le snapshot pré-rempli à partir de la réservation. */
@@ -275,7 +273,7 @@ export function buildSnapshot(
     companyName: isCompany ? reservation.client.companyName || "" : undefined,
     ice: undefined, // ICE non stocké côté client : saisi manuellement sur le portail
     addressFr: reservation.client.address || undefined,
-    addressAr: undefined,
+    ...clientPortalAddress(reservation.client),
     city: reservation.client.city || undefined,
     legalRepresentative: isCompany
       ? `${reservation.client.firstName || ""} ${reservation.client.lastName || ""}`.trim() || undefined

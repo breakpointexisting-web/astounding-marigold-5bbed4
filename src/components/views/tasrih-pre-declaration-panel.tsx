@@ -84,7 +84,7 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
   const [refInput, setRefInput] = useState("");
   const [documentsComplete, setDocumentsComplete] = useState<boolean>();
   const validPhone = Boolean(toMoroccanNationalPhone(String(data?.prefill.gsm ?? "")));
-  const readiness = documentsComplete === undefined || !data ? undefined : documentsComplete && Boolean(data.hasSignedContract) && validPhone ? "ready" : "incomplete";
+  const readiness = documentsComplete === undefined || !data ? undefined : documentsComplete && validPhone ? "ready" : "incomplete";
   useEffect(() => { onReadiness?.(reservationId, readiness); }, [onReadiness, reservationId, readiness]);
 
   const [pendingStatus, setPendingStatus] = useState<{ declarationId: string; to: PreDeclarationStatus } | null>(null);
@@ -169,6 +169,8 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
     firstName: toUpperNoAccents(String(p.firstName || "")), lastName: toUpperNoAccents(String(p.lastName || "")),
     companyName: p.companyName || "", idType: p.idType || "", idNumber: String(p.idNumber || "").toUpperCase().replace(/\s+/g, ""),
     licenseNumber: client.licenseNumber || "", licenseCountry: client.licenseCountry || "",
+    firstNameAr: p.firstNameAr, lastNameAr: p.lastNameAr, addressAr: p.addressAr, cityAr: p.cityAr,
+    locality: p.locality, postalCode: p.postalCode, foreignAddress: p.foreignAddress,
     addressFr: p.addressFr || "", city: p.city || "", email: p.email || "",
     gsm: toMoroccanNationalPhone(p.gsm) || p.gsm || "",
   };
@@ -241,7 +243,7 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
     try {
       const res = await fetch(`/api/tasrih/pre-declarations/${declaration.id}/bundle`, {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
-        body: JSON.stringify({ contents: { contract: true, identity: true, license: true }, compression, force, cover: false }),
+        body: JSON.stringify({ contents: { contract: true, identity: true, license: true }, compression, force, cover: false, portalPreparation: true }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || (json.oversized && !json.document)) {
@@ -326,9 +328,8 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
         {!declaration && data.canCreate && <Button type="button" onClick={create} disabled={busy}>{tx("Créer le dossier de préparation", "إنشاء ملف التحضير")}</Button>}
         <TasrihDocumentsSection key={`${reservationId}:${documentRevision}`} scope={{ reservationId, clientId, preDeclarationId: declaration?.id }}
           checklistMode="driverDeclaration" hasContract={Boolean(data.hasSignedContract)} portalPreparation onChecklist={setDocumentsComplete} />
-        {!data.hasSignedContract && <p className="text-sm text-muted-foreground">{tx("Le contrat doit être signé dans la réservation pour générer ce PDF.", "يجب توقيع العقد في الحجز لإنشاء ملف PDF.")}</p>}
         <div className="flex flex-wrap gap-2">
-          {declaration && data.canEdit && <Button type="button" onClick={() => setBundleOpen(true)}>{tx("Générer le PDF", "إنشاء ملف PDF")}</Button>}
+          {declaration && data.canEdit && <Button type="button" disabled={!documentsComplete} onClick={() => setBundleOpen(true)}>{tx("Générer le PDF", "إنشاء ملف PDF")}</Button>}
           {generatedDocId && <Button type="button" variant="outline" onClick={openGeneratedPdf}>{tx("Télécharger / voir le PDF", "تنزيل / عرض PDF")}</Button>}
           <Button asChild variant="outline"><a href={portalUrl} target="_blank" rel="noopener noreferrer">{tx("Ouvrir le portail", "فتح البوابة")}</a></Button>
         </div>

@@ -51,6 +51,8 @@ import { toast } from "@/lib/sonner-util";
 import { AppIcon } from "@/components/shared/app-icon";
 import { StatusBadge } from "@/components/shared/badges";
 import { Skeleton } from "@/components/ui/skeleton";
+import { uploadTasrihDocument, type TasrihDocumentScope } from "@/lib/tasrih/upload-document";
+export type { TasrihDocumentScope } from "@/lib/tasrih/upload-document";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import {
   canTasrihDocument,
@@ -70,13 +72,6 @@ import {
 } from "@/lib/tasrih/documents";
 
 // ------------------------------- Types locales --------------------------------
-
-export interface TasrihDocumentScope {
-  infractionId?: string;
-  preDeclarationId?: string;
-  reservationId?: string;
-  clientId?: string;
-}
 
 interface SafeDoc {
   id: string;
@@ -123,6 +118,7 @@ export function TasrihDocumentsSection({
   role,
   onChecklist,
   portalPreparation = false,
+  clientIdentityOnly = false,
 }: {
   scope: TasrihDocumentScope;
   /** « driverDeclaration » (3 pièces, guide NARSA) ou « preDeclaration ». */
@@ -139,6 +135,7 @@ export function TasrihDocumentsSection({
   onChecklist?: (complete: boolean | undefined) => void;
   /** Only the documents needed to prepare the portal PDF. */
   portalPreparation?: boolean;
+  clientIdentityOnly?: boolean;
 }) {
   const { lang } = useI18n();
   const ar = lang === "ar";
@@ -216,7 +213,11 @@ export function TasrihDocumentsSection({
     };
   }, [fetchDocuments]);
 
-  const items = useMemo(() => (data?.items ?? []).filter(doc => !portalPreparation || (["JUSTIFICATIF_AFFECTATION", "PIECE_IDENTITE", "PERMIS", "DOSSIER_UNIQUE"].includes(doc.kind) && (doc.kind !== "JUSTIFICATIF_AFFECTATION" || Boolean(scope.infractionId)))), [data?.items, portalPreparation, scope.infractionId]);
+  const uploadKinds = clientIdentityOnly ? UPLOADABLE_KINDS.filter(kind => kind === "PIECE_IDENTITE" || kind === "PERMIS") : portalPreparation
+    ? UPLOADABLE_KINDS.filter(kind => kind === "JUSTIFICATIF_AFFECTATION" || kind === "PIECE_IDENTITE" || kind === "PERMIS")
+    : UPLOADABLE_KINDS;
+  const items = useMemo(() => (data?.items ?? []).filter(doc => clientIdentityOnly ? ["PIECE_IDENTITE", "PERMIS"].includes(doc.kind) : !portalPreparation ||
+    ["JUSTIFICATIF_AFFECTATION", "PIECE_IDENTITE", "PERMIS", "DOSSIER_UNIQUE"].includes(doc.kind)), [data?.items, portalPreparation, clientIdentityOnly]);
   const checklist =
     checklistMode === "driverDeclaration"
       ? computeDriverDeclarationChecklist(items, hasContract)
@@ -253,14 +254,14 @@ export function TasrihDocumentsSection({
 
   // ------------------------------ Téléversement -------------------------------
 
-  const startUpload = (doc?: SafeDoc) => {
+  const startUpload = (doc?: SafeDoc, kind?: TasrihDocumentKind) => {
     if (doc) {
       setReplaceTarget(doc);
       setUploadKind(doc.kind);
       setUploadIdentityType(doc.identityType || "CNIE");
     } else {
       setReplaceTarget(null);
-      setUploadKind(checklistMode === "preDeclaration" ? "JUSTIFICATIF_AFFECTATION" : "PIECE_IDENTITE");
+      setUploadKind(kind ?? (clientIdentityOnly ? "PIECE_IDENTITE" : checklistMode === "preDeclaration" ? "JUSTIFICATIF_AFFECTATION" : "PIECE_IDENTITE"));
       setUploadIdentityType("CNIE");
     }
     setUploadFile(null);
@@ -289,62 +290,22 @@ export function TasrihDocumentsSection({
         return;
       }
 
-      // 1) URL de téléversement signée (session + permission vérifiées).
-      const initiateRes = await fetch("/api/tasrih/documents", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          kind: uploadKind,
-          identityType: uploadKind === "PIECE_IDENTITE" ? uploadIdentityType : null,
-          ...scope,
-          replacesId: replaceTarget?.id || null,
-          sizeBytes: uploadFile.size,
-          mimeType: uploadFile.type || null,
-          originalName: uploadFile.name,
-        }),
+      const confirmed = await uploadTasrihDocument(uploadFile, {
+        scope, kind: uploadKind, identityType: uploadKind === "PIECE_IDENTITE" ? uploadIdentityType : null,
+        replacesId: replaceTarget?.id,
       });
-      const initiate = await initiateRes.json().catch(() => ({}));
-      if (!initiateRes.ok) {
-        toast.error(initiate?.error || (ar ? "لا يمكن بدء الرفع" : "Impossible d'initier le téléversement."));
-        return;
-      }
-
-      // 2) Envoi DIRECT au bucket privé (aucune clé, jeton dans l'URL).
-      const put = await fetch(initiate.upload.url, {
-        method: "PUT",
-        headers: { "Content-Type": uploadFile.type || "application/octet-stream" },
-        body: uploadFile,
-      });
-      if (!put.ok) {
-        toast.error(ar ? "فشل إرسال الملف إلى التخزين" : "Échec de l'envoi du fichier vers le stockage privé.");
-        return;
-      }
-
-      // 3) Confirmation : le serveur télécharge l'objet, vérifie le type
-      //    réel, la taille et le sha256, puis enregistre (ou supprime l'objet).
-      const confirmRes = await fetch("/api/tasrih/documents/confirm", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          token: initiate.token,
-          path: initiate.upload.path,
-          kind: uploadKind,
-          identityType: uploadKind === "PIECE_IDENTITE" ? uploadIdentityType : null,
-          ...scope,
-          replacesId: replaceTarget?.id || null,
-          originalName: uploadFile.name,
-        }),
-      });
-      const confirmed = await confirmRes.json().catch(() => ({}));
-      if (!confirmRes.ok) {
-        toast.error(confirmed?.error || (ar ? "تم رفض الملف" : "Fichier refusé par le serveur."));
+      if (!confirmed.ok) {
+        const errors = {
+          initiate: ar ? "لا يمكن بدء الرفع" : "Impossible d’initier le téléversement.",
+          storage: ar ? "فشل إرسال الملف إلى التخزين" : "Échec de l’envoi du fichier vers le stockage privé.",
+          confirm: ar ? "تم رفض الملف" : "Fichier refusé par le serveur.",
+        };
+        toast.error(("error" in confirmed && confirmed.error) || errors[confirmed.step]);
         return;
       }
       toast.success(
         replaceTarget
-          ? ar ? `تم استبدال الوثيقة (نسخة ${confirmed.document.version})` : `Document remplacé (version ${confirmed.document.version})`
+          ? ar ? `تم استبدال الوثيقة (نسخة ${confirmed.version})` : `Document remplacé (version ${confirmed.version})`
           : ar ? "تمت إضافة الوثيقة" : "Document ajouté"
       );
       setShowUpload(false);
@@ -471,7 +432,7 @@ export function TasrihDocumentsSection({
       {/* ===== Pièces obligatoires (checklist) ===== */}
       {/* Piège 3 : `[data-slot="card"]` écrase tout `bg-*` passé à Card —
           la teinte ambre ne rendrait jamais. Div au rendu Card identique. */}
-      <div className={cn("flex flex-col gap-3 rounded-card border border-border p-4 shadow-hairline dark:border-line dark:shadow-none", checklist.complete ? "bg-surface-card" : "bg-warning-bg dark:bg-warning/15")}>
+      {!clientIdentityOnly && <div className={cn("flex flex-col gap-3 rounded-card border border-border p-4 shadow-hairline dark:border-line dark:shadow-none", checklist.complete ? "bg-surface-card" : "bg-warning-bg dark:bg-warning/15")}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="h-eyebrow flex items-center gap-1.5">
             <AppIcon name="document-signed" size="sm" />
@@ -496,13 +457,13 @@ export function TasrihDocumentsSection({
               checklistMode === "driverDeclaration" &&
               !checklist.present.includes(kind);
             return (
-              <li key={kind} className="flex items-start gap-2">
+              <li key={kind} className="flex items-center gap-2">
                 {satisfied ? (
                   <AppIcon name="success" tone="success" size="sm" className="mt-0.5 shrink-0" />
                 ) : (
                   <AppIcon name="error" tone="warning" size="sm" className="mt-0.5 shrink-0" />
                 )}
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="h-data-2">{kindLabel(kind)}</p>
                   {contractCover && (
                     <p className="h-meta text-muted-foreground">
@@ -510,6 +471,13 @@ export function TasrihDocumentsSection({
                     </p>
                   )}
                 </div>
+                {portalPreparation && data?.canUpload && !forbidden && !loading && !satisfied && (
+                  <Button size="sm" variant="outline" disabled={busy}
+                    aria-label={ar ? `إضافة ${kindLabel(kind)}` : `Ajouter : ${kindLabel(kind)}`}
+                    onClick={() => startUpload(undefined, kind)}>
+                    {ar ? "إضافة" : "Ajouter"}
+                  </Button>
+                )}
               </li>
             );
           })}
@@ -520,7 +488,7 @@ export function TasrihDocumentsSection({
             <span>{ar ? TASRIH_PRE_DECLARATION_DOC_NOTICE_AR : TASRIH_PRE_DECLARATION_DOC_NOTICE}</span>
           </p>
         )}
-      </div>
+      </div>}
 
       {/* ===== Accès refusé (permission dédiée requise) ===== */}
       {forbidden && (
@@ -791,7 +759,7 @@ export function TasrihDocumentsSection({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {UPLOADABLE_KINDS.filter(k => !portalPreparation || k === "PIECE_IDENTITE" || k === "PERMIS" || (checklistMode === "driverDeclaration" && !scope.preDeclarationId && k === "JUSTIFICATIF_AFFECTATION")).map((k) => (
+                    {uploadKinds.map((k) => (
                       <SelectItem key={k} value={k}>
                         {kindLabel(k)}
                       </SelectItem>
@@ -799,6 +767,9 @@ export function TasrihDocumentsSection({
                   </SelectContent>
                 </Select>
               </div>
+              {portalPreparation && uploadKind === "JUSTIFICATIF_AFFECTATION" && (
+                <p className="text-sm text-muted-foreground">{ar ? "أرفق عقد الكراء الموقع الخاص بهذا الحجز." : "Importez le contrat de location signé correspondant à ce dossier."}</p>
+              )}
               {uploadKind === "PIECE_IDENTITE" && (
                 <div className="space-y-1.5">
                   <Label htmlFor="tasrih-doc-identity-type">{ar ? "نوع وثيقة الهوية" : "Type de pièce d'identité"}</Label>

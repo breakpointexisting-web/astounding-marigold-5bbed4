@@ -173,6 +173,15 @@ model Client {
   companyName     String?
   // CIN pour les Marocains / Passeport pour les étrangers
   cin             String?  // Carte d'Identité Nationale (8 chiffres au Maroc)
+  firstNameAr            String?
+  lastNameAr             String?
+  addressAr              String?
+  cityAr                 String?
+  locality               String?
+  postalCode             String?
+  residencePermitNumber  String?
+  foreignAddress         Boolean?
+  identityDocumentType   String?
   passportNumber  String?
   // Permis de conduire
   licenseNumber   String?

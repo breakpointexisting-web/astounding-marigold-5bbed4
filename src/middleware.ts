@@ -35,6 +35,7 @@ function isPublic(pathname: string): boolean {
     return true;
   }
   if (pathname.startsWith("/_next/")) return true;
+  if (/^\/ocr\/(worker\.min\.js|pdf\.worker\.min\.mjs|tesseract-core(?:-simd|-relaxedsimd)?-lstm\.wasm\.js|(?:fra|ara)\.traineddata\.gz)$/.test(pathname)) return true;
   // Les assets du dossier public restent accessibles (y compris sur /login) ;
   // les routes API, elles, ne passent jamais par cette règle.
   if (!pathname.startsWith("/api/") && STATIC_FILE.test(pathname)) return true;

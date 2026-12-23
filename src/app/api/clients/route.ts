@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logAction } from "@/lib/audit";
+import { parseClientTasrihProfile } from "@/lib/tasrih/client-profile";
+import { canTasrihDocument } from "@/lib/tasrih/documents";
+import { requireUser } from "@/lib/api-auth";
 import { db } from "@/lib/db";
 
 // GET /api/clients
@@ -42,8 +45,17 @@ export async function GET(req: NextRequest) {
 // POST /api/clients
 export async function POST(req: NextRequest) {
   const body = await req.json();
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Données client invalides." }, { status: 400 });
+  const tasrihProfile = parseClientTasrihProfile(body);
+  if (!tasrihProfile) return NextResponse.json({ error: "Informations Tasrih invalides." }, { status: 400 });
+  if (Object.keys(tasrihProfile).length) {
+    const guard = await requireUser(req);
+    if (!guard.ok) return guard.response;
+    if (!canTasrihDocument(guard.user.role, "upload")) return NextResponse.json({ error: "Accès non autorisé." }, { status: 403 });
+  }
   const client = await db.client.create({
     data: {
+      ...tasrihProfile,
       type: body.type || "individual",
       firstName: body.firstName,
       lastName: body.lastName,

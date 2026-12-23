@@ -33,3 +33,6 @@ captures/
 
 # Aperçus HTML autonomes du cockpit (≈1,4 Mo chacun, régénérables via preview/build_preview.py)
 /preview/*.html
+
+# Generated, self-hosted OCR resources
+/public/ocr/

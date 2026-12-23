@@ -1,3 +1,4 @@
+import { clientTasrihSelect } from "@/lib/tasrih/client-profile";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/api-auth";
@@ -57,6 +58,7 @@ export async function GET(req: NextRequest) {
           companyName: true,
           cin: true,
           passportNumber: true,
+          ...clientTasrihSelect,
           licenseNumber: true,
           licenseCountry: true,
           email: true,

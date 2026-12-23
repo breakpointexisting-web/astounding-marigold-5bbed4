@@ -1,5 +1,12 @@
 "use client";
 
+import { ClientDocumentScan } from "@/components/views/client-document-scan";
+import { ClientTasrihProfileFields } from "@/components/views/client-tasrih-profile-fields";
+import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
+import { readClientDocument, type ClientScanKind } from "@/lib/tasrih/client-document-ocr";
+import { canTasrihDocument, detectRealFileType } from "@/lib/tasrih/documents";
+import { uploadTasrihDocument } from "@/lib/tasrih/upload-document";
+import type { ClientTasrihProfile } from "@/lib/tasrih/client-profile";
 import { DetailOverview } from "@/components/shared/detail-overview";
 
 import { WorkspaceCommandBar, WorkspaceMetricStrip, WorkspacePageHeader, WorkspaceSearch } from "@/components/shared/workspace-register";
@@ -56,7 +63,7 @@ interface ClientInfraction {
   reservation?: { id: string; reference: string } | null;
 }
 
-interface Client {
+interface Client extends ClientTasrihProfile {
   id: string;
   type: string;
   firstName: string;
@@ -311,6 +318,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       {showForm && (
         <ClientFormDialog
           client={editing}
+          role={role}
           onClose={closeForm}
           onSaved={() => { setShowForm(false); loadData(); }}
         />
@@ -692,6 +700,9 @@ function ClientDetailDialog({
           )}
         </div>
 
+        {canTasrihDocument(role, "view") && (
+          <TasrihDocumentsSection scope={{ clientId: c.id }} checklistMode="driverDeclaration" clientIdentityOnly role={role} />
+        )}
         {/* Même hiérarchie d'actions que les autres fiches détail :
             « Supprimer » en contour danger à gauche, « Fermer » neutre,
             « Modifier » en action forte neutre. */}
@@ -737,45 +748,113 @@ function InfoRow({ icon, label, value }: { icon: AppIconName; label: string; val
 
 function ClientFormDialog({
   client,
+  role,
   onClose,
   onSaved,
 }: {
   client: Client | null;
+  role: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
   const { t: trUi , lang } = useI18n();
+  const ar = lang === "ar";
+  const tx = (fr: string, arabic: string) => ar ? arabic : fr;
+  const canScan = canTasrihDocument(role, "upload");
+  const formRef = useRef<HTMLFormElement>(null);
+  const scanActive = useRef(false);
+  const submits = useRef(false);
+  const savedId = useRef(client?.id);
   const [saving, setSaving] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [files, setFiles] = useState<Partial<Record<ClientScanKind, File>>>({});
+  const [scanMessage, setScanMessage] = useState("");
   const isEdit = !!client;
+
+  async function scan(kind: ClientScanKind, file: File) {
+    if (scanActive.current || submits.current) return;
+    scanActive.current = true;
+    setScanning(true);
+    setScanMessage("");
+    try {
+      const fileType = detectRealFileType(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
+      if (!fileType || file.size > 10 * 1024 * 1024) {
+        setScanMessage(tx("Choisissez un PDF, JPEG, PNG ou WebP de 10 Mo maximum.", "اختر ملف PDF أو JPEG أو PNG أو WebP بحجم لا يتجاوز 10 ميغابايت."));
+        return;
+      }
+      setFiles(current => ({ ...current, [kind]: file }));
+      setScanMessage(tx("Lecture du document en cours…", "جارٍ قراءة الوثيقة…"));
+      const values = await readClientDocument(file, kind, fileType.mime === "application/pdf");
+      let filled = 0;
+      for (const [name, value] of Object.entries(values)) {
+        const field = formRef.current?.elements.namedItem(name);
+        if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && !field.value.trim()) {
+          field.value = value.slice(0, field.maxLength > 0 ? field.maxLength : undefined);
+          filled++;
+        }
+      }
+      setScanMessage(filled
+        ? tx("Champs préremplis. Vérifiez les valeurs avant d’enregistrer.", "تم ملء بعض الحقول. تحقق من القيم قبل الحفظ.")
+        : tx("Aucun champ vide reconnu. Le fichier reste prêt à joindre.", "لم يتم التعرف على حقول فارغة. الملف جاهز للإرفاق."));
+    } catch {
+      setScanMessage(tx("Lecture automatique indisponible. Vous pouvez saisir les champs et joindre le fichier.", "القراءة التلقائية غير متاحة. يمكنك ملء الحقول وإرفاق الملف."));
+    } finally {
+      scanActive.current = false;
+      setScanning(false);
+    }
+  }
+
+  const close = () => {
+    if (submits.current || scanActive.current) return;
+    if (!client && savedId.current) onSaved();
+    else onClose();
+  };
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submits.current || scanActive.current) return;
+    submits.current = true;
     setSaving(true);
-    const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData.entries());
+    const data = Object.fromEntries(new FormData(e.currentTarget).entries());
 
+    let attaching = false;
     try {
-      const url = isEdit ? `/api/clients/${client!.id}` : "/api/clients";
-      const method = isEdit ? "PUT" : "POST";
-      const res = await fetch(url, {
-        method,
+      const res = await fetch(savedId.current ? `/api/clients/${savedId.current}` : "/api/clients", {
+        method: savedId.current ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      if (res.ok) {
-        toast.success(trUi(isEdit ? "clients.saved" : "clients.added"));
-        onSaved();
-      } else {
-        const err = await res.json();
-        toast.error(localizeApiError(err.error, lang) || trUi("message.erreur"));
+      const saved = await res.json();
+      if (!res.ok) {
+        toast.error(localizeApiError(saved.error, lang) || trUi("message.erreur"));
+        return;
       }
+      savedId.current = savedId.current || saved.id;
+      const clientId = savedId.current;
+      for (const kind of ["PIECE_IDENTITE", "PERMIS"] as const) {
+        const file = files[kind];
+        if (!canScan || !file) continue;
+        attaching = true;
+        const upload = clientId && await uploadTasrihDocument(file, {
+          scope: { clientId }, kind, identityType: kind === "PIECE_IDENTITE" ? "CNIE" : null,
+        });
+        if (!upload || !upload.ok) throw new Error("Document non confirmé");
+        setFiles(current => ({ ...current, [kind]: undefined }));
+      }
+      toast.success(trUi(isEdit ? "clients.saved" : "clients.added"));
+      onSaved();
+    } catch {
+      toast.error(attaching
+        ? tx("Les pièces non confirmées sont conservées dans ce formulaire. Réessayez sans recréer le client.", "الوثائق غير المؤكدة ما زالت في النموذج. أعد المحاولة دون إنشاء عميل جديد.")
+        : trUi("message.erreur"));
     } finally {
+      submits.current = false;
       setSaving(false);
     }
   };
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && close()}>
       <DialogContent layout="sections" className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{trUi(isEdit ? "clients.edit_title" : "ui.ajouter_un_client")}</DialogTitle>
@@ -784,8 +863,18 @@ function ClientFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} data-dialog-form="">
+        <form onSubmit={onSubmit} ref={formRef} data-dialog-form="">
           <DialogBody className="space-y-4">
+          {canScan && <fieldset className="space-y-3 rounded-lg border border-border p-3">
+            <legend className="px-1 text-sm font-semibold">{tx("Scanner et joindre les pièces", "مسح الوثائق وإرفاقها")}</legend>
+            <p className="text-sm text-muted-foreground">{tx("Les photos et les quatre premières pages d’un PDF peuvent préremplir les champs vides. Pour joindre les deux faces d’une pièce, importez un PDF qui les regroupe. Les pièces sont jointes à l’enregistrement.", "يمكن للصور وأول أربع صفحات من ملف PDF ملء الحقول الفارغة. لإرفاق الواجهتين، استورد ملف PDF يجمعهما. تُرفق الوثائق عند الحفظ.")}</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(["PIECE_IDENTITE", "PERMIS"] as const).map(kind => <ClientDocumentScan key={kind} kind={kind} file={files[kind]} disabled={scanning || saving} ar={ar}
+                onPick={file => void scan(kind, file)} onRemove={() => setFiles(current => ({ ...current, [kind]: undefined }))} />)}
+            </div>
+            <p className="text-sm" role="status">{scanMessage}</p>
+          </fieldset>}
+
           <div className="space-y-1.5">
             <Label htmlFor="type">{trUi("ui.type_de_client")}</Label>
             <Select name="type" defaultValue={client?.type || "individual"}>
@@ -908,6 +997,8 @@ function ClientFormDialog({
             </div>
           </div>
 
+          {canScan && <ClientTasrihProfileFields profile={client} ar={ar} />}
+
           <div className="space-y-1.5">
             <Label htmlFor="notes">{trUi("ui.notes")}</Label>
             <Textarea id="notes" name="notes" defaultValue={client?.notes || ""} rows={2} />
@@ -915,8 +1006,8 @@ function ClientFormDialog({
 
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>{trUi("common.cancel")}</Button>
-            <Button type="submit" disabled={saving} variant="brand">
+            <Button type="button" variant="outline" onClick={close} disabled={saving || scanning}>{trUi("common.cancel")}</Button>
+            <Button type="submit" disabled={saving || scanning} variant="brand">
               {saving ? trUi("common.saving") : isEdit ? trUi("common.save") : trUi("common.add")}
             </Button>
           </DialogFooter>

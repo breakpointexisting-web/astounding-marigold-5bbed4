@@ -1,3 +1,4 @@
+import { clientTasrihSelect } from "@/lib/tasrih/client-profile";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { logAction } from "@/lib/audit";
@@ -31,6 +32,7 @@ const INFRACTION_INCLUDE = {
       companyName: true,
       cin: true,
       passportNumber: true,
+      ...clientTasrihSelect,
       phone: true,
       email: true,
       address: true,
