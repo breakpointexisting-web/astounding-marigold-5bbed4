@@ -32,6 +32,7 @@ export async function GET(req: NextRequest) {
       startDate: true,
       endDate: true,
       status: true,
+      clientSignature: true,
       vehicleId: true,
       clientId: true,
       vehicle: {
@@ -56,6 +57,8 @@ export async function GET(req: NextRequest) {
           companyName: true,
           cin: true,
           passportNumber: true,
+          licenseNumber: true,
+          licenseCountry: true,
           email: true,
           phone: true,
           address: true,
@@ -75,9 +78,11 @@ export async function GET(req: NextRequest) {
   });
 
   const settings = await getTasrihSettings();
+  const { clientSignature, ...safeReservation } = reservation;
 
   return NextResponse.json({
-    reservation,
+    reservation: safeReservation,
+    hasSignedContract: Boolean(clientSignature),
     prefill: buildSnapshot(reservation as any),
     declarations: (declarations as any[]).map((d) => ({
       ...d,
@@ -87,5 +92,5 @@ export async function GET(req: NextRequest) {
     canEdit: canPreDeclaration(guard.user.role, "edit"),
     canCreate: canPreDeclaration(guard.user.role, "create"),
     canChangeStatus: canPreDeclaration(guard.user.role, "changeStatus"),
-  });
+  }, { headers: { "Cache-Control": "no-store" } });
 }

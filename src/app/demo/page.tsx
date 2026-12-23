@@ -18,6 +18,7 @@ import { toast } from "@/lib/sonner-util";
 import { buildNotifications, NEW_RESERVATION_WINDOW_DAYS } from "@/lib/notifications";
 import { buildReservationsByStatus } from "@/lib/constants";
 import * as M from "./mock-data";
+import { buildSnapshot } from "@/lib/tasrih/pre-declaration";
 
 /* ============================================================
    Aperçu de conception — page de démonstration hors base de données.
@@ -341,6 +342,11 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
     }
   }
 
+  // Les pièces sensibles ne sont pas téléversées ou générées dans cette démo.
+  if (init?.method && init.method !== "GET" && (p.startsWith("/api/tasrih/") || /^\/api\/infractions\/[^/]+\/bundle$/.test(p))) {
+    return Promise.resolve(okJson({ error: "Préparation documentaire indisponible en démo." }, 503));
+  }
+
   // Autres mutations : succès simulé (l'aperçu ne persiste pas ces données).
   if (init?.method && init.method !== "GET") {
     // Profil : on renvoie la forme réelle pour que le menu utilisateur se
@@ -463,6 +469,24 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
   {
     const m = p.match(/^\/api\/sinistres\/([^/]+)$/);
     if (m) return Promise.resolve(okJson(DEMO_SINISTRES.find((s) => s.id === m![1]) || null));
+  }
+
+  /* Préparation Tasrih en lecture seule : exemples locaux, sans stockage privé. */
+  if (p === "/api/tasrih/prefill") {
+    const reservation = RESERVATIONS.find(r => r.id === q("reservationId"));
+    if (!reservation) return Promise.resolve(okJson({ error: "Réservation introuvable." }, 404));
+    return Promise.resolve(okJson({ reservation, prefill: buildSnapshot(reservation as any), declarations: [], settings: DEMO_TASRIH_PORTAL, hasSignedContract: false, canCreate: false, canEdit: false, canChangeStatus: false }));
+  }
+  if (p === "/api/tasrih/documents") return Promise.resolve(okJson({ items: [], canUpload: false, canDelete: false, settings: { maxFileMb: 10, maxBundleMb: 2 } }));
+  if (p === "/api/infractions") {
+    const reservation = RESERVATIONS[0];
+    const item = { id: "demo-infraction", reference: "INF-DEMO-001", vehicle: reservation.vehicle, driverClient: reservation.client, driverClientId: reservation.clientId, reservationId: reservation.id, hasSignedContract: false };
+    const matches = `${item.reference} ${item.vehicle?.plate} ${item.driverClient?.firstName} ${item.driverClient?.lastName}`.toLowerCase().includes((q("search") || "").toLowerCase());
+    return Promise.resolve(okJson({ items: matches ? [item] : [], total: matches ? 1 : 0, page: 1, pageSize: 10 }));
+  }
+  if (p === "/api/infractions/demo-infraction") {
+    const reservation = RESERVATIONS[0];
+    return Promise.resolve(okJson({ infraction: { id: "demo-infraction", reference: "INF-DEMO-001", vehicle: reservation.vehicle, driverClient: reservation.client, driverClientId: reservation.clientId, reservationId: reservation.id, hasSignedContract: false }, history: [] }));
   }
 
   /* --- Déclarations préalables Tasrih (démo) --- */

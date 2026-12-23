@@ -113,7 +113,11 @@ export async function POST(
   const [identityDoc, licenseDoc, justificatifDoc] = await Promise.all([
     findLatestActiveDocByKind("PIECE_IDENTITE", scope),
     findLatestActiveDocByKind("PERMIS", scope),
-    findLatestActiveDocByKind("JUSTIFICATIF_AFFECTATION", scope),
+    // Dans le parcours portail, un contrat doit concerner ce dossier ou sa réservation.
+    // Le mode historique conserve son périmètre existant.
+    findLatestActiveDocByKind("JUSTIFICATIF_AFFECTATION", body?.portalPreparation === true
+      ? { infractionId: id, reservationId: infraction.reservationId }
+      : scope),
   ]);
 
   // Contrat signé de la réservation rattachée (génération existante).
@@ -175,7 +179,7 @@ export async function POST(
       identity: identitySrc,
       license: licenseSrc,
       compression,
-      cover: {
+      cover: body?.cover === false ? undefined : {
         plate: infraction.vehicle?.plateNumber || infraction.vehicle?.plate || "—",
         periodStart: infraction.reservation?.startDate ? new Date(infraction.reservation.startDate).toLocaleDateString("fr-FR") : "—",
         periodEnd: infraction.reservation?.endDate ? new Date(infraction.reservation.endDate).toLocaleDateString("fr-FR") : "—",

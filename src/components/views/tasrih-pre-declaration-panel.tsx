@@ -1,26 +1,9 @@
 "use client";
 
-import { DetailOverview } from "@/components/shared/detail-overview";
 
-/**
- * Panneau « Déclaration préalable » (Tasrih-Saeq / NARSA) affiché dans le
- * détail d'une réservation.
- *
- * Le portail est 100% MANUEL : ce panneau ne fait que PRÉPARER la saisie.
- * Chaque champ dispose d'un bouton « Copier » (plus un « Tout copier » qui
- * reprend l'ordre du formulaire du portail), un bouton ouvre le portail
- * officiel dans un nouvel onglet, et l'utilisateur recopie ensuite la
- * référence du portail et confirme lui-même le statut.
- * Aucun identifiant de portail, aucun code de validation (envoyé par email
- * par le portail) n'est demandé ni stocké ici.
- *
- * Mises en forme imposées par le portail, appliquées à la COPIE :
- *   - nom et prénom  → MAJUSCULES sans accents ;
- *   - numéro de pièce → MAJUSCULES ;
- *   - GSM            → format national marocain 10 chiffres (06/07…),
- *                      à l'affichage comme à la copie.
- * La base n'est jamais modifiée : un numéro inexploitable est signalé et
- * doit être corrigé dans la fiche client.
+/** Prépare la saisie manuelle sur le portail et le PDF justificatif.
+ * Les modifications des champs de préparation restent locales au navigateur ;
+ * le suivi de statut demeure une action explicite et non synchronisée.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -40,13 +23,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { cn } from "@/lib/utils";
 import { formatDate, toUpperNoAccents } from "@/lib/format";
 import { toMoroccanNationalPhone } from "@/lib/phone";
 import { toast } from "@/lib/sonner-util";
 import { localizeApiError, useI18n } from "@/lib/i18n";
 import { needsDepartureReminder } from "@/lib/tasrih/reservation-workflow";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
+import { TasrihPortalFields } from "@/components/views/tasrih-portal-fields";
 import { AppIcon } from "@/components/shared/app-icon";
 import { StatusBadge } from "@/components/shared/badges";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -57,7 +40,6 @@ import {
   PRE_DECLARATION_STATUS_LABELS,
   PRE_DECLARATION_STATUS_LABELS_AR,
   PRE_DECLARATION_TRANSITIONS,
-  TASRIH_CONTACT_EMAIL,
   TASRIH_PORTAL_URL,
   TASRIH_UNSYNCED_NOTICE,
   TASRIH_UNSYNCED_NOTICE_AR,
@@ -90,94 +72,7 @@ interface PrefillData {
   canCreate: boolean;
   canEdit: boolean;
   canChangeStatus: boolean;
-}
-
-/**
- * Champ du formulaire du portail.
- * `value` est ce qui s'affiche, `copyValue` ce qui part dans le
- * presse-papiers (mise en forme exigée par le portail).
- */
-interface PortalField {
-  key: string;
-  label: string;
-  value: string;
-  copyValue: string;
-  /** Valeur inexploitable : à corriger dans la fiche client. */
-  error?: string;
-  /** Lien de correction (fiche client). */
-  fixHref?: string;
-  fixLabel?: string;
-}
-
-function CopyField({
-  field,
-  copyLabel,
-}: {
-  field: PortalField;
-  copyLabel: string;
-}) {
-  const { lang } = useI18n();
-  const [copied, setCopied] = useState(false);
-  const invalid = Boolean(field.error);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(field.copyValue);
-      setCopied(true);
-      toast(lang === "ar" ? "تم النسخ" : "Copié");
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      toast(lang === "ar" ? "تعذر النسخ" : "Copie impossible");
-    }
-  };
-  return (
-    <div
-      className={cn(
-        "flex items-center gap-2 rounded-lg bg-surface-card px-3 py-2",
-        invalid ? "bg-destructive/5 dark:bg-destructive/15" : ""
-      )}
-    >
-      <div className="min-w-0 flex-1">
-        {/* Libellé en minuscules — plus lisible que des capitales espacées. */}
-        <p className="text-ck-meta normal-case tracking-normal text-muted-foreground">{field.label}</p>
-        <p
-          className={cn(
-            "truncate text-sm font-medium text-ink",
-            invalid && "text-destructive"
-          )}
-        >
-          {field.value || "—"}
-        </p>
-        {invalid && (
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-ck-meta text-destructive">
-            <AppIcon name="alert" size="sm" className="shrink-0" />
-            <span>{field.error}</span>
-            {field.fixHref && (
-              <a
-                href={field.fixHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium underline underline-offset-2"
-              >
-                {field.fixLabel}
-              </a>
-            )}
-          </p>
-        )}
-      </div>
-      <Button
-        type="button"
-        size="icon"
-        variant="ghost"
-        className="shrink-0"
-        onClick={copy}
-        disabled={!field.copyValue}
-        aria-label={`${copyLabel} — ${field.label}`}
-        title={copyLabel}
-      >
-        {copied ? <AppIcon name="check" tone="success" size="sm" /> : <AppIcon name="copy" size="sm" />}
-      </Button>
-    </div>
-  );
+  hasSignedContract?: boolean;
 }
 
 export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, onReadiness }: Props) {
@@ -189,16 +84,17 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
   const [refInput, setRefInput] = useState("");
   const [documentsComplete, setDocumentsComplete] = useState<boolean>();
   const validPhone = Boolean(toMoroccanNationalPhone(String(data?.prefill.gsm ?? "")));
-  const readiness = documentsComplete === undefined || !data ? undefined : documentsComplete && validPhone ? "ready" : "incomplete";
+  const readiness = documentsComplete === undefined || !data ? undefined : documentsComplete && Boolean(data.hasSignedContract) && validPhone ? "ready" : "incomplete";
   useEffect(() => { onReadiness?.(reservationId, readiness); }, [onReadiness, reservationId, readiness]);
 
-  const [rawCopy, setRawCopy] = useState(false);
-  const [copiedAll, setCopiedAll] = useState(false);
   const [pendingStatus, setPendingStatus] = useState<{ declarationId: string; to: PreDeclarationStatus } | null>(null);
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [bundleOpen, setBundleOpen] = useState(false);
-  const [bundleSelection, setBundleSelection] = useState({ contract: true, identity: false, license: false });
+  const [generatedDocId, setGeneratedDocId] = useState<string | null>(null);
+  const [documentRevision, setDocumentRevision] = useState(0);
+  const [canCompress, setCanCompress] = useState(false);
+  const [oversizedWarning, setOversizedWarning] = useState(false);
   const [bundleWarning, setBundleWarning] = useState<string | null>(null);
   const [bundleBusy, setBundleBusy] = useState(false);
 
@@ -263,153 +159,19 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
   const p = data.prefill;
   const declaration = data.declarations[0] || null;
   const portalUrl = data.settings?.portalUrl || TASRIH_PORTAL_URL;
-  const copyLabel = ar ? "نسخ" : "Copier";
-  const active = data.declarations.find(d => d.status === "ACTIVE" && !d.periodNeedsUpdate);
-  const confirmedAt = active?.history?.find(h => h.toStatus === "ACTIVE")?.createdAt;
-  const tx = (fr: string, arText: string) => ar ? arText : fr;
-  const steps = [tx("Réservation", "الحجز"), tx("Dossier client", "ملف العميل"), tx("Saisie sur NARSA", "الإدخال في البوابة"), tx("Confirmation", "التأكيد")];
-
-  // Fiche du client de la réservation (lien de correction des données).
+  const tx = (fr: string, arabic: string) => ar ? arabic : fr;
   const clientId: string | undefined = data.reservation?.clientId || data.reservation?.client?.id;
-  const clientHref = clientId ? `/?tab=clients&client=${clientId}` : undefined;
-  const clientFixLabel = ar ? "فتح بطاقة العميل" : "Ouvrir la fiche client";
-
-  // GSM : format national marocain (06/07…, 10 chiffres) à l'affichage ET à
-  // la copie ; « 212… » et « 6… » sont convertis. Aucun écrit en base.
-  const gsmNational = toMoroccanNationalPhone(p.gsm);
-  const gsmInvalid = !gsmNational;
-
-  // Prénom / nom : la fiche client stocke firstName = prénom, lastName = nom
-  // (formulaire Clients). On garde strictement cette correspondance, sans
-  // inversion, et on copie en MAJUSCULES sans accents.
-  const firstName = String(p.firstName || "");
-  const lastName = String(p.lastName || "");
-
-  // Phase 2 — plaque au FORMAT DU PORTAIL « numéro - lettre arabe -
-  // préfecture » (plateNumber / plateLetterAr / plateWilaya du véhicule).
-  // Repli sur la plaque d'origine si l'un des champs manque (platePortal
-  // est calculé par buildSnapshot avec la même règle de repli).
-  const platePortal = String(p.platePortal || p.plate || "");
-
-  const plain = (value: unknown) => String(value ?? "");
-
-  // Ordre du formulaire du portail — utilisé par les cartes ET « Tout copier ».
-  const fields: PortalField[] = [
-    {
-      key: "periodStart",
-      label: ar ? "بداية الفترة" : "Début de période",
-      value: formatDate(p.periodStart),
-      copyValue: formatDate(p.periodStart),
-    },
-    {
-      key: "periodEnd",
-      label: ar ? "نهاية الفترة" : "Fin de période",
-      value: formatDate(p.periodEnd),
-      copyValue: formatDate(p.periodEnd),
-    },
-    {
-      key: "plate",
-      label: ar ? "رقم اللوحة (تنسيق البوابة)" : "Plaque (format portail)",
-      value: platePortal,
-      copyValue: platePortal,
-    },
-    {
-      key: "firstName",
-      label: ar ? "الاسم" : "Prénom (FR)",
-      value: firstName,
-      copyValue: toUpperNoAccents(firstName),
-    },
-    {
-      key: "lastName",
-      label: ar ? "النسب" : "Nom (FR)",
-      value: lastName,
-      copyValue: toUpperNoAccents(lastName),
-    },
-    {
-      key: "idType",
-      label: ar ? "نوع الوثيقة" : "Type de pièce d'identité",
-      value: p.idType === "cin" ? "CNIE" : p.idType === "passport" ? (ar ? "جواز السفر" : "Passeport") : "",
-      copyValue: p.idType === "cin" ? "CNIE" : p.idType === "passport" ? "Passeport" : "",
-    },
-    {
-      key: "idNumber",
-      label: ar ? "رقم الوثيقة" : "Numéro de pièce",
-      value: plain(p.idNumber),
-      copyValue: plain(p.idNumber).toUpperCase().replace(/\s+/g, ""),
-    },
-    { key: "email", label: ar ? "البريد الإلكتروني" : "Email", value: plain(p.email), copyValue: plain(p.email).trim() },
-    {
-      key: "gsm",
-      label: ar ? "الهاتف المحمول" : "GSM",
-      value: gsmNational || plain(p.gsm),
-      copyValue: gsmNational || "",
-      error: gsmInvalid
-        ? ar
-          ? "رقم غير صالح: يجب تصحيحه في بطاقة العميل"
-          : "Numéro invalide : à corriger dans la fiche client"
-        : undefined,
-      fixHref: gsmInvalid ? clientHref : undefined,
-      fixLabel: clientFixLabel,
-    },
-  ];
-  if (p.declaredType === "company") {
-    fields.push(
-      {
-        key: "companyName",
-        label: ar ? "الاسم التجاري" : "Raison sociale",
-        value: plain(p.companyName),
-        copyValue: toUpperNoAccents(plain(p.companyName)),
-      },
-      { key: "ice", label: "ICE", value: plain(p.ice), copyValue: plain(p.ice).trim() },
-      {
-        key: "addressFr",
-        label: ar ? "العنوان (بالفرنسية)" : "Adresse (FR)",
-        value: plain(p.addressFr),
-        copyValue: plain(p.addressFr).trim(),
-      },
-      {
-        key: "addressAr",
-        label: ar ? "العنوان (بالعربية)" : "Adresse (AR)",
-        value: plain(p.addressAr),
-        copyValue: plain(p.addressAr).trim(),
-      },
-      {
-        key: "city",
-        label: ar ? "المدينة" : "Ville",
-        value: plain(p.city),
-        copyValue: toUpperNoAccents(plain(p.city)),
-      },
-      {
-        key: "legalRepresentative",
-        label: ar ? "الممثل القانوني" : "Représentant légal",
-        value: plain(p.legalRepresentative),
-        copyValue: toUpperNoAccents(plain(p.legalRepresentative)),
-      }
-    );
-  }
-
-  const visibleFields = rawCopy ? fields.map(field => {
-    const key = field.key;
-    const value = key === "idType" ? "" : plain(key === "plate" ? p.plate : p[key]);
-    return { ...field, value: key === "idType" ? field.value : value, copyValue: value };
-  }) : fields;
-  const missing = fields.filter(field => !field.value || field.error);
-
-  /** « Tout copier » : une ligne par champ, dans l'ordre du formulaire. */
-  async function copyAll() {
-    const text = visibleFields
-      .filter(f => !rawCopy || f.copyValue)
-      .map((f) => `${f.label} : ${f.copyValue || "—"}`)
-      .join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedAll(true);
-      toast(ar ? "تم نسخ كل الحقول" : "Tous les champs copiés");
-      setTimeout(() => setCopiedAll(false), 1500);
-    } catch {
-      toast(ar ? "تعذر النسخ" : "Copie impossible");
-    }
-  }
+  const client = data.reservation?.client || {};
+  const portalInitial = {
+    periodStart: p.periodStart ? formatDate(p.periodStart) : "",
+    periodEnd: p.periodEnd ? formatDate(p.periodEnd) : "",
+    plate: String(p.platePortal || p.plate || ""), declaredType: p.declaredType,
+    firstName: toUpperNoAccents(String(p.firstName || "")), lastName: toUpperNoAccents(String(p.lastName || "")),
+    companyName: p.companyName || "", idType: p.idType || "", idNumber: String(p.idNumber || "").toUpperCase().replace(/\s+/g, ""),
+    licenseNumber: client.licenseNumber || "", licenseCountry: client.licenseCountry || "",
+    addressFr: p.addressFr || "", city: p.city || "", email: p.email || "",
+    gsm: toMoroccanNationalPhone(p.gsm) || p.gsm || "",
+  };
 
   async function create() {
     setBusy(true);
@@ -473,16 +235,37 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
     }
   }
 
-  async function generatePreDeclarationBundle(force = false, compression: "standard" | "strong" = "standard") {
+  async function generatePreDeclarationBundle(compression: "standard" | "strong" = "standard", force = false) {
     if (!declaration) return;
-    setBundleBusy(true); setBundleWarning(null);
+    setBundleBusy(true); setBundleWarning(null); setCanCompress(false); setOversizedWarning(false);
     try {
-      const res = await fetch(`/api/tasrih/pre-declarations/${declaration.id}/bundle`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ contents: bundleSelection, force, compression }) });
+      const res = await fetch(`/api/tasrih/pre-declarations/${declaration.id}/bundle`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
+        body: JSON.stringify({ contents: { contract: true, identity: true, license: true }, compression, force, cover: false }),
+      });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) { setBundleWarning(localizeApiError(json?.error, lang) || (ar ? "تعذر إنشاء الملف." : "Génération impossible.")); return; }
-      if (json.oversized) { setBundleWarning(localizeApiError(json.error, lang) || json.error); return; }
-      setBundleOpen(false); toast(ar ? "تم إنشاء ملف البوابة؛ افتحه من الوثائق." : "PDF pour le portail généré — ouvrez-le depuis les documents.");
+      if (!res.ok || (json.oversized && !json.document)) {
+        setBundleWarning(localizeApiError(json?.error, lang) || (ar ? "تعذر إنشاء الملف." : "Génération impossible."));
+        setCanCompress(Boolean(res.ok && json.oversized && compression === "standard"));
+        setOversizedWarning(Boolean(res.ok && json.oversized));
+        return;
+      }
+      if (!json.document?.id) throw new Error("Document manquant");
+      setGeneratedDocId(json.document.id);
+      setDocumentRevision(n => n + 1);
+      setBundleOpen(false);
+      toast(ar ? "تم إنشاء ملف PDF" : "PDF pour le portail prêt.");
     } catch { setBundleWarning(ar ? "خطأ في الاتصال بالشبكة." : "Erreur réseau."); } finally { setBundleBusy(false); }
+  }
+
+  async function openGeneratedPdf() {
+    if (!generatedDocId) return;
+    try {
+      const res = await fetch(`/api/tasrih/documents/${generatedDocId}/view`, { method: "POST", credentials: "include" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.url) throw new Error();
+      window.open(json.url, "_blank", "noopener,noreferrer");
+    } catch { toast(ar ? "تعذر فتح الملف" : "Impossible d’ouvrir le PDF."); }
   }
 
   async function confirmStatus() {
@@ -521,36 +304,7 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
         <StatusBadge tone={declaration ? preDeclarationTone(declaration.status) : "warning"} label={declaration ? label(declaration.status) : tx("À déclarer", "في انتظار التصريح")} className="w-fit" />
       </div>
 
-      <DetailOverview items={[
-        { label: tx("Réservation", "الحجز"), value: p.reservationReference },
-        { label: tx("Véhicule", "المركبة"), value: p.vehicleLabel },
-        { label: tx("Début", "البداية"), value: formatDate(p.periodStart) },
-        { label: tx("Fin", "النهاية"), value: formatDate(p.periodEnd) },
-      ]} />
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={tx("Parcours de déclaration", "مراحل التصريح")}>
-        {steps.map((step, index) => (
-          <li key={step} aria-current={index === (active ? 3 : readiness === "ready" ? 2 : 1) ? "step" : undefined} className="rounded-lg border border-border bg-surface-card p-2 text-sm font-medium aria-[current=step]:border-ink aria-[current=step]:font-bold">
-            <span className="me-2 tabular-nums" aria-hidden>{index + 1}.</span>{step}
-          </li>
-        ))}
-      </ol>
-      <section className="rounded-xl border border-border p-3">
-        <h4 className="font-semibold">1. {steps[0]}</h4>
-        <p className="break-words">{p.reservationReference} · {p.vehicleLabel}</p>
-        <p><bdi>{formatDate(p.periodStart)} – {formatDate(p.periodEnd)}</bdi></p>
-        <p>{p.companyName || [p.firstName, p.lastName].filter(Boolean).join(" ")}</p>
-        {active && <p className="mt-2 text-sm">{tx("Active, confirmée dans l’application", "نشط، تأكد داخل التطبيق")}{confirmedAt ? ` · ${formatDate(confirmedAt)}` : ""}</p>}
-      </section>
-      {/* Unique emplacement du rappel « non synchronisé » : l'encadré gris. */}
-      <p className="flex items-start gap-2 rounded-lg bg-surface-card-hover p-3 text-xs text-muted-foreground">
-        <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
-        <span>
-          {ar ? TASRIH_UNSYNCED_NOTICE_AR : TASRIH_UNSYNCED_NOTICE}. {ar ? "المساطر تتم يدويًا على البوابة الرسمية." : "La saisie se fait manuellement sur le portail officiel."}{" "}
-          <a className="underline" href={`mailto:${data.settings?.contactEmail || TASRIH_CONTACT_EMAIL}`}>
-            {data.settings?.contactEmail || TASRIH_CONTACT_EMAIL}
-          </a>
-        </span>
-      </p>
+      <p className="text-sm text-muted-foreground">{ar ? TASRIH_UNSYNCED_NOTICE_AR : TASRIH_UNSYNCED_NOTICE}. {tx("La saisie et le dépôt du PDF se font sur le portail.", "يتم إدخال البيانات وإيداع ملف PDF على البوابة.")}</p>
 
       {declaration?.periodNeedsUpdate && (
         <div className="flex flex-col gap-2 rounded-lg bg-warning-bg dark:bg-warning/15 p-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between">
@@ -564,81 +318,24 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
         </div>
       )}
 
-      <section className="space-y-2 rounded-xl border border-border p-3">
-        <h4 className="font-semibold">2. {steps[1]}</h4>
-        <p className="text-sm">{missing.length
-          ? tx("Champs à vérifier, y compris les champs facultatifs :", "حقول للتحقق، بما فيها الحقول الاختيارية:")
-          : tx("Les champs du récapitulatif sont renseignés.", "حقول الملخص معبأة.")}</p>
-        {missing.length > 0 && <ul className="list-disc ps-6 text-sm">{missing.map(field =>
-          <li key={field.key}>{field.label} — {field.error || tx("non renseigné", "غير معبأ")}</li>
-        )}</ul>}
-        {missing.length > 0 && clientHref && <a className="inline-flex min-h-11 items-center underline" href={clientHref}>{clientFixLabel}</a>}
-      {/* ===== Pièce justificative (phase 3 — stockage privé, URL signées) =====
-          Le portail demande une pièce justificative à téléverser. Le type
-          n'est PAS précisé dans le guide : contrat de location par défaut,
-          point marqué « à vérifier avec NARSA » (voir la checklist). */}
-      <div className="rounded-xl p-3 bg-surface-card">
-        <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold normal-case tracking-normal text-foreground">
-          <AppIcon name="attention" tone="info" size="sm" className="shrink-0" />
-          {ar ? "الوثيقة الإثباتية (للرفع على البوابة)" : "Pièce justificative (à téléverser sur le portail)"}
-        </h4>
-        {declaration && (
-          <Button type="button" className="mb-3 gap-1.5" onClick={() => setBundleOpen(true)}>
-            <AppIcon name="document-signed" size="sm" /> {ar ? "إنشاء ملف PDF للبوابة" : "Générer le PDF pour le portail"}
-          </Button>
-        )}
-        <TasrihDocumentsSection
-          scope={{
-            reservationId,
-            clientId,
-            preDeclarationId: declaration?.id,
-          }}
-          checklistMode="preDeclaration"
-          onChecklist={setDocumentsComplete}
-          allowContractAttach
-        />
-      </div>
+      <TasrihPortalFields key={reservationId} mode="preliminary" initial={portalInitial} />
 
+      <section className="space-y-3 border-t border-border pt-4">
+        <h3 className="text-base font-semibold">{tx("PDF justificatif pour le portail", "ملف PDF الإثباتي للبوابة")}</h3>
+        <p className="text-sm text-muted-foreground">{tx("Un seul PDF : contrat de location signé, pièce d’identité et permis du conducteur. Pour une pièce recto verso, regroupez les deux faces dans son fichier.", "ملف PDF واحد: عقد الكراء الموقع ووثيقة الهوية ورخصة السياقة. اجمع وجهي كل وثيقة في ملفها عند الحاجة.")}</p>
+        {!declaration && data.canCreate && <Button type="button" onClick={create} disabled={busy}>{tx("Créer le dossier de préparation", "إنشاء ملف التحضير")}</Button>}
+        <TasrihDocumentsSection key={`${reservationId}:${documentRevision}`} scope={{ reservationId, clientId, preDeclarationId: declaration?.id }}
+          checklistMode="driverDeclaration" hasContract={Boolean(data.hasSignedContract)} portalPreparation onChecklist={setDocumentsComplete} />
+        {!data.hasSignedContract && <p className="text-sm text-muted-foreground">{tx("Le contrat doit être signé dans la réservation pour générer ce PDF.", "يجب توقيع العقد في الحجز لإنشاء ملف PDF.")}</p>}
+        <div className="flex flex-wrap gap-2">
+          {declaration && data.canEdit && <Button type="button" onClick={() => setBundleOpen(true)}>{tx("Générer le PDF", "إنشاء ملف PDF")}</Button>}
+          {generatedDocId && <Button type="button" variant="outline" onClick={openGeneratedPdf}>{tx("Télécharger / voir le PDF", "تنزيل / عرض PDF")}</Button>}
+          <Button asChild variant="outline"><a href={portalUrl} target="_blank" rel="noopener noreferrer">{tx("Ouvrir le portail", "فتح البوابة")}</a></Button>
+        </div>
       </section>
 
-      <h4 className="font-semibold">3. {steps[2]}</h4>
-      <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input type="checkbox" checked={rawCopy} onChange={e => setRawCopy(e.target.checked)} />
-        {tx("Afficher et copier les valeurs source", "عرض ونسخ القيم الأصلية")}
-      </label>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
-          {ar
-            ? "الحقول بترتيب استمارة البوابة."
-            : "Champs dans l'ordre du formulaire du portail."}
-        </p>
-        <Button type="button" size="sm" variant="outline" onClick={copyAll} className="gap-1.5">
-          {copiedAll ? <AppIcon name="check" tone="success" size="sm" /> : <AppIcon name="copy-done" size="sm" />}
-          {ar ? "نسخ الكل" : "Tout copier"}
-        </Button>
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-2">
-        {visibleFields.map((f) => (
-          <CopyField key={f.key} field={f} copyLabel={copyLabel} />
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button asChild variant="outline" className="w-full sm:w-auto">
-          <a href={portalUrl} target="_blank" rel="noopener noreferrer">
-            <AppIcon name="external-link" size="sm" className="me-1.5" />
-            {ar ? "فتح البوابة" : "Ouvrir le portail"}
-          </a>
-        </Button>
-        {!declaration && data.canCreate && (
-          <Button onClick={create} disabled={busy} className="w-full sm:w-auto">
-            {ar ? "إنشاء التصريح المسبق" : "Créer la déclaration préalable"}
-          </Button>
-        )}
-      </div>
-
-      <h4 className="font-semibold">4. {steps[3]}</h4>
+      <details className="border-t border-border pt-3">
+        <summary className="cursor-pointer font-semibold">{tx("Suivi local de la déclaration", "المتابعة المحلية للتصريح")}</summary>
       {!declaration && <p className="text-sm">{tx("Créez le suivi local ci-dessus pour enregistrer la confirmation.", "أنشئ المتابعة المحلية أعلاه لتسجيل التأكيد.")}</p>}
       {declaration && (
         <div className="space-y-3 rounded-xl p-3 bg-surface-card">
@@ -706,16 +403,15 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
         </div>
       )}
 
+      </details>
+
       <Dialog open={bundleOpen} onOpenChange={setBundleOpen}>
         <DialogContent className="max-w-md w-[95vw]">
-          <DialogHeader><DialogTitle>{ar ? "إنشاء ملف PDF للبوابة" : "Générer le PDF pour le portail"}</DialogTitle><DialogDescription>{ar ? "ينطبق الاختيار على هذا الملف فقط. يُراجع الملخص قبل التنزيل." : "Le choix s'applique à cette génération uniquement. Un récapitulatif est contrôlé avant téléchargement."}</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{tx("Générer le PDF pour le portail", "إنشاء ملف PDF للبوابة")}</DialogTitle><DialogDescription>{tx("Les trois pièces sont réunies dans cet ordre : contrat signé, identité, permis.", "تُجمع الوثائق بهذا الترتيب: العقد الموقع، الهوية، رخصة السياقة.")}</DialogDescription></DialogHeader>
           <div className="space-y-3">
-            {([["contract", "Contrat de location signé (coché par défaut)", "عقد الإيجار الموقّع (محدد افتراضياً)"], ["identity", "Pièce d'identité du conducteur", "وثيقة هوية السائق"], ["license", "Permis du conducteur", "رخصة سياقة السائق"]] as const).map(([key, text, textAr]) => (
-              <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bundleSelection[key]} onChange={(e) => setBundleSelection((s) => ({ ...s, [key]: e.target.checked }))} />{ar ? textAr : text}</label>
-            ))}
-            <p className="rounded-lg bg-surface-card-hover p-3 text-xs text-muted-foreground">{ar ? "صفحة الغلاف: لوحة التسجيل والفترة واسم المصرّح به والوثائق المختارة مع أرقام الصفحات. لا تُطبع أرقام الهوية أو رخصة السياقة." : "Page de garde : plaque, période, nom du déclaré et pièces sélectionnées avec numéro de page. Aucun numéro de pièce ni de permis n'est imprimé."}</p>
-            {bundleWarning && <p className="rounded-lg bg-warning-bg dark:bg-warning/15 p-3 text-sm text-warning">{bundleWarning}</p>}
-            <Button onClick={() => generatePreDeclarationBundle()} disabled={bundleBusy}>{ar ? "مراجعة الملخص والإنشاء" : "Récapituler et générer"}</Button>
+            {bundleWarning && <p role="alert" className="rounded-lg bg-warning-bg dark:bg-warning/15 p-3 text-sm text-warning">{bundleWarning}</p>}
+            <Button onClick={() => generatePreDeclarationBundle(canCompress ? "strong" : "standard")} disabled={bundleBusy}>{canCompress ? tx("Essayer une compression renforcée", "تجربة ضغط أقوى") : tx("Générer le PDF", "إنشاء PDF")}</Button>
+            {oversizedWarning && <Button variant="outline" disabled={bundleBusy} onClick={() => generatePreDeclarationBundle(canCompress ? "standard" : "strong", true)}>{tx("Conserver malgré la taille", "الاحتفاظ رغم الحجم")}</Button>}
           </div>
         </DialogContent>
       </Dialog>

@@ -7,8 +7,8 @@
  *  - dossier d'infraction (checklist « déclaration du conducteur » :
  *    justificatif d'affectation, pièce d'identité, permis + bouton
  *    « Générer le PDF unique pour le portail ») ;
- *  - déclaration préalable (checklist « pièce justificative » : contrat de
- *    location par défaut, point marqué « à vérifier avec NARSA »).
+ *  - déclaration préalable (l’ancien mode reste disponible, et le parcours
+ *    portail réunit contrat, pièce d’identité et permis).
  *
  * Sécurité côté interface :
  *  - AUCUNE Data URL, AUCUNE URL de stockage dans le HTML ou l'état client :
@@ -122,6 +122,7 @@ export function TasrihDocumentsSection({
   allowContractAttach = false,
   role,
   onChecklist,
+  portalPreparation = false,
 }: {
   scope: TasrihDocumentScope;
   /** « driverDeclaration » (3 pièces, guide NARSA) ou « preDeclaration ». */
@@ -136,6 +137,8 @@ export function TasrihDocumentsSection({
    *  de vérité est la réponse du serveur — canUpload / canDelete). */
   role?: string;
   onChecklist?: (complete: boolean | undefined) => void;
+  /** Only the documents needed to prepare the portal PDF. */
+  portalPreparation?: boolean;
 }) {
   const { lang } = useI18n();
   const ar = lang === "ar";
@@ -168,8 +171,9 @@ export function TasrihDocumentsSection({
     if (scope.preDeclarationId) params.set("preDeclarationId", scope.preDeclarationId);
     if (scope.reservationId) params.set("reservationId", scope.reservationId);
     if (scope.clientId) params.set("clientId", scope.clientId);
+    if (portalPreparation) params.set("portalPreparation", "1");
     return params.toString();
-  }, [scope]);
+  }, [scope, portalPreparation]);
 
   const fetchDocuments = useCallback(async (signal?: { cancelled: boolean }) => {
     try {
@@ -212,7 +216,7 @@ export function TasrihDocumentsSection({
     };
   }, [fetchDocuments]);
 
-  const items = data?.items ?? [];
+  const items = useMemo(() => (data?.items ?? []).filter(doc => !portalPreparation || (["JUSTIFICATIF_AFFECTATION", "PIECE_IDENTITE", "PERMIS", "DOSSIER_UNIQUE"].includes(doc.kind) && (doc.kind !== "JUSTIFICATIF_AFFECTATION" || Boolean(scope.infractionId)))), [data?.items, portalPreparation, scope.infractionId]);
   const checklist =
     checklistMode === "driverDeclaration"
       ? computeDriverDeclarationChecklist(items, hasContract)
@@ -426,14 +430,14 @@ export function TasrihDocumentsSection({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ compression, force }),
+        body: JSON.stringify({ compression, force, ...(portalPreparation ? { cover: false, portalPreparation: true } : {}) }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         toast.error(json?.error || (ar ? "الإنشاء غير ممكن" : "Génération impossible."));
         return;
       }
-      if (json.oversized) {
+      if (json.oversized && !json.document) {
         setBundleWarning(json);
         return;
       }
@@ -449,7 +453,9 @@ export function TasrihDocumentsSection({
   // ------------------------------ Rendu ---------------------------------------
 
   const kindLabel = (k: TasrihDocumentKind) =>
-    ar ? TASRIH_DOCUMENT_KIND_LABELS_AR[k] : TASRIH_DOCUMENT_KIND_LABELS[k];
+    portalPreparation && k === "JUSTIFICATIF_AFFECTATION"
+      ? (ar ? "عقد الكراء" : "Contrat de location")
+      : ar ? TASRIH_DOCUMENT_KIND_LABELS_AR[k] : TASRIH_DOCUMENT_KIND_LABELS[k];
 
   /** Type de document → ton du StatusBadge unique (affichage pur).
    *  PIECE_IDENTITE reste violette (violet « document », à valider :
@@ -469,7 +475,7 @@ export function TasrihDocumentsSection({
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="h-eyebrow flex items-center gap-1.5">
             <AppIcon name="document-signed" size="sm" />
-            {ar ? "الوثائق المطلوبة" : "Pièces obligatoires"}
+          {ar ? "الوثائق المطلوبة" : portalPreparation ? "Pièces du PDF" : "Pièces obligatoires"}
           </p>
           {checklist.complete ? (
             <StatusBadge tone="success" icon="success" label={ar ? "مكتمل" : "Complet"} />
@@ -681,7 +687,7 @@ export function TasrihDocumentsSection({
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <p className="h-eyebrow flex items-center gap-1.5">
               <AppIcon name="document-signed" size="sm" />
-              {ar ? "الملف الموحد للبوابة (PDF واحد ≤ 2 ميغابايت)" : "Dossier PDF unique pour le portail (1 fichier ≤ 2 Mo)"}
+              {portalPreparation ? (ar ? "ملف PDF للبوابة" : "PDF pour le portail") : (ar ? "الملف الموحد للبوابة (PDF واحد ≤ 2 ميغابايت)" : "Dossier PDF unique pour le portail (1 fichier ≤ 2 Mo)")}
             </p>
           </div>
           <p className="h-meta mb-3 leading-relaxed text-muted-foreground">
@@ -785,7 +791,7 @@ export function TasrihDocumentsSection({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {UPLOADABLE_KINDS.map((k) => (
+                    {UPLOADABLE_KINDS.filter(k => !portalPreparation || k === "PIECE_IDENTITE" || k === "PERMIS" || (checklistMode === "driverDeclaration" && !scope.preDeclarationId && k === "JUSTIFICATIF_AFFECTATION")).map((k) => (
                       <SelectItem key={k} value={k}>
                         {kindLabel(k)}
                       </SelectItem>

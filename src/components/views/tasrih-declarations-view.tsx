@@ -489,7 +489,8 @@ export function TasrihDeclarationsView({ onPortalUrl, canViewReservations }: { o
       </div>
 
       {canViewReservations && <TasrihReservationQueue ar={ar} windowHours={windowHours} revision={queueRevision} onOpen={setOpenReservation} readiness={readiness} />}
-      <h3 className="font-semibold">{ar ? "سجل التصاريح" : "Historique des déclarations"}</h3>
+      <details open={!canViewReservations} className="space-y-3">
+      <summary className="cursor-pointer font-semibold">{ar ? "سجل التصاريح" : "Historique des déclarations"}</summary>
       {/* Puces de statut (filtre + compteur) — une ligne défilante sur mobile,
           entièrement visible sur ordinateur. */}
       <RegisterOverview title={ar ? "ملخص الحالات" : "Synthèse des statuts"}>
@@ -720,6 +721,8 @@ export function TasrihDeclarationsView({ onPortalUrl, canViewReservations }: { o
           </div>
         </>
       )}
+
+      </details>
 
       <Dialog open={!!openReservation} onOpenChange={(o) => { if (!o) { setOpenReservation(null); setQueueRevision(n => n + 1); load(); } }}>
         {/* pt-8 : la poignée de la feuille mobile reste au-dessus du titre,

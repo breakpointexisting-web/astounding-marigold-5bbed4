@@ -1,13 +1,7 @@
 "use client";
 
-/**
- * Module Tasrih-Saeq — onglets internes :
- *   1. « Déclarations préalables » (phase 1, inchangée) ;
- *   2. « Véhicules » (phase 2 : plaque au format portail, complétude,
- *      export Excel au modèle du portail, statut portail saisi manuellement).
- *
- * Réutilise l'entrée de navigation « tasrih » existante et ses permissions
- * (admin / agent / comptable) : aucune nouvelle permission n'est inventée.
+/** Préparation manuelle : déclaration préalable ou avis de contravention.
+ * Les documents et les statuts existants restent soumis aux mêmes permissions.
  */
 
 import { useState } from "react";
@@ -22,12 +16,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { TasrihDeclarationsView } from "@/components/views/tasrih-declarations-view";
-import { TasrihVehiclesView } from "@/components/views/tasrih-vehicles-view";
+import { TasrihInfractionView } from "@/components/views/tasrih-infraction-view";
 
 export function TasrihView({ canViewReservations }: { canViewReservations: boolean }) {
   const { lang } = useI18n();
   const ar = lang === "ar";
-  const [tab, setTab] = useState<"declarations" | "vehicles">("declarations");
+  const [tab, setTab] = useState<"declarations" | "notice">("declarations");
   // URL du portail réglée dans les paramètres Tasrih (remontée par l'onglet
   // Déclarations, qui charge les paramètres) : le bouton d'en-tête mobile la
   // reprend, sans second chargement.
@@ -37,12 +31,14 @@ export function TasrihView({ canViewReservations }: { canViewReservations: boole
     {
       id: "declarations" as const,
       label: ar ? "التصاريح المسبقة" : "Déclarations préalables",
+      mobileLabel: ar ? "تصريح مسبق" : "Déclaration",
       icon: "tasrih" as AppIconName,
     },
     {
-      id: "vehicles" as const,
-      label: ar ? "المركبات" : "Véhicules",
-      icon: "vehicle" as AppIconName,
+      id: "notice" as const,
+      label: ar ? "إشعار مخالفة" : "Avis de contravention",
+      mobileLabel: ar ? "مخالفة" : "Contravention",
+      icon: "attention" as AppIconName,
     },
   ];
 
@@ -84,26 +80,27 @@ export function TasrihView({ canViewReservations }: { canViewReservations: boole
         </div>
       </>}
     >
-      <Tabs value={tab} onValueChange={(value) => setTab(value as "declarations" | "vehicles")}>
+      <Tabs value={tab} onValueChange={(value) => setTab(value as "declarations" | "notice")}>
         {/* Mobile : segmented control pleine largeur (2 options égales, h-11).
             Ordinateur : onglets d'origine, inchangés. */}
         <TabsList
           className="dispatch-compliance-tabs h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit max-lg:mx-1 max-lg:grid max-lg:min-h-11 max-lg:grid-cols-2 max-lg:gap-0 max-lg:rounded-full max-lg:bg-surface-hover max-lg:p-1"
           aria-label={ar ? "أقسام Tasrih-Saeq" : "Sections Tasrih-Saeq"}
         >
-          {tabs.map(({ id, label, icon }) => (
+          {tabs.map(({ id, label, mobileLabel, icon }) => (
             <TabsTrigger
               key={id}
               value={id}
+              aria-label={label}
               className="min-h-11 flex-none max-lg:h-11 max-lg:min-h-11 max-lg:w-full max-lg:rounded-full max-lg:text-ck-muted max-lg:hover:text-ck-muted max-lg:data-[state=active]:bg-surface-card max-lg:data-[state=active]:text-ink max-lg:data-[state=active]:shadow-sm dark:max-lg:data-[state=active]:shadow-none max-lg:data-[state=active]:hover:bg-surface-hover max-lg:data-[state=active]:hover:text-ink"
             >
               <AppIcon name={icon} size="sm" />
-              {label}
+              <span className="sm:hidden">{mobileLabel}</span><span className="hidden sm:inline">{label}</span>
             </TabsTrigger>
           ))}
         </TabsList>
         <TabsContent value="declarations" className="pt-2"><TasrihDeclarationsView canViewReservations={canViewReservations} onPortalUrl={setPortalUrl} /></TabsContent>
-        <TabsContent value="vehicles" className="pt-2"><TasrihVehiclesView /></TabsContent>
+        <TabsContent value="notice" className="pt-2"><TasrihInfractionView portalUrl={portalUrl} /></TabsContent>
       </Tabs>
     </PageShell>
   );

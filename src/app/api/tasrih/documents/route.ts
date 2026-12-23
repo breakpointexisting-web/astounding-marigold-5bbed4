@@ -114,6 +114,16 @@ export async function GET(req: NextRequest) {
   // Supprimés logiquement : visibles de l'ADMIN seul (historique complet).
   const includeDeleted = searchParams.get("includeDeleted") === "1" && guard.user.role === "admin";
   const where: any = { OR: or };
+  // Un justificatif d’affectation n’est pas interchangeable entre locations.
+  // La préparation du portail ne montre que celui de l’infraction courante
+  // ou de sa réservation ; les pièces d'identité restent réutilisables.
+  if (searchParams.get("portalPreparation") === "1" && scope.infractionId && validated.infraction) {
+    where.AND = [{ OR: [
+      { kind: { not: "JUSTIFICATIF_AFFECTATION" } },
+      { infractionId: scope.infractionId },
+      ...(validated.infraction.reservationId ? [{ reservationId: validated.infraction.reservationId }] : []),
+    ] }];
+  }
   if (!includeDeleted) where.deletedAt = null;
 
   let items: any[] = [];
