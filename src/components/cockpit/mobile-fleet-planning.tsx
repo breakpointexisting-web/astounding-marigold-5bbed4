@@ -53,6 +53,8 @@ export function MobileFleetPlanning(p: Props) {
   const [filtersOpen, setFiltersOpen] = React.useState(false);
   const [availabilityOpen, setAvailabilityOpen] = React.useState(false);
   const [openVehicle, setOpenVehicle] = React.useState<string>();
+  const [detailsOpen, setDetailsOpen] = React.useState(false);
+  const detailsId = React.useId();
   const locale = fr ? "fr-MA" : "ar-MA";
   const fmt = React.useMemo(() => ({
     weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
@@ -61,6 +63,7 @@ export function MobileFleetPlanning(p: Props) {
     clock: new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", numberingSystem: "latn", timeZone: "Africa/Casablanca" }),
   }), [locale]);
   const previewRows = React.useMemo(() => groups.flatMap(group => group.rows), [groups]);
+  const canPreview = !p.loading && !p.failed && !p.restricted && rows.length > 0;
   const dayGroups = React.useMemo(() => projectMobileDay(previewRows, keys, selectedDay), [previewRows, keys, selectedDay]);
   const activeFilters = !!p.search.trim() || p.legendFilter !== null;
   const hasEvents = groupOrder.some(group => dayGroups[group].length > 0);
@@ -95,6 +98,35 @@ export function MobileFleetPlanning(p: Props) {
           <button type="button" onClick={p.onExport} disabled={!filteredRows.length}><Download size={15} aria-hidden="true" /> {tx("Exporter CSV", "تصدير CSV")}</button></div>
       </details>
     </header>
+    {p.revalidating && <p className="gantt-refreshing" role="status">{tx("Actualisation du planning : disponibilités à confirmer.", "جارٍ تحديث التخطيط: يجب تأكيد التوفر.")}</p>}
+    {canPreview && !detailsOpen && <div className="mobile-planning-preview">
+      <p>{tx("Aperçu", "نظرة عامة")} · <bdi>{p.period}</bdi></p>
+      {previewRows.slice(0, 2).map(row => {
+        const segments = row.segments.filter(segment => segment.tone !== "free");
+        const statuses = [...new Set(segments.filter(segment => segment.start <= selectedDay && segment.end >= selectedDay).map(segment => p.segmentStatus(row, segment)))];
+        return <div className="mobile-planning-preview-row" key={row.id}>
+          <span className="mobile-vehicle-title"><strong><bdi>{row.vehicle}</bdi></strong><MoroccanPlate plate={row.plate} size="sm" /></span>
+          <span className="mobile-vehicle-timeline" role="img" aria-label={segments.length ? segments.map(segment => `${p.segmentStatus(row, segment)} : ${p.range(segment)}`).join(" ; ") : tx("Aucune période affichée", "لا توجد فترة معروضة")}>
+            <span className="mobile-timeline-days" aria-hidden="true">{keys.map((key, index) => <bdi key={key} data-selected={index === selectedDay || undefined} data-today={key === today || undefined}>{fmt.day.format(civilDate(key))}</bdi>)}</span>
+            <span className="mobile-timeline-lanes" aria-hidden="true" style={{ gridTemplateRows: `repeat(${row.lanes}, 8px)` }}>
+              {segments.map(segment => <span key={segment.id} className="mobile-timeline-bar" data-legend={ganttLegendKey(segment.tone)} data-start={segment.clippedStart || undefined} data-end={segment.clippedEnd || undefined}
+                style={{ gridColumn: `${segment.start + 1} / ${segment.end + 2}`, gridRow: segment.lane + 1 }} />)}
+            </span>
+          </span>
+          <small>{statuses.length ? statuses.join(" · ") : tx("Aucune période pour ce jour", "لا توجد فترة لهذا اليوم")}</small>
+        </div>;
+      })}
+      {!previewRows.length && <p>{tx("Aucun véhicule ne correspond aux filtres actifs.", "لا توجد مركبة مطابقة للفلاتر النشطة.")}</p>}
+    </div>}
+    {canPreview && <button type="button" className="mobile-planning-disclosure" aria-expanded={detailsOpen} aria-controls={detailsId}
+      onClick={() => {
+        if (!detailsOpen && !p.expanded && filteredRows.length > 8) p.onExpanded();
+        setDetailsOpen(value => !value);
+      }}>
+      {detailsOpen ? tx("Réduire le planning", "إخفاء تفاصيل التخطيط") : tx("Afficher tout le planning", "عرض التخطيط كاملاً")}
+      <ChevronDown size={18} aria-hidden="true" />
+    </button>}
+    <div id={detailsId} className="mobile-planning-details" hidden={canPreview && !detailsOpen}>
     <div className="mobile-planning-modes" role="group" aria-label={tx("Vue du planning", "عرض التخطيط")}>
       <button type="button" aria-pressed={mode === "day"} onClick={() => p.onMode("day")}>{tx("Par journée", "حسب اليوم")}</button>
       <button type="button" aria-pressed={mode === "vehicle"} onClick={() => p.onMode("vehicle")}>{tx("Par véhicule", "حسب المركبة")}</button>
@@ -140,7 +172,6 @@ export function MobileFleetPlanning(p: Props) {
         </Dialog.Content></Dialog.Portal>
       </Dialog.Root>
     </div>}
-    {p.revalidating && <p className="gantt-refreshing" role="status">{tx("Actualisation du planning : disponibilités à confirmer.", "جارٍ تحديث التخطيط: يجب تأكيد التوفر.")}</p>}
     {p.loading ? <div className="gantt-message" role="status"><p>{tx("Chargement du planning : disponibilités non confirmées.", "جارٍ تحميل التخطيط: لم يتم تأكيد التوفر بعد.")}</p><PlanningLoading /></div>
       : p.restricted ? <p className="gantt-message">{tx("Le détail du planning est réservé aux personnes autorisées.", "تفاصيل التخطيط متاحة للمستخدمين المصرح لهم.")}</p>
       : p.failed ? <div className="gantt-message" role="status"><p>{tx("Le planning est indisponible.", "التخطيط غير متاح.")}</p><button type="button" className="gantt-btn" onClick={p.onRetry}>{tx("Réessayer", "إعادة المحاولة")}</button></div>
@@ -191,5 +222,6 @@ export function MobileFleetPlanning(p: Props) {
         </section>)}</div>}
         {filteredRows.length > 8 && <button type="button" className="mobile-planning-expand" aria-expanded={p.expanded} onClick={p.onExpanded}>{p.expanded ? tx("Réduire la liste", "عرض أقل") : tx(`Afficher les ${formatCount(p.remaining)} autres véhicules`, `عرض المركبات المتبقية (${formatCount(p.remaining)})`)} <ChevronDown size={16} aria-hidden="true" /></button>}
       </>}
+    </div>
   </div>;
 }

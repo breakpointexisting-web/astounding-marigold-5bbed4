@@ -22,6 +22,17 @@ function render(overrides: Partial<KpiData>, source: "demo" | "live" = "demo", m
 }
 
 describe("dashboard financial analysis", () => {
+  it("keeps the mobile financial summary visible and hides details until requested", () => {
+    const mobile = render({ prevTotal: 1200 }, "demo", true);
+    expect(mobile).toContain("1\u00a0500<small> MAD</small>");
+    expect(mobile).toMatch(/class="finance-mobile-disclosure" aria-expanded="false"/);
+    expect(mobile).toMatch(/class="finance-details" hidden=""/);
+    expect(mobile).toMatch(/class="finance-analysis"[^>]*hidden=""/);
+    const desktop = render({ prevTotal: 1200 });
+    expect(desktop).not.toContain("finance-mobile-disclosure");
+    expect(desktop).not.toMatch(/class="finance-details" hidden/);
+  });
+
   it("uses elapsed calendar days and finds the peak from daily values, not the cumulative amount", () => {
     const html = render({ prevTotal: 1200, prevSpark: [300, 400, 500] });
     expect(html).toContain("Sur 3 jours calendaires");
