@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type RefObject, type ReactNode, type PointerEvent, type Dispatch, type SetStateAction } from "react";
-import { ArrowUpRight, ChartNoAxesCombined, Eye, EyeOff, Info, Table2, X } from "lucide-react";
+import { ArrowUpRight, ChartNoAxesCombined, ChevronDown, Eye, EyeOff, Info, Table2, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 import { comparableDelta, formatMAD, formatSigned } from "@/lib/cockpit/dashboard-cockpit";
@@ -233,6 +233,9 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
   const [daily, setDaily] = useState(false);
   const [compare, setCompare] = useState(true);
   const [selection, setSelection] = useState<FinanceSelection>();
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsId = useId();
+  const analysisId = useId();
   if (!revenue) return null;
   const days = revenue.spark ?? [];
   const current = cumulativeRevenue(days);
@@ -300,6 +303,12 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
         {referenceRange && <dd>{referenceRange}</dd>}
       </dl>
       <p className="finance-metric-note">{fr ? "Par date de départ · hors encaissements" : "حسب تاريخ المغادرة · باستثناء التحصيل"}</p>
+      {mobile && <button type="button" className="finance-mobile-disclosure" aria-expanded={detailsOpen}
+        aria-controls={`${detailsId} ${analysisId}`} onClick={() => setDetailsOpen(value => !value)}>
+        {detailsOpen ? (fr ? "Réduire les détails" : "إخفاء التفاصيل") : (fr ? "Voir les détails financiers" : "عرض التفاصيل المالية")}
+        <ChevronDown size={18} aria-hidden="true" />
+      </button>}
+      <div id={detailsId} className="finance-details" hidden={mobile && !detailsOpen}>
       {current.length ? <>
         <div className="finance-tools">
           {!table && <div role="group" aria-label={fr ? "Mesure" : "المقياس"}>
@@ -358,8 +367,9 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
         {mobile && !completeDays && <p className="finance-incomplete-note">{fr ? "Série journalière incomplète pour cette période." : "البيانات اليومية لهذه الفترة غير مكتملة."}</p>}
       </>
         : <p className="finance-empty">{fr ? "Aucune série journalière disponible pour cette période." : "لا تتوفر بيانات يومية لهذه الفترة."}</p>}
+      </div>
     </article>
-    <aside className="finance-analysis" aria-labelledby="finance-analysis-title">
+    <aside id={analysisId} className="finance-analysis" aria-labelledby="finance-analysis-title" hidden={mobile && !detailsOpen}>
       <InstrumentPixels />
       <header>
         <h2 id="finance-analysis-title">{fr ? "Analyse de la période" : "تحليل الفترة"}</h2>

@@ -1,11 +1,56 @@
 import { describe, expect, it } from "vitest";
+import { createElement, type ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MobileFleetPlanning } from "@/components/cockpit/mobile-fleet-planning";
 import { projectMobileDay } from "@/lib/cockpit/mobile-planning";
-import { layoutFleetPlanning, planningWindow, type PlanningCalendar, type PlanningVehicle } from "@/lib/cockpit/fleet-planning";
+import { GANTT_LEGEND_ORDER, layoutFleetPlanning, planningWindow, type PlanningCalendar, type PlanningVehicle } from "@/lib/cockpit/fleet-planning";
 
 const vehicle: PlanningVehicle = { id: "a", brand: "Dacia", model: "Logan", plate: "123-A-1", status: "available" };
 const now = new Date("2026-12-29T12:00:00Z");
 const { keys } = planningWindow(now, 0);
 const event = (id: string, status: string, from: string, to: string): PlanningCalendar["events"][number] => ({ id, status, startDate: `${from}T12:00:00Z`, endDate: `${to}T12:00:00Z`, reference: id, vehicle, client: { name: "Test" } });
+
+describe("aperçu mobile du planning", () => {
+  const noop = () => {};
+  const vehicles = [vehicle, { ...vehicle, id: "b", model: "Duster" }, { ...vehicle, id: "c", model: "Sandero" }];
+  const rows = layoutFleetPlanning(vehicles, { events: [], blocks: [] }, keys, keys[0]);
+  const props: ComponentProps<typeof MobileFleetPlanning> = {
+    lang: "fr", keys, today: keys[0], selectedDay: 0, period: "29 déc. – 4 janv.",
+    rows, filteredRows: rows, groups: [{ category: null, rows }],
+    counts: {} as ComponentProps<typeof MobileFleetPlanning>["counts"], legendFilter: null,
+    labels: Object.fromEntries(GANTT_LEGEND_ORDER.map(key => [key, { fr: key, ar: key }])) as ComponentProps<typeof MobileFleetPlanning>["labels"],
+    search: "", expanded: false, remaining: 0, collapsed: new Set(),
+    loading: false, restricted: false, failed: false, revalidating: false, mode: "day",
+    onMode: noop, onSelectDay: noop, onWeek: noop, week: 0, onPickDate: noop,
+    onSearch: noop, onStatus: noop, onReset: noop, onExpanded: noop, onCategory: noop,
+    onOpen: noop, onGrid: noop, onExport: noop, onRetry: noop, onSegment: noop,
+    eventFor: () => undefined, segmentStatus: () => "", segmentLabel: () => "",
+    range: () => "", categoryLabel: () => "Sans catégorie",
+  };
+
+  it("shows at most two real vehicles and hides the full agenda initially", () => {
+    const html = renderToStaticMarkup(createElement(MobileFleetPlanning, props));
+    expect(html.match(/class="mobile-planning-preview-row"/g)).toHaveLength(2);
+    expect(html).toContain("Logan");
+    expect(html).toContain("Duster");
+    expect(html).toMatch(/class="mobile-planning-disclosure" aria-expanded="false"/);
+    expect(html).toMatch(/class="mobile-planning-details" hidden=""/);
+  });
+
+  it("does not expose the preview when planning access is restricted", () => {
+    const html = renderToStaticMarkup(createElement(MobileFleetPlanning, { ...props, restricted: true }));
+    expect(html).not.toContain("mobile-planning-preview-row");
+    expect(html).toContain("réservé aux personnes autorisées");
+  });
+
+  it("handles an empty fleet or a single vehicle without inventing rows", () => {
+    const empty = renderToStaticMarkup(createElement(MobileFleetPlanning, { ...props, rows: [], filteredRows: [], groups: [] }));
+    expect(empty).not.toContain("mobile-planning-preview-row");
+    expect(empty).toContain("Aucun véhicule à afficher");
+    const one = renderToStaticMarkup(createElement(MobileFleetPlanning, { ...props, rows: rows.slice(0, 1), filteredRows: rows.slice(0, 1), groups: [{ category: null, rows: rows.slice(0, 1) }] }));
+    expect(one.match(/class="mobile-planning-preview-row"/g)).toHaveLength(1);
+  });
+});
 
 describe("projection mobile du planning", () => {
   it("conserve les chevauchements et distingue départs, retours et locations en cours", () => {

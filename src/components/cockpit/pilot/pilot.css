@@ -803,6 +803,15 @@ button.pilot-collection-row:hover, .pilot-collection-link { text-decoration: und
 
 /* Phone planning shares the scheduler's data and status tokens. */
 .mobile-planning { display:grid; gap:12px; min-width:0; color:var(--ds-ink) }
+.mobile-planning-details { display:grid; gap:12px; min-width:0 }
+.mobile-planning-details[hidden] { display:none }
+.mobile-planning-preview { display:grid; gap:0; min-width:0 }
+.mobile-planning-preview > p { margin:0; color:var(--ds-muted); font-size:12px; line-height:1.4 }
+.mobile-planning-preview-row { display:grid; gap:3px; padding:9px 0; border-block-end:1px solid var(--ds-line) }
+.mobile-planning-preview-row small { color:var(--ds-muted); font-size:12px; line-height:1.4 }
+.mobile-planning-disclosure { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:44px; color:var(--pilot-plot); text-align:start; font-size:13px; font-weight:700 }
+.mobile-planning-disclosure[aria-expanded=true] svg { rotate:180deg }
+.mobile-planning-disclosure:focus-visible { outline:2px solid var(--lower-focus); outline-offset:2px; border-radius:5px }
 .mobile-planning-head,.mobile-week-heading,.mobile-planning-shortcuts,.mobile-planning-search { display:flex; align-items:center; gap:8px; min-width:0 }
 .mobile-planning-head > div { flex:1; min-width:0 }
 .pilot-root .mobile-planning-head h2 { margin:0; font:var(--section-title); font-size:18px; line-height:1.25 }
