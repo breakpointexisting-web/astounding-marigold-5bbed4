@@ -11,6 +11,9 @@ const INFRACTION_INCLUDE = {
       brand: true,
       model: true,
       plate: true,
+      plateNumber: true,
+      plateLetterAr: true,
+      plateWilaya: true,
       year: true,
       color: true,
       vin: true,
@@ -27,6 +30,7 @@ const INFRACTION_INCLUDE = {
       lastName: true,
       companyName: true,
       cin: true,
+      passportNumber: true,
       phone: true,
       email: true,
       address: true,
@@ -47,6 +51,7 @@ const INFRACTION_INCLUDE = {
       actualEndDate: true,
       status: true,
       totalTTC: true,
+      clientSignature: true,
       client: {
         select: { id: true, type: true, firstName: true, lastName: true, companyName: true, phone: true },
       },
@@ -81,7 +86,11 @@ export async function GET(
     orderBy: { createdAt: "desc" },
   });
 
-  return NextResponse.json({ infraction, history });
+  const { clientSignature, ...reservation } = infraction.reservation || {};
+  return NextResponse.json({
+    infraction: { ...infraction, reservation: infraction.reservation ? reservation : null, hasSignedContract: Boolean(clientSignature) },
+    history,
+  }, { headers: { "Cache-Control": "no-store" } });
 }
 
 // PATCH /api/infractions/[id] — Édition des informations générales.

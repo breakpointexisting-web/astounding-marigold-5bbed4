@@ -41,7 +41,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const source = async (doc: any): Promise<BundleSource | null> => doc ? ((b) => b ? { bytes: b, mime: doc.mimeType } : null)(await downloadObject(doc.storagePath)) : null;
   const contract = selection.contract ? await generateContractPdf(declaration.reservationId) : null;
   if (selection.contract && !contract) return NextResponse.json({ error: "Le contrat signé est indisponible ; génération bloquée." }, { status: 400 });
-  const [identity, license] = await Promise.all([source(identityDoc), source(licenseDoc)]);
+  let identity: BundleSource | null = null;
+  let license: BundleSource | null = null;
+  try {
+    [identity, license] = await Promise.all([source(identityDoc), source(licenseDoc)]);
+  } catch {
+    return NextResponse.json({ error: "Stockage des pièces indisponible. Veuillez réessayer." }, { status: 503 });
+  }
+  if ((selection.identity && !identity) || (selection.license && !license)) {
+    return NextResponse.json({ error: "Une pièce est illisible dans le stockage privé. Veuillez la téléverser à nouveau." }, { status: 503 });
+  }
   const snap: any = declaration.snapshot || {};
   const plate = snap.platePortal || snap.plate || declaration.vehicle?.plate || "—";
   const declaredName = snap.declaredType === "company" ? snap.companyName : `${declaration.client?.firstName || ""} ${declaration.client?.lastName || ""}`.trim();
@@ -52,7 +61,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       identity: selection.identity ? identity : null,
       license: selection.license ? license : null,
       compression,
-      cover: { plate, periodStart: new Date(declaration.periodStart).toLocaleDateString("fr-FR"), periodEnd: new Date(declaration.periodEnd).toLocaleDateString("fr-FR"), declaredName, selectedLabels: [selection.contract && labels.contract, selection.identity && labels.identity, selection.license && labels.license].filter(Boolean) as string[] },
+      cover: body?.cover === false ? undefined : { plate, periodStart: new Date(declaration.periodStart).toLocaleDateString("fr-FR"), periodEnd: new Date(declaration.periodEnd).toLocaleDateString("fr-FR"), declaredName, selectedLabels: [selection.contract && labels.contract, selection.identity && labels.identity, selection.license && labels.license].filter(Boolean) as string[] },
     });
   } catch (e: any) { return NextResponse.json({ error: e?.message || "Fusion impossible." }, { status: 500 }); }
   const settings = await getTasrihSettings();
