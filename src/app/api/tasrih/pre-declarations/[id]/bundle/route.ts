@@ -28,7 +28,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     select: { id: true, clientId: true, reservationId: true, periodStart: true, periodEnd: true, snapshot: true, reservation: { select: { id: true, clientSignature: true, reference: true } }, client: { select: { firstName: true, lastName: true, companyName: true } }, vehicle: { select: { plate: true, plateNumber: true, plateLetterAr: true, plateWilaya: true } } },
   });
   if (!declaration) return NextResponse.json({ error: "Déclaration préalable introuvable." }, { status: 404 });
-  if (selection.contract && !declaration.reservation?.clientSignature) return NextResponse.json({ error: "Génération bloquée : le contrat doit être signé par le client. La réservation n'a pas de signature client." }, { status: 400 });
+  // The portal workflow also accepts an externally signed contract attached
+  // to this rental. A contract stored only against the client is not reusable.
+  const importedContract = selection.contract && body?.portalPreparation === true
+    ? await findLatestActiveDocByKind("JUSTIFICATIF_AFFECTATION", { preDeclarationId: id, reservationId: declaration.reservationId })
+    : null;
+  if (selection.contract && !importedContract && !declaration.reservation?.clientSignature) return NextResponse.json({ error: "Ajoutez le contrat de location signé de cette réservation." }, { status: 400 });
   const [identityDoc, licenseDoc] = await Promise.all([
     selection.identity ? findLatestActiveDocByKind("PIECE_IDENTITE", { preDeclarationId: id, clientId: declaration.clientId }) : Promise.resolve(null),
     selection.license ? findLatestActiveDocByKind("PERMIS", { preDeclarationId: id, clientId: declaration.clientId }) : Promise.resolve(null),
@@ -39,25 +44,31 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (missing.length) return NextResponse.json({ error: `Récapitulatif : pièces sélectionnées absentes : ${missing.join(", ")}.`, missing, selection }, { status: 400 });
   if (!selection.contract && !selection.identity && !selection.license) return NextResponse.json({ error: "Sélectionnez au moins une pièce." }, { status: 400 });
   const source = async (doc: any): Promise<BundleSource | null> => doc ? ((b) => b ? { bytes: b, mime: doc.mimeType } : null)(await downloadObject(doc.storagePath)) : null;
-  const contract = selection.contract ? await generateContractPdf(declaration.reservationId) : null;
-  if (selection.contract && !contract) return NextResponse.json({ error: "Le contrat signé est indisponible ; génération bloquée." }, { status: 400 });
+  let contract: BundleSource | null = null;
   let identity: BundleSource | null = null;
   let license: BundleSource | null = null;
   try {
-    [identity, license] = await Promise.all([source(identityDoc), source(licenseDoc)]);
+    const generated = selection.contract && !importedContract
+      ? await generateContractPdf(declaration.reservationId)
+      : null;
+    [identity, license, contract] = await Promise.all([
+      source(identityDoc), source(licenseDoc),
+      importedContract ? source(importedContract) : Promise.resolve(generated ? { bytes: generated, mime: "application/pdf" } : null),
+    ]);
   } catch {
     return NextResponse.json({ error: "Stockage des pièces indisponible. Veuillez réessayer." }, { status: 503 });
   }
-  if ((selection.identity && !identity) || (selection.license && !license)) {
+  if ((importedContract && !contract) || (selection.identity && !identity) || (selection.license && !license)) {
     return NextResponse.json({ error: "Une pièce est illisible dans le stockage privé. Veuillez la téléverser à nouveau." }, { status: 503 });
   }
+  if (selection.contract && !contract) return NextResponse.json({ error: "Le contrat signé est indisponible ; génération bloquée." }, { status: 400 });
   const snap: any = declaration.snapshot || {};
   const plate = snap.platePortal || snap.plate || declaration.vehicle?.plate || "—";
   const declaredName = snap.declaredType === "company" ? snap.companyName : `${declaration.client?.firstName || ""} ${declaration.client?.lastName || ""}`.trim();
   let pdf: Uint8Array;
   try {
     pdf = await buildBundlePdf({
-      justificatif: selection.contract ? { bytes: contract!, mime: "application/pdf" } : null,
+      justificatif: contract,
       identity: selection.identity ? identity : null,
       license: selection.license ? license : null,
       compression,

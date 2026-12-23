@@ -21,7 +21,7 @@ import { GET as listDocuments } from "@/app/api/tasrih/documents/route";
 import { POST as noticeBundle } from "@/app/api/infractions/[id]/bundle/route";
 
 const params = { params: Promise.resolve({ id: "dossier" }) };
-const request = (contents?: object) => POST(new NextRequest("http://localhost/api/tasrih/pre-declarations/dossier/bundle", { method: "POST", body: JSON.stringify({ contents, cover: false }) }), params);
+const request = (contents?: object, portalPreparation = false) => POST(new NextRequest("http://localhost/api/tasrih/pre-declarations/dossier/bundle", { method: "POST", body: JSON.stringify({ contents, cover: false, portalPreparation }) }), params);
 const client = { id: "client", type: "individual", firstName: "Test", lastName: "Conducteur", cin: "X123", licenseNumber: "P123", licenseCountry: "Maroc", email: "", phone: "", address: "", city: "" };
 const vehicle = { brand: "Marque", model: "Modèle", plate: "123-A-6" };
 
@@ -53,6 +53,28 @@ describe("Préparation Tasrih : confidentialité et pièces du portail", () => {
     expect(response.status).toBe(201);
     const pdf = await PDFDocument.load(m.upload.mock.calls[0][1]);
     expect(pdf.getPages().map(page => page.getWidth())).toEqual([100, 200, 300]);
+  });
+  it("assemble le contrat importé avant la création du dossier, sans signature numérique", async () => {
+    const declaration = await m.declaration();
+    m.declaration.mockResolvedValue({ ...declaration, reservation: { clientSignature: null } });
+    const files: Record<string, Uint8Array> = { contrat: await onePage(110), identite: await onePage(220), permis: await onePage(330) };
+    const paths: Record<string, string> = { JUSTIFICATIF_AFFECTATION: "contrat", PIECE_IDENTITE: "identite", PERMIS: "permis" };
+    m.findDocument.mockImplementation(async (kind: string) => ({ storagePath: paths[kind], mimeType: "application/pdf" }));
+    m.download.mockImplementation(async (path: string) => files[path]);
+    const response = await request({ contract: true, identity: true, license: true }, true);
+    expect(m.findDocument).toHaveBeenCalledWith("JUSTIFICATIF_AFFECTATION", { preDeclarationId: "dossier", reservationId: "reservation" });
+    expect(response.status).toBe(201);
+    expect(m.contract).not.toHaveBeenCalled();
+    const pdf = await PDFDocument.load(m.upload.mock.calls[0][1]);
+    expect(pdf.getPages().map(page => page.getWidth())).toEqual([110, 220, 330]);
+  });
+  it("limite la liste des contrats importés à la réservation et à sa déclaration", async () => {
+    m.validateScope.mockResolvedValue({ ok: true, preDeclaration: { id: "dossier", reservationId: "reservation", clientId: "client" } });
+    const response = await listDocuments(new NextRequest("http://localhost/api/tasrih/documents?preDeclarationId=dossier&portalPreparation=1"));
+    expect(response.status).toBe(200);
+    expect(m.documentList.mock.calls[0][0].where.AND).toEqual([{ OR: [
+      { kind: { not: "JUSTIFICATIF_AFFECTATION" } }, { preDeclarationId: "dossier" }, { reservationId: "reservation" },
+    ] }]);
   });
   it("assemble aussi les trois pièces d’un avis sans page ajoutée", async () => {
     m.infraction.mockResolvedValue({ id: "dossier", driverClientId: "client", reservationId: null, driverClient: client, vehicle });

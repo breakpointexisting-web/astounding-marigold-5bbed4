@@ -124,6 +124,15 @@ export async function GET(req: NextRequest) {
       ...(validated.infraction.reservationId ? [{ reservationId: validated.infraction.reservationId }] : []),
     ] }];
   }
+  if (searchParams.get("portalPreparation") === "1" && !scope.infractionId) {
+    const declaration = validated.preDeclaration;
+    const reservationId = declaration?.reservationId ?? validated.reservation?.id;
+    where.AND = [{ OR: [
+      { kind: { not: "JUSTIFICATIF_AFFECTATION" } },
+      ...(declaration ? [{ preDeclarationId: declaration.id }] : []),
+      ...(reservationId ? [{ reservationId }] : []),
+    ] }];
+  }
   if (!includeDeleted) where.deletedAt = null;
 
   let items: any[] = [];

@@ -1,3 +1,4 @@
+import { clientTasrihSelect } from "@/lib/tasrih/client-profile";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { logAction } from "@/lib/audit";
@@ -35,6 +36,7 @@ const RESERVATION_INCLUDE = {
       companyName: true,
       cin: true,
       passportNumber: true,
+      ...clientTasrihSelect,
       email: true,
       phone: true,
       address: true,

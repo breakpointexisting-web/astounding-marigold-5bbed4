@@ -6,7 +6,9 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "@/lib/sonner-util";
 
-export interface PortalPreparation {
+import type { clientPortalAddress } from "@/lib/tasrih/client-profile";
+
+export interface PortalPreparation extends Partial<ReturnType<typeof clientPortalAddress>> {
   periodStart?: string;
   periodEnd?: string;
   plate?: string;
@@ -36,6 +38,8 @@ export function TasrihPortalFields({ initial, mode }: { initial: PortalPreparati
     lastName: initial.lastName || "", firstName: initial.firstName || "", companyName: initial.companyName || "",
     idType: initial.idType || "", idNumber: initial.idNumber || "", licenseNumber: initial.licenseNumber || "",
     foreignLicense: initial.licenseNumber && initial.licenseCountry ? (/^(maroc|morocco|marocaine|moroccan|ma|mar|المغرب)$/i.test(initial.licenseCountry.trim()) ? "no" : "yes") : "",
+    firstNameAr: initial.firstNameAr || "", lastNameAr: initial.lastNameAr || "", addressAr: initial.addressAr || "",
+    cityAr: initial.cityAr || "", locality: initial.locality || "", postalCode: initial.postalCode || "", foreignAddress: initial.foreignAddress || "",
     addressFr: initial.addressFr || "", city: initial.city || "", email: initial.email || "", gsm: initial.gsm || "",
   }));
 

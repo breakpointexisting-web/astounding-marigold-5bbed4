@@ -1,5 +1,7 @@
 "use client";
 
+import { clientPortalAddress, resolveClientIdentity, type ClientTasrihProfile } from "@/lib/tasrih/client-profile";
+
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +15,7 @@ import { toMoroccanNationalPhone } from "@/lib/phone";
 type Infraction = {
   id: string; reference: string; driverClientId?: string | null; reservationId?: string | null; hasSignedContract?: boolean;
   vehicle?: { plate: string; brand: string; model: string; plateNumber?: string | null; plateLetterAr?: string | null; plateWilaya?: string | null } | null;
-  driverClient?: { id: string; type?: string; firstName: string; lastName: string; companyName?: string | null; cin?: string | null; passportNumber?: string | null; licenseNumber?: string | null; licenseCountry?: string | null; address?: string | null; city?: string | null; email?: string | null; phone?: string | null } | null;
+  driverClient?: (ClientTasrihProfile & { id: string; type?: string; firstName: string; lastName: string; companyName?: string | null; cin?: string | null; passportNumber?: string | null; licenseNumber?: string | null; licenseCountry?: string | null; address?: string | null; city?: string | null; email?: string | null; phone?: string | null }) | null;
 };
 
 export function TasrihInfractionView({ portalUrl }: { portalUrl: string }) {
@@ -58,7 +60,7 @@ export function TasrihInfractionView({ portalUrl }: { portalUrl: string }) {
       <DialogContent className="max-h-[90vh] w-[95vw] max-w-2xl overflow-y-auto pt-8 sm:w-auto sm:pt-6"><DialogHeader><DialogTitle>{tx("Déclaration avec avis de contravention", "التصريح بإشعار المخالفة")}</DialogTitle><DialogDescription>{tx("Préparation locale : la saisie et le dépôt restent à effectuer sur le portail.", "تحضير محلي: يجب إدخال التصريح وإيداع الملف على البوابة.")}</DialogDescription></DialogHeader>
         {detailError ? <p role="alert">{tx("Impossible de charger ce dossier.", "تعذر تحميل هذا الملف.")}</p> : !detail ? <p role="status">{tx("Chargement…", "جارٍ التحميل…")}</p> : <div className="space-y-5">
           <p className="text-sm text-muted-foreground">{tx("Référence interne du dossier", "المرجع الداخلي للملف")} : <bdi>{detail.reference}</bdi></p>
-          <TasrihPortalFields key={detail.id} mode="notice" initial={{ plate: detail.vehicle ? portalPlate(detail.vehicle, detail.vehicle.plate) : "", declaredType: driver?.type === "company" ? "company" : driver?.type === "individual" ? "individual" : "", firstName: driver?.firstName || "", lastName: driver?.lastName || "", companyName: driver?.companyName || "", idType: driver?.cin ? "cin" : driver?.passportNumber ? "passport" : "", idNumber: driver?.cin || driver?.passportNumber || "", licenseNumber: driver?.licenseNumber || "", licenseCountry: driver?.licenseCountry || "", addressFr: driver?.address || "", city: driver?.city || "", email: driver?.email || "", gsm: toMoroccanNationalPhone(driver?.phone || "") || driver?.phone || "" }} />
+          <TasrihPortalFields key={detail.id} mode="notice" initial={{ plate: detail.vehicle ? portalPlate(detail.vehicle, detail.vehicle.plate) : "", declaredType: driver?.type === "company" ? "company" : driver?.type === "individual" ? "individual" : "", firstName: driver?.firstName || "", lastName: driver?.lastName || "", companyName: driver?.companyName || "", ...resolveClientIdentity(driver || undefined), ...clientPortalAddress(driver || undefined), licenseNumber: driver?.licenseNumber || "", licenseCountry: driver?.licenseCountry || "", addressFr: driver?.address || "", city: driver?.city || "", email: driver?.email || "", gsm: toMoroccanNationalPhone(driver?.phone || "") || driver?.phone || "" }} />
           <section className="space-y-3 border-t border-border pt-4"><h3 className="font-semibold">{tx("PDF justificatif pour le portail", "ملف PDF الإثباتي للبوابة")}</h3><p className="text-sm text-muted-foreground">{tx("Réunissez le contrat, la pièce d’identité et le permis du conducteur dans un seul PDF. Pour une pièce recto verso, regroupez les deux faces dans son fichier.", "اجمع عقد الكراء ووثيقة الهوية ورخصة السياقة في ملف PDF واحد. اجمع وجهي كل وثيقة في ملفها عند الحاجة.")}</p>
             {detail.reservationId && !detail.hasSignedContract && <p className="text-sm text-warning">{tx("Le contrat de la réservation liée doit être signé pour générer le PDF.", "يجب توقيع عقد الحجز المرتبط لإنشاء ملف PDF.")}</p>}
             {!driver?.id && <p className="text-sm text-warning">{tx("Identifiez le conducteur dans le dossier d’infraction avant de générer le PDF.", "حدد السائق في ملف المخالفة قبل إنشاء PDF.")}</p>}
