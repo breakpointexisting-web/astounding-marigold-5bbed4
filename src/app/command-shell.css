@@ -61,7 +61,7 @@ html.midnight {
   background:var(--arc-rail);
 }
 :is(:root .ck.dispatch-shell[data-dashboard],.dispatch-workspace[data-active-tab=dashboard],.dispatch-confirm-dialog) {
-  --arc-tarmac:var(--garage-canvas,#f1f3f7); --arc-toolbar-text:#101114; --arc-toolbar-muted:#586272;
+  --arc-tarmac:var(--garage-canvas,#e9edf3); --arc-toolbar-text:#101114; --arc-toolbar-muted:#586272;
   --arc-toolbar-wash:#e9edf3; --ds-dashboard-paper:#ffffff;
   --dispatch-line:#e0e5ec; --arc-mast-paper:#fbfcfe;
 }
@@ -107,7 +107,7 @@ html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab]:not([data-acti
 html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles]), body:has(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles])) :is([data-slot=dialog-content], [data-slot=sheet-content])) button.bg-brand-solid {
   color:var(--garage-ink, #101114);
 }
-/* The directory keeps the same graphite materials across modules and themes. */
+/* The directory shares its layout across modules; the rail follows the active theme. */
 :root :is(.dispatch-rail,.dispatch-drawer).arc-directory {
   --arc-rail:#151719; --arc-rail-raised:#24272b; --arc-rail-ink:#f4f6f8;
   --arc-rail-muted:#adb6c2; --arc-rail-line:#383d43; --arc-wordmark:var(--arc-rail-ink);
@@ -121,9 +121,18 @@ html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab]:not([data-acti
   font-family:Manrope,"IBM Plex Sans Arabic",system-ui,sans-serif;
 }
 @media (min-width:1024px) {
+  :root:not(:is(.midnight,.dark)) .dispatch-rail.arc-directory {
+    --arc-rail:#fff; --arc-rail-raised:#f1f4f7; --arc-rail-ink:#19212c;
+    --arc-rail-muted:#566374; --arc-rail-line:#dde3ea;
+    --arc-nav-selected:#edf4dd; --arc-selected-ink:#315b16; --rail-passport-mark:#b9f227;
+  }
   .dispatch-shell > .dispatch-body { background:#151719 }
   :root .dispatch-shell .dispatch-rail.arc-directory { inline-size:236px }
   :root .dispatch-shell .dispatch-rail.arc-directory[data-compact=true] { inline-size:72px }
+  /* Keep scrolling available while removing the visible rail and page tracks. */
+  :root:has(.dispatch-shell[data-dashboard]), :root .dispatch-rail.arc-directory .dispatch-directory { scrollbar-width:none }
+  :root:has(.dispatch-shell[data-dashboard])::-webkit-scrollbar,
+  :root .dispatch-rail.arc-directory .dispatch-directory::-webkit-scrollbar { display:none }
 }
 /* Give the dashboard more working width without changing other screens' rail. */
 @media (1024px <= width < 1536px) {
@@ -172,7 +181,7 @@ html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab]:not([data-acti
 }
 .passport-mark {
   inline-size:32px; block-size:32px; flex:none; display:grid; place-items:center;
-  border-radius:7px; background:var(--arc-selected-ink); color:#151719;
+  border-radius:7px; background:var(--rail-passport-mark,var(--arc-selected-ink)); color:#151719;
 }
 .passport-copy, .dispatch-account-copy { display:grid; min-inline-size:0; gap:1px; text-align:start; }
 .passport-copy strong, .dispatch-account-copy strong {
@@ -574,7 +583,7 @@ html:is(.midnight,.dark) [data-sonner-toast].cockpit-feedback-toast [data-descri
 
 /* Le tableau de bord défile avec la page, sans zone encadrée de hauteur fixe. */
 /* Match the document canvas during overscroll and full-page capture. */
-:root:has(.dispatch-shell[data-dashboard]) { --garage-canvas:#f1f3f7 }
+:root:has(.dispatch-shell[data-dashboard]) { --garage-canvas:#e9edf3 }
 :root:is(.dark,.midnight):has(.dispatch-shell[data-dashboard]) { --garage-canvas:#101216 }
 :root:has(.dispatch-shell[data-dashboard]) > body { background:var(--garage-canvas) }
 :root:has(.dispatch-shell[data-dashboard]) { background:var(--garage-canvas); scroll-padding-block-start:calc(4rem + env(safe-area-inset-top, 0px) + 12px); }
@@ -669,7 +678,7 @@ html:not(.dark) .ck.dispatch-shell {
   .dark .mobile-dock, .midnight .mobile-dock { --mobile-dock-surface:#20242a; --mobile-dock-ink:#bac3ce; --mobile-dock-active:#f5f7fa; --mobile-dock-line:#3a4149; --mobile-focus:#b9f227 }
   .mobile-dock[data-keyboard-open] { visibility:hidden; pointer-events:none }
   .mobile-dock::before { content:""; position:fixed; inset-inline:0; inset-block-end:0; block-size:32px; z-index:-1; pointer-events:none; background:linear-gradient(transparent,var(--mobile-dock-fade)) }
-  .mobile-dock { --mobile-dock-fade:#f1f3f7 }
+  .mobile-dock { --mobile-dock-fade:var(--garage-canvas,#f1f3f7) }
   .dark .mobile-dock, .midnight .mobile-dock { --mobile-dock-fade:#101216 }
   :root .dispatch-shell .dispatch-workspace #contenu-principal.dispatch-scroll { scroll-padding-block-end:calc(100px + env(safe-area-inset-bottom, 0px)) }
   :root:has(.dispatch-shell[data-dashboard]) { scroll-padding-block-end:calc(100px + env(safe-area-inset-bottom, 0px)) }
