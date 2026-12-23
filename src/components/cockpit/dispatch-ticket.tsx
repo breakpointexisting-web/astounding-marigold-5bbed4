@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, MessageCircle, Phone } from "lucide-react";
 import { PlateBadge } from "./ck-primitives";
+import { InstrumentPixels } from "./instrument-pixels";
 import { formatCount, formatMAD } from "@/lib/cockpit/dashboard-cockpit";
 import { whatsappLink } from "@/lib/cockpit/contact-links";
 import { rankDispatchMovements } from "@/lib/cockpit/dispatch-movements";
@@ -64,6 +65,7 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
 
   return (
     <div className="dispatch-ticket" data-empty={!row} data-populated={!!row && !partial} onFocusCapture={() => { if (row) setSelected(keyOf(row)); }}>
+      <InstrumentPixels />
       <header className="dispatch-ticket-header">
         <h2 id="ck-activity-title" tabIndex={-1}>{heading}</h2>
         {movements.length > 1 && <div className="dispatch-ticket-pager">

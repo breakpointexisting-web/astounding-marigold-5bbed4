@@ -41,10 +41,6 @@ export function DashboardLoading({ lang, canNavigate, period, periodLabels, onPe
         <h2>{fr ? "Mouvements du jour" : "حركات اليوم"}</h2><Skeleton className="feedback-time" /><Skeleton className="feedback-line" /><Skeleton className="feedback-line feedback-short" /><div className="feedback-spacer" /><Skeleton className="feedback-action" />
       </section>}
     </div>
-    {canPlan && <section className="gantt feedback-panel" aria-hidden="true"><h2>{fr ? "Planning de la flotte" : "تخطيط الأسطول"}</h2>
-      <p className="feedback-loading-label">{fr ? "Chargement du planning : disponibilités non confirmées." : "جارٍ تحميل التخطيط: لم يتم تأكيد التوفر بعد."}</p>
-      <PlanningLoading />
-    </section>}
     {canFinance && <section className="finance-mini"><div className="finance-performance feedback-panel">
       <header className="finance-performance-head"><h2>{fr ? "Performance financière" : "الأداء المالي"}</h2>
         <select aria-label={fr ? "Période financière" : "الفترة المالية"} value={period} onChange={event => onPeriodChange(event.target.value)}>
@@ -53,6 +49,10 @@ export function DashboardLoading({ lang, canNavigate, period, periodLabels, onPe
       </header>
       <div className="feedback-finance-visual" aria-hidden="true"><Skeleton className="feedback-value" /><Skeleton className="feedback-line" /><Skeleton className="feedback-finance-plot" /></div>
     </div><div className="finance-analysis feedback-panel" aria-hidden="true"><Skeleton className="feedback-line" /><Skeleton className="feedback-value" /><Skeleton className="feedback-chart" /></div></section>}
+    {canPlan && <section className="gantt feedback-panel" aria-hidden="true"><h2>{fr ? "Planning de la flotte" : "تخطيط الأسطول"}</h2>
+      <p className="feedback-loading-label">{fr ? "Chargement du planning : disponibilités non confirmées." : "جارٍ تحميل التخطيط: لم يتم تأكيد التوفر بعد."}</p>
+      <PlanningLoading />
+    </section>}
   </div>;
 }
 

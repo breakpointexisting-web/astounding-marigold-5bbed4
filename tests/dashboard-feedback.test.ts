@@ -48,6 +48,15 @@ describe("retour du cockpit pendant le chargement", () => {
     expect(dashboard({ loading: true, lang: "ar" })).toContain("جارٍ تحميل لوحة التحكم");
   });
 
+  it("place le planning après la finance, y compris pendant le chargement", () => {
+    for (const html of [dashboard(), dashboard({ loading: true })]) {
+      const finance = html.indexOf("Performance financière");
+      const planning = html.indexOf("Planning de la flotte");
+      expect(finance).toBeGreaterThanOrEqual(0);
+      expect(planning).toBeGreaterThan(finance);
+    }
+  });
+
   it("ne présente pas les cellules inconnues comme libres pendant le chargement du planning", () => {
     const html = renderToStaticMarkup(createElement(FleetPlanning, {
       now: snapshot.now, lang: "fr", live: true, allowed: true, preview: [], onOpen: noop,

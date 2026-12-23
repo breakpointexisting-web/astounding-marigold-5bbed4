@@ -10,6 +10,7 @@ import { dashboardPeriod, daysDiff } from "@/lib/cockpit/dashboard-period";
 import { ajouterJours, cleJour, FUSEAU_MAROC, jourCivilMaroc } from "@/lib/date-maroc";
 import { useChartMotion, type ChartPresentation } from "./chart-motion";
 import { scaleCeiling } from "./reading-charts";
+import { InstrumentPixels } from "./instrument-pixels";
 
 const WIDTH = 640, HEIGHT = 200, START = 6, END = 634, TOP = 9, BOTTOM = 189;
 const decimals = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -268,6 +269,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
 
   return <section className={mobile ? "finance-mini finance-mini-mobile" : "finance-mini"} aria-labelledby="finance-mini-title" dir={fr ? "ltr" : "rtl"}>
     <article className="finance-performance">
+      <InstrumentPixels />
       <header className="finance-performance-head">
         <h2 id="finance-mini-title">{fr ? "Performance financière" : "الأداء المالي"}</h2>
         {periodControl}
@@ -358,6 +360,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
         : <p className="finance-empty">{fr ? "Aucune série journalière disponible pour cette période." : "لا تتوفر بيانات يومية لهذه الفترة."}</p>}
     </article>
     <aside className="finance-analysis" aria-labelledby="finance-analysis-title">
+      <InstrumentPixels />
       <header>
         <h2 id="finance-analysis-title">{fr ? "Analyse de la période" : "تحليل الفترة"}</h2>
         <p>{fr ? "Écart sur la période comparable" : "الفرق عن الفترة المقارنة"}</p>
