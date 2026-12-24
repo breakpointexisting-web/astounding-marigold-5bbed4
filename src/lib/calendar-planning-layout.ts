@@ -27,9 +27,12 @@ export function calendarDayBounds(year: number, month: number, day: number) {
 /** Géométrie des barres pour laisser une piste distincte à chaque chevauchement. */
 export function calendarRowGeometry(lanes: number, compact: boolean, touch = false) {
   const count = Math.max(1, lanes);
-  const barHeight = touch ? 44 : compact ? 23 : 29;
-  const gap = compact ? 4 : 6;
+  // Les cartes confortables restent lisibles sans rendre les chevauchements
+  // invisibles. Le mode tactile conserve une cible de 44 px minimum.
+  const barHeight = touch ? 44 : compact ? 26 : 36;
+  const gap = compact ? 5 : 8;
   const barsHeight = count * barHeight + (count - 1) * gap;
-  const height = Math.max(compact ? 48 : 68, 16 + barsHeight);
+  const minHeight = touch ? 64 : compact ? 56 : 80;
+  const height = Math.max(minHeight, 16 + barsHeight);
   return { height, barHeight, top: (lane: number) => (height - barsHeight) / 2 + lane * (barHeight + gap) };
 }

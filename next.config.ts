@@ -7,8 +7,8 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
-  // Allow cross-origin requests for preview deployments
-  allowedDevOrigins: ["*"],
+  // Next.js 16 refuse le joker seul « * » ; autoriser le sous-domaine du preview Arena.
+  allowedDevOrigins: ["*.e2b.app"],
   // External packages that need to be bundled
   serverExternalPackages: ["pdfkit", "@prisma/client", "sharp"],
   // Les polices arabes du PDF de déclaration sont lues sur le disque au

@@ -806,7 +806,7 @@ function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () =
       aria-label={vehicleLabel("fleet.open_detail", `${vehicle.brand} ${vehicle.model}`, vehicle.plate, lang)}
       className="fleet-vehicle-row group flex w-full min-w-0 items-stretch gap-2.5 rounded-card border border-line bg-ck-surface p-2.5 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
     >
-      <div className="relative aspect-[4/3] w-[29%] max-w-32 shrink-0 self-start overflow-hidden rounded-lg bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
+      <div className="fleet-vehicle-photo relative aspect-[4/3] w-[29%] max-w-32 shrink-0 self-start overflow-hidden rounded-lg bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
         <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-contain" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">

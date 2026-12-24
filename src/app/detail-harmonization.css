@@ -49,5 +49,14 @@ body:has(.dispatch-shell) [data-slot="dialog-content"] [data-slot="card"] {
   .detail-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .detail-overview-item { min-height: 68px; }
 }
-/* Les actions graphite gardent un libellé lisible même en taille compacte. */
-:root:not(.dark) body:has(.dispatch-shell) [data-slot="dialog-content"] button.bg-ink { color: #fff; }
+/* Les actions graphite gardent un libellé lisible même en taille compacte.
+   `surface-overlay` est blanche sur les fiches claires et devient la surface
+   sombre des portails Midnight : elle constitue donc l'encre contrastante. */
+:root:not(.dark) body:has(.dispatch-shell) [data-slot="dialog-content"] button.bg-ink { color: var(--surface-overlay); }
+/* Midnight utilise une surface de portail sombre avec des jetons clairs ;
+   les suppressions fantômes doivent conserver un danger lisible sur celle-ci. */
+html.midnight:not(.dark) body:has(.dispatch-shell) [data-slot="dialog-content"] button.text-destructive { color: #FDA29B; }
+/* Sur ces deux actions, le survol change de surface : conserver une paire
+   AA au lieu de garder l'encre du repos sur le nouveau fond. */
+html.midnight:not(.dark) body:has(.dispatch-shell) [data-slot="dialog-footer"] button.bg-danger-soft:hover { background-color: var(--danger-soft); }
+html.midnight:not(.dark) body:has(.dispatch-shell) [data-slot="dialog-content"] button.bg-ink:hover:not(:active) { color: var(--ink); }

@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { CockpitApp, SEARCH_DESTINATION, type CockpitDestination, type CockpitTab } from "@/components/cockpit/cockpit-app";
 import { buildDemoSnapshot, demoNow } from "@/lib/cockpit/dashboard-demo";
+import { buildDemoCalendarPayload } from "@/lib/cockpit/demo-calendar";
 import type { SearchIndexEntry } from "@/lib/cockpit/dashboard-types";
+import { CalendarView } from "@/components/views/calendar-view";
 import { useDashboardUrl } from "@/lib/cockpit/dashboard-url";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
@@ -318,6 +320,26 @@ const DEMO_TASRIH_VEHICLES = {
   canExport: true,
 };
 
+function demoCalendar(monthParam: string | null) {
+  const payload = buildDemoCalendarPayload();
+  if (!monthParam) return payload;
+  const match = monthParam.match(/^(\d{4})-(\d{2})$/);
+  if (!match) return { ...payload, events: [], blocks: [] };
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  if (month < 1 || month > 12) return { ...payload, events: [], blocks: [] };
+  const start = new Date(year, month - 1, 1).getTime();
+  const end = new Date(year, month, 0, 23, 59, 59, 999).getTime();
+  const overlaps = (item: { startDate: string; endDate: string }) =>
+    Date.parse(item.startDate) <= end && Date.parse(item.endDate) >= start;
+  return {
+    ...payload,
+    month: monthParam,
+    events: payload.events.filter(overlaps),
+    blocks: payload.blocks.filter(overlaps),
+  };
+}
+
 function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> {
   const url = typeof input === "string" ? input : (input as { url: string }).url;
   const u = new URL(url, "http://localhost");
@@ -361,6 +383,7 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
   if (p === "/api/profile") return Promise.resolve(okJson({ user: DEMO_USER, hasAvatar: false }));
 
   if (p === "/api/dashboard") return Promise.resolve(okJson(DEMO_DASHBOARD));
+  if (p === "/api/calendar") return Promise.resolve(okJson(demoCalendar(q("month"))));
   if (p === "/api/notifications") return Promise.resolve(okJson(demoNotifications()));
   if (p === "/api/expenses/summary") return Promise.resolve(okJson(M.EXPENSES_SUMMARY));
   if (p === "/api/accounting") return Promise.resolve(okJson(M.ACCOUNTING));
@@ -518,7 +541,7 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
 }
 
 const TABS: readonly CockpitTab[] = [
-  "dashboard", "vehicles", "reservations", "clients", "invoices", "maintenance", "sinistres", "tasrih",
+  "dashboard", "calendar", "vehicles", "reservations", "clients", "invoices", "maintenance", "sinistres", "tasrih",
 ];
 
 export default function DemoPage() {
@@ -551,14 +574,21 @@ export default function DemoPage() {
     const nativeFetch = window.fetch;
     const previewFetch: typeof fetch = (input, init) => {
       const url = new URL(input instanceof Request ? input.url : input, window.location.href);
-      if (url.origin === window.location.origin && url.pathname.startsWith("/api/")) {
+      const onDemoPage = window.location.pathname === "/demo" || window.location.pathname.startsWith("/demo/");
+      if (onDemoPage && url.origin === window.location.origin && url.pathname.startsWith("/api/")) {
         const requestInit = input instanceof Request ? { method: input.method, ...init } : init;
         return mockFetch(url.href, requestInit) as Promise<Response>;
       }
       return nativeFetch.call(window, input, init);
     };
     window.fetch = previewFetch;
-    const timer = window.setTimeout(() => setReady(true), 0);
+    const timer = window.setTimeout(() => {
+      const requestedTab = new URLSearchParams(window.location.search).get("tab");
+      if (requestedTab && TABS.some(tab => tab === requestedTab)) {
+        setTab(requestedTab as CockpitTab);
+      }
+      setReady(true);
+    }, 0);
     return () => {
       window.clearTimeout(timer);
       if (window.fetch === previewFetch) window.fetch = nativeFetch;
@@ -583,6 +613,7 @@ export default function DemoPage() {
         ) : undefined}
       >
         {ready && <>
+          {tab === "calendar" && <CalendarView />}
           {tab === "vehicles" && <FleetManagementView initialStatus={fleetDestination?.status} initialSearch={currentSearch} onCreateReservation={vehicleId => {
             setSearch(null); setFleetReservationIntent({ vehicleId, nonce: Date.now() }); setTab("reservations");
           }} />}

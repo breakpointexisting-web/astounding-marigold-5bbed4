@@ -1,0 +1,274 @@
+/*
+ * Confort des registres hors Calendrier.
+ * La couche reste sous le point de rupture lg et réutilise les surfaces,
+ * les thèmes et l'échelle typographique mobiles existants.
+ */
+@media (max-width: 1023.98px) {
+  :root .dispatch-shell .dispatch-workspace .dispatch-module:is(
+    [data-module="vehicles"],
+    [data-module="reservations"],
+    [data-module="clients"],
+    [data-module="maintenance"],
+    [data-module="invoices"],
+    [data-module="infractions"],
+    [data-module="sinistres"],
+    [data-module="tasrih"]
+  ) :is(.workspace-stats, .workspace-metric-strip) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--dispatch-line);
+    border-radius: var(--cx-r, 14px);
+    background: var(--dispatch-line);
+    scrollbar-width: none;
+  }
+
+  :root .dispatch-shell .dispatch-workspace .dispatch-module:is(
+    [data-module="vehicles"],
+    [data-module="reservations"],
+    [data-module="clients"],
+    [data-module="maintenance"],
+    [data-module="invoices"],
+    [data-module="infractions"],
+    [data-module="sinistres"],
+    [data-module="tasrih"]
+  ) :is(.workspace-stats, .workspace-metric-strip)::after { content: none; }
+
+  :root .dispatch-shell .dispatch-workspace .dispatch-module:is(
+    [data-module="vehicles"],
+    [data-module="reservations"],
+    [data-module="clients"],
+    [data-module="maintenance"],
+    [data-module="invoices"],
+    [data-module="infractions"],
+    [data-module="sinistres"],
+    [data-module="tasrih"]
+  ) :is(.workspace-stats, .workspace-metric-strip) > * {
+    min-inline-size: 0;
+    min-block-size: 76px;
+    flex: none;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 0;
+    color: var(--dispatch-ink);
+    white-space: normal;
+  }
+
+  :root .dispatch-shell .dispatch-workspace .dispatch-module:is(
+    [data-module="vehicles"],
+    [data-module="reservations"],
+    [data-module="clients"],
+    [data-module="maintenance"],
+    [data-module="invoices"],
+    [data-module="infractions"],
+    [data-module="sinistres"],
+    [data-module="tasrih"]
+  ) :is(.workspace-stats, .workspace-metric-strip) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  :root .dispatch-shell .dispatch-workspace .dispatch-module:is(
+    [data-module="vehicles"],
+    [data-module="reservations"],
+    [data-module="clients"],
+    [data-module="maintenance"],
+    [data-module="invoices"],
+    [data-module="infractions"],
+    [data-module="sinistres"],
+    [data-module="tasrih"]
+  ) :is(
+    .workspace-stats > * > span:not(.workspace-stat-icon),
+    .workspace-metric-strip .workspace-metric-label,
+    .workspace-stats .h-eyebrow,
+    .workspace-metric-strip .workspace-metric-reading small,
+    .workspace-stats dt,
+    .workspace-stats small,
+    .workspace-stats-filters button > span:not(.workspace-stat-icon)
+  ) {
+    color: var(--dispatch-muted);
+    font-size: var(--m-small);
+    line-height: var(--m-small-lh);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :root .dispatch-shell .dispatch-workspace .dispatch-module:is(
+    [data-module="vehicles"],
+    [data-module="reservations"],
+    [data-module="clients"],
+    [data-module="maintenance"],
+    [data-module="invoices"],
+    [data-module="infractions"],
+    [data-module="sinistres"],
+    [data-module="tasrih"]
+  ) :is(.workspace-stats, .workspace-metric-strip) :is(
+    strong,
+    b,
+    .h-amount-lg,
+    .h-amount-xl,
+    .workspace-metric-value,
+    dd:not(.reservation-summary-note)
+  ) {
+    max-inline-size: 100%;
+    font-size: var(--m-card);
+    line-height: var(--m-card-lh);
+    overflow-wrap: anywhere;
+  }
+
+  :root .dispatch-shell .dispatch-workspace .dispatch-module:is(
+    [data-module="vehicles"],
+    [data-module="reservations"],
+    [data-module="clients"],
+    [data-module="maintenance"],
+    [data-module="invoices"],
+    [data-module="infractions"],
+    [data-module="sinistres"],
+    [data-module="tasrih"]
+  ) :is(.workspace-metric-reading, .workspace-stats-filters) {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  :root .dispatch-shell .dispatch-workspace .dispatch-module:is(
+    [data-module="vehicles"],
+    [data-module="reservations"],
+    [data-module="clients"],
+    [data-module="maintenance"],
+    [data-module="invoices"],
+    [data-module="infractions"],
+    [data-module="sinistres"],
+    [data-module="tasrih"]
+  ) .workspace-overview { padding: 12px 16px; }
+
+  /* Flotte : les deux présentations mobiles gagnent en respiration. */
+  :root .dispatch-shell .dispatch-workspace [data-module="vehicles"] .fleet-vehicle-row {
+    min-block-size: 112px;
+    gap: 12px;
+    padding: 12px;
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="vehicles"] .fleet-vehicle-photo {
+    inline-size: 32%;
+    max-inline-size: 144px;
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="vehicles"] :is(.fleet-record-button, .fleet-record-body) {
+    gap: 12px;
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="vehicles"] .fleet-record-button { padding: 16px; }
+  :root .dispatch-shell .dispatch-workspace [data-module="vehicles"] .fleet-record-body h2 {
+    font-size: var(--m-card);
+    line-height: var(--m-card-lh);
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="vehicles"] .fleet-record-specs { gap: 8px; }
+  :root .dispatch-shell .dispatch-workspace [data-module="vehicles"] .fleet-record-specs li {
+    padding: 4px 8px;
+    font-size: var(--m-small);
+    line-height: var(--m-small-lh);
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="vehicles"] .fleet-record-footer {
+    gap: 8px 12px;
+    padding-block-start: 8px;
+  }
+
+  /* Réservations : une carte plus lisible, sans changer ses actions. */
+  :root .dispatch-shell .dispatch-workspace [data-module="reservations"] .rental-ticket-content {
+    gap: 8px;
+    padding: 12px;
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="reservations"] .reservation-record-photo { inline-size: 56px; }
+  :root .dispatch-shell .dispatch-workspace [data-module="reservations"] :is(.rental-ticket-meta, .rental-ticket-actions) { gap: 8px; }
+  :root .dispatch-shell .dispatch-workspace [data-module="reservations"] .rental-ticket-footer { padding-block-start: 8px; }
+  :root .dispatch-shell .dispatch-workspace [data-module="reservations"] :is(.rental-ticket-created, .rental-ticket-created small) {
+    color: var(--dispatch-muted);
+    font-size: var(--m-secondary);
+    line-height: var(--m-secondary-lh);
+  }
+
+  /* Clients : chaque ligne reste une cible unique et confortable. */
+  :root .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button {
+    min-block-size: 80px;
+    gap: 12px;
+    padding: 16px;
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button > span:first-child {
+    inline-size: 44px;
+    block-size: 44px;
+    font-size: var(--m-body);
+    line-height: var(--m-body-lh);
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list .workspace-record-id {
+    font-size: var(--m-small);
+    line-height: var(--m-small-lh);
+  }
+
+  /* Factures : le montant et les références conservent leurs rôles. */
+  :root .dispatch-shell .dispatch-workspace [data-module="invoices"] .register-result [data-slot="card-content"] {
+    min-block-size: 88px;
+    padding: 16px;
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="invoices"] .register-result .h-amount-md {
+    font-size: var(--m-card);
+    line-height: var(--m-card-lh);
+  }
+
+  /* Maintenance : les titres peuvent passer sur deux lignes au lieu d'être rognés. */
+  :root .dispatch-shell .dispatch-workspace [data-module="maintenance"] .register-maintenance-result { min-block-size: 112px; }
+  :root .dispatch-shell .dispatch-workspace [data-module="maintenance"] .register-maintenance-result > div { padding: 16px; }
+  :root .dispatch-shell .dispatch-workspace [data-module="maintenance"] .register-maintenance-result h3 {
+    min-inline-size: 0;
+    overflow: visible;
+    color: var(--dispatch-ink);
+    font-size: var(--m-card);
+    line-height: var(--m-card-lh);
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="maintenance"] .register-maintenance-result > div > p { margin-block-start: 12px; }
+  :root .dispatch-shell .dispatch-workspace [data-module="maintenance"] .register-maintenance-result > div > div:last-child { margin-block-start: 16px; }
+
+  /* Sinistres : l'espacement des informations secondaires suit le même rythme. */
+  :root .dispatch-shell .dispatch-workspace [data-module="sinistres"] [data-sinistre-card] {
+    min-block-size: 144px;
+    padding: 16px;
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="sinistres"] [data-sinistre-card] > span + span { margin-block-start: 12px; }
+
+  /* Infractions : description lisible et montants clairement séparés. */
+  :root .dispatch-shell .dispatch-workspace [data-module="infractions"] :is(.infraction-result-main, .infraction-result-aside) { padding: 16px; }
+  :root .dispatch-shell .dispatch-workspace [data-module="infractions"] .infraction-result-heading h3 {
+    color: var(--dispatch-ink);
+    font-size: var(--m-card);
+    line-height: var(--m-card-lh);
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="infractions"] .infraction-result-description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="infractions"] :is(.infraction-result-meta, .infraction-result-aside) { gap: 12px; }
+
+  /* Tasrih : cartes de véhicules et lignes de déclaration homogènes. */
+  :root .dispatch-shell .dispatch-workspace [data-module="tasrih"] .tasrih-vehicle-card { padding: 16px; }
+  :root .dispatch-shell .dispatch-workspace [data-module="tasrih"] .tasrih-vehicle-card > div { gap: 12px; }
+  :root .dispatch-shell .dispatch-workspace [data-module="tasrih"] .tasrih-vehicle-card > div > div:first-child p:first-child {
+    overflow: visible;
+    font-size: var(--m-body);
+    line-height: var(--m-body-lh);
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="tasrih"] .module-record-card > ul > li > button {
+    min-block-size: 80px;
+    gap: 12px;
+    padding: 16px;
+  }
+  :root .dispatch-shell .dispatch-workspace [data-module="tasrih"] .module-record-card > ul > li > button > span:first-child > span:first-child {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

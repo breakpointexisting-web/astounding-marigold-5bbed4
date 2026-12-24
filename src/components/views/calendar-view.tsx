@@ -37,6 +37,10 @@ export const BAR_TONES: Record<string, string> = {
 type RangeMode = "week" | "14d" | "month";
 type Density = "comfort" | "compact";
 
+const CALENDAR_DAY_COLUMN_WIDTH = 84;
+const CALENDAR_VEHICLE_COLUMN_WIDTH = 240;
+const CALENDAR_MOBILE_VEHICLE_COLUMN_WIDTH = 110;
+
 interface ImmobilisationBlock {
   id: string;
   reference: string;
@@ -472,7 +476,7 @@ export function CalendarView({ availability, onReserve, onOpenReservation }: { a
         { id: "blocked", label: tx("Immobilisations actives", "المركبات المتوقفة"), value: loading ? "—" : blocks.filter(b => b.active && new Date(b.startDate) <= dayBounds(daysInMonth).end && new Date(b.endDate) >= dayBounds(1).start).length, tone: "warning" },
         { id: "total", label: tx("Réservations TTC du mois", "حجوزات الشهر شاملة الضريبة"), value: loading ? "—" : formatMAD(monthRevenue) },
       ]} />
-      <WorkspaceCommandBar label={tx("Recherche du planning", "بحث الجدول")}>
+      <WorkspaceCommandBar label={tx("Recherche du planning", "بحث الجدول")} className="calendar-command-bar">
         <WorkspaceSearch label={tx("Rechercher un véhicule, une plaque, un client ou une référence", "البحث عن مركبة أو لوحة أو عميل أو مرجع")} placeholder={tx("Véhicule, plaque, client…", "مركبة أو لوحة أو عميل…")} clearLabel={tx("Effacer la recherche", "مسح البحث")} value={search} onChange={setSearch} />
         <label className="workspace-sort"><span className="sr-only">{tx("Filtrer les événements", "تصفية الأحداث")}</span>
           <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
@@ -525,8 +529,8 @@ export function CalendarView({ availability, onReserve, onOpenReservation }: { a
                 </div>
                 <span className="calendar-board-count">{ar ? `${rows.length} مركبة` : `${rows.length} véhicule${rows.length > 1 ? "s" : ""} sur la période`}</span>
               </div>
-              <div className="calendar-board-controls flex flex-wrap items-center justify-between gap-3">
-                <div className="calendar-range flex min-w-0 items-center gap-2">
+              <div className="calendar-board-controls">
+                <div className="calendar-range">
                   <Button variant="outline" size="sm" onClick={desktopView === "month" ? prevMonth : goPrev} aria-label={desktopView === "month" ? tx("Mois précédent", "الشهر السابق") : prevLabel}>
                     <AppIcon name="chevron-left" size="sm" className="rtl:-scale-x-100" />
                   </Button>
@@ -538,7 +542,7 @@ export function CalendarView({ availability, onReserve, onOpenReservation }: { a
                     value={`${year}-${String(month + 1).padStart(2, "0")}-${String(anchorDay).padStart(2, "0")}`}
                     onChange={event => { if (event.target.value) setCurrentDate(new Date(`${event.target.value}T12:00:00`)); }} />
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="calendar-view-controls">
                   <Segmented ariaLabel={tx("Vue du planning", "عرض الجدول")} value={desktopView} onChange={setDesktopView} options={[
                     { value: "timeline", label: tx("Planning", "الجدول") },
                     { value: "month", label: tx("Calendrier", "التقويم") },
@@ -605,11 +609,11 @@ export function CalendarView({ availability, onReserve, onOpenReservation }: { a
                 className={cn("overflow-x-auto scrollbar-thin transition-opacity")}
               >
                 {/* Semaine mobile : la piste se cale sur 7 colonnes tapables ;
-                    sinon gabarit 900 / 1100 px avec défilement horizontal. */}
-                <div style={{ minWidth: (isMobile ? 110 : 220) + colCount * 72 }}>
+                    sinon la largeur est calculée avec défilement horizontal. */}
+                <div style={{ minWidth: (isMobile ? CALENDAR_MOBILE_VEHICLE_COLUMN_WIDTH : CALENDAR_VEHICLE_COLUMN_WIDTH) + colCount * CALENDAR_DAY_COLUMN_WIDTH }}>
                   {/* En-tête des jours */}
                   <div className="sticky top-0 z-30 flex border-b border-line/60 bg-surface-card">
-                    <div className="calendar-identity-heading sticky start-0 z-20 flex h-16 w-55 shrink-0 items-center border-e border-line/60 bg-surface-card px-4">
+                    <div className="calendar-identity-heading sticky start-0 z-20 flex h-[72px] w-60 shrink-0 items-center border-e border-line/60 bg-surface-card px-4">
                       <span>
                         {tx("Véhicule", "المركبة")}
                       </span>
@@ -622,7 +626,7 @@ export function CalendarView({ availability, onReserve, onOpenReservation }: { a
                             key={d}
                             data-weekend={[0, 6].includes(new Date(year, month, d).getDay()) || undefined}
                             className={cn(
-                              "calendar-day-heading flex h-16 min-w-[72px] flex-1 flex-col items-center justify-center border-s border-line",
+                              "calendar-day-heading flex h-[72px] min-w-[84px] flex-1 flex-col items-center justify-center border-s border-line",
                               t && "calendar-day-today"
                             )}
                           >
@@ -642,13 +646,13 @@ export function CalendarView({ availability, onReserve, onOpenReservation }: { a
                   {loading && (
                     <div aria-hidden="true">
                       {Array.from({ length: 5 }).map((_, i) => (
-                        <div key={i} className={cn("flex border-b border-line", compact ? "h-12" : "h-16")}>
-                          <div className="flex w-35 shrink-0 flex-col justify-center gap-1.5 border-e border-line/60 bg-surface-card px-3 md:w-55">
+                        <div key={i} className={cn("flex border-b border-line", compact ? "h-14" : "h-20")}>
+                          <div className="calendar-vehicle-identity flex w-28 shrink-0 flex-col justify-center gap-1.5 border-e border-line/60 bg-surface-card px-3 md:w-60">
                             <Skeleton className="h-3.5 w-24 rounded-md" />
                             <Skeleton className="h-3 w-16 rounded-md" />
                           </div>
                           <div className="flex flex-1 items-center px-4">
-                            <Skeleton className="h-7 w-1/3 rounded-full" />
+                            <Skeleton className="h-9 w-1/3 rounded-full" />
                           </div>
                         </div>
                       ))}
@@ -663,7 +667,7 @@ export function CalendarView({ availability, onReserve, onOpenReservation }: { a
                     return (
                       <div key={row.plate} className="calendar-vehicle-row flex border-b border-line" style={{ height: geometry.height }}>
                         {/* Colonne véhicule collante */}
-                        <div className="calendar-vehicle-identity sticky start-0 z-20 flex w-55 shrink-0 flex-col justify-center border-e border-line/60 bg-surface-card px-4">
+                        <div className="calendar-vehicle-identity sticky start-0 z-20 flex w-60 shrink-0 flex-col justify-center border-e border-line/60 bg-surface-card px-4">
                           <p className="truncate text-sm font-semibold text-ink">
                             {row.brand} {row.model}
                           </p>
@@ -686,7 +690,7 @@ export function CalendarView({ availability, onReserve, onOpenReservation }: { a
                                 aria-label={`${row.brand} ${row.model} · ${row.plate} · ${dayLabelFmt.format(new Date(year, month, d))} · ${free ? tx("Aucun événement affiché", "لا أحداث معروضة") : tx("Événement affiché", "حدث معروض")}`}
                                 title={free ? tx("Aucun événement affiché", "لا أحداث معروضة") : undefined}
                                 className={cn(
-                                  "calendar-day-cell group relative min-w-[72px] flex-1 border-s border-line bg-surface-card transition-colors hover:bg-surface-hover focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                                  "calendar-day-cell group relative min-w-[84px] flex-1 border-s border-line bg-surface-card transition-colors hover:bg-surface-hover focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                                   t && "calendar-day-today",
                                   selectedDay === d && "bg-surface-hover"
                                 )}
@@ -721,7 +725,7 @@ export function CalendarView({ availability, onReserve, onOpenReservation }: { a
                                     onClick={() => selectDay(windowDays[s.first])}
                                     title={`${tx("Immobilisé", "متوقفة")} · ${b.vehicle.plate} · ${b.reference}`}
                                     aria-label={`${tx("Immobilisé", "متوقفة")} · ${b.vehicle.brand} ${b.vehicle.model} · ${b.vehicle.plate} · ${b.reference}`}
-                                    className="calendar-event pointer-events-auto absolute flex items-center gap-1 overflow-hidden bg-slate-solid px-2 text-xs font-medium text-on-slate hover:bg-slate-solid"
+                                    className="calendar-event pointer-events-auto absolute flex items-center gap-1.5 overflow-hidden bg-slate-solid px-3 text-[13px] font-medium text-on-slate hover:bg-slate-solid"
                                     data-status="maintenance"
                                     style={{ insetInlineStart: left, width, top: geometry.top(s.lane), height: geometry.barHeight }}
                                   >
@@ -742,7 +746,7 @@ export function CalendarView({ availability, onReserve, onOpenReservation }: { a
                                   title={eventLabel}
                                   aria-label={eventLabel}
                                   className={cn(
-                                    "calendar-event pointer-events-auto absolute flex items-center gap-1 overflow-hidden px-2 text-xs font-medium",
+                                    "calendar-event pointer-events-auto absolute flex items-center gap-1.5 overflow-hidden px-3 text-[13px] font-medium",
                                     barTone(e)
                                   )}
                                   data-status={isOverdue(e) ? "overdue" : e.status}

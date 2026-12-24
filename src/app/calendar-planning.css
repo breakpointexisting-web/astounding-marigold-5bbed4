@@ -124,10 +124,12 @@
 .calendar-legend { background: var(--ds-tint); }
 .calendar-legend > span { white-space: nowrap; }
 :is(.dark,.midnight) .calendar-board, :is(.dark,.midnight) .calendar-summary {
-  --ds-ink: var(--ds-neutral-50);
-  --ds-text: var(--ds-neutral-200);
-  --ds-muted: var(--ds-neutral-300);
-  --ds-selected: color-mix(in srgb, var(--ds-brand-solid) 18%, var(--ds-surface));
+  --ds-ink: var(--dispatch-ink);
+  --ds-text: var(--dispatch-ink);
+  --ds-muted: var(--dispatch-muted);
+  --ds-surface: var(--dispatch-paper);
+  --ds-tint: var(--dispatch-tint);
+  --ds-selected: var(--dispatch-selected);
 }
 :is(.dark,.midnight) .calendar-day-heading > span:first-child,
 :is(.dark,.midnight) .calendar-board-controls [aria-pressed="false"],
@@ -213,7 +215,7 @@
 .calendar-tone-pending { background: #e5b55c; color: #21180b; }
 .calendar-tone-danger { background: #a52e36; color: #fff; }
 .calendar-tone-maintenance { background: #a35b1a; color: #fff; }
-.calendar-event[data-status="maintenance"] { background: repeating-linear-gradient(135deg, #94520f 0 5px, #ac681f 5px 8px); color: #fff; }
+.calendar-event[data-status="maintenance"] { background: repeating-linear-gradient(135deg, #8f4d0e 0 5px, #a35b1a 5px 8px); color: #fff; }
 .calendar-event[data-status="overdue"] { box-shadow: inset 0 0 0 2px #e84b55; }
 .calendar-workspace .workspace-metric-strip { scrollbar-width: none; }
 .calendar-workspace .workspace-metric-strip::-webkit-scrollbar { display: none; }
@@ -227,3 +229,245 @@
 .calendar-day-heading[data-weekend="true"], .calendar-day-cell[data-weekend="true"] { background: var(--dispatch-tint); }
 .calendar-day-heading.calendar-day-today, .calendar-day-cell.calendar-day-today { background: color-mix(in srgb, var(--brand-solid, #b9f227) 8%, var(--dispatch-paper)); }
 @media (max-width: 767px) { .calendar-workspace .workspace-sort { flex: 0 0 105px; } .calendar-workspace .workspace-sort select { width: 100%; min-height: 44px; } }
+
+/* ============================================================
+   Refinements du calendrier — surfaces neutres et lisibilité.
+   Le préfixe du module intentionnellement fort protège ces règles
+   des palettes décoratives partagées chargées précédemment.
+   ============================================================ */
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace {
+  --calendar-paper: var(--dispatch-paper);
+  --calendar-inset: var(--dispatch-tint);
+  --calendar-hover: var(--dispatch-tint);
+  --calendar-selected: var(--dispatch-selected);
+  --calendar-ink: var(--dispatch-ink);
+  --calendar-muted: var(--dispatch-muted);
+  --calendar-line: var(--dispatch-line);
+  --calendar-line-strong: var(--ds-line-strong, var(--dispatch-line));
+  --calendar-accent: var(--brand-solid, #b9f227);
+  --calendar-weekend: color-mix(in srgb, var(--dispatch-tint) 72%, var(--dispatch-paper));
+  --calendar-today: color-mix(in srgb, var(--brand-solid, #b9f227) 16%, var(--dispatch-paper));
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+}
+
+/* Synthèse : trois grandes cartes par ligne au lieu d'une bande comprimée. */
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .workspace-metric-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--calendar-line);
+  border-radius: 14px;
+  background: var(--calendar-line);
+  scrollbar-width: none;
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .workspace-metric-strip::after { content: none; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .workspace-metric-strip .workspace-metric {
+  min-width: 0;
+  min-height: 88px;
+  flex: none;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 0;
+  background: var(--calendar-paper);
+  color: var(--calendar-ink);
+  white-space: normal;
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .workspace-metric-strip .workspace-metric + .workspace-metric { border-inline-start: 0; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .workspace-metric-label {
+  color: var(--calendar-muted);
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: normal;
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .workspace-metric-reading { flex-wrap: wrap; gap: 4px 6px; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .workspace-metric-value { font-size: 22px; line-height: 1.2; }
+
+/* Recherche et filtres : deux zones clairement identifiables. */
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-command-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-command-bar .workspace-search { min-width: 0; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-command-bar .workspace-sort { max-inline-size: 100%; justify-self: end; }
+
+/* Panneau, navigation et groupes de contrôles. */
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board {
+  border-color: var(--calendar-line-strong);
+  background: var(--calendar-paper);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-header { background: var(--calendar-paper); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--calendar-line);
+  padding-top: 14px;
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-range {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-view-controls {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-controls [aria-pressed="false"] { color: var(--calendar-muted); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-controls [aria-pressed="true"] {
+  background: var(--calendar-paper);
+  color: var(--calendar-ink);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-range-label,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-heading h2,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-vehicle-identity p,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-heading > span:last-child {
+  color: var(--calendar-ink);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-kicker,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-heading h2 + p,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-identity-heading,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-heading > span:first-child,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-month-day span,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-month-day small {
+  color: var(--calendar-muted);
+}
+
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-kicker,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-heading > span:first-child { font-size: 11px; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-identity-heading,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-legend > span { font-size: 12px; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-heading h2 + p { font-size: 13px; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-heading > span:last-child { font-size: 16px; }
+
+/* Légende et grille : les fonds secondaires restent distincts du papier. */
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-legend,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-identity-heading,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-heading {
+  background: var(--calendar-inset);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-legend {
+  gap: 10px 18px;
+  padding: 12px 20px;
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-legend > span { color: var(--calendar-ink); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-legend > span:first-child,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-legend > span.ms-auto,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-legend .text-ck-muted {
+  color: var(--calendar-muted);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-identity-heading,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-vehicle-identity {
+  width: 240px;
+  background: var(--calendar-paper);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-vehicle-row:hover .calendar-vehicle-identity { background: var(--calendar-hover); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-heading,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-cell { min-width: 84px; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-identity-heading,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-heading { height: 72px; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-cell {
+  border-color: var(--calendar-line);
+  background: var(--calendar-paper);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-cell .text-ck-subtle { color: var(--calendar-muted); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-cell:hover:not(.calendar-day-today):not([aria-pressed="true"]) { background: var(--calendar-hover); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-heading[data-weekend="true"],
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-cell[data-weekend="true"] {
+  background: var(--calendar-weekend);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-heading.calendar-day-today,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-cell.calendar-day-today {
+  background: var(--calendar-today);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-heading.calendar-day-today {
+  box-shadow: inset 0 3px 0 var(--calendar-accent);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-cell.calendar-day-today {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--calendar-accent) 65%, var(--calendar-line));
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-day-cell[aria-pressed="true"] {
+  background: var(--calendar-selected);
+  box-shadow: inset 0 0 0 2px var(--calendar-accent);
+}
+
+/* Cartes de réservation : hauteur, padding et contour plus lisibles. */
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-event {
+  gap: 6px;
+  padding-inline: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-inline-start: 3px solid currentColor;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.25;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 14%);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-event[data-status="overdue"] {
+  box-shadow: inset 0 0 0 2px #e84b55, 0 1px 2px rgb(16 24 40 / 14%);
+}
+
+/* Vue mensuelle et cartes mobiles utilisent les mêmes surfaces. */
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-month-day {
+  min-height: 112px;
+  padding: 14px;
+  background: var(--calendar-paper);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-month-day:hover { background: var(--calendar-hover); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-month-today {
+  background: var(--calendar-today);
+  box-shadow: inset 0 3px 0 var(--calendar-accent);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-mobile-dates,
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-mobile-vehicle[data-slot="card"],
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-agenda-card {
+  border-color: var(--calendar-line);
+  background: var(--calendar-paper);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .ck-plate {
+  border-color: var(--calendar-line-strong);
+  background: var(--calendar-paper);
+  color: var(--calendar-ink);
+}
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .ck-plate-cell:nth-child(2) { background: var(--calendar-inset); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-agenda-card { min-height: 96px; padding: 16px; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-mobile-vehicle[data-slot="card"] { min-height: 88px; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-selected-date[aria-current="date"] {
+  color: #101114;
+  background: var(--calendar-accent);
+}
+
+@media (max-width: 1279px) {
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-controls { grid-template-columns: minmax(0, 1fr); }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-view-controls { justify-content: flex-start; }
+}
+@media (max-width: 1023px) {
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .workspace-metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .workspace-metric-strip .workspace-metric { min-height: 76px; padding: 12px 14px; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .workspace-metric-label { font-size: 12px; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .workspace-metric-value { font-size: 20px; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-header { padding: 12px; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-heading { display: none; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-board-controls { padding-top: 0; border: 0; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-month-day { min-height: 76px; padding: 8px; }
+}
+@media (max-width: 767px) {
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-command-bar { grid-template-columns: minmax(0, 1fr); }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-command-bar .workspace-sort { max-inline-size: 100%; justify-self: stretch; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-command-bar .workspace-sort select { width: 100%; min-height: 44px; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-range { max-width: 100%; flex-wrap: wrap; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-view-controls [role="group"] { max-width: 100%; overflow-x: auto; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-identity-heading,
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-vehicle-identity { width: 110px; padding-inline: 8px; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-vehicle-identity p { font-size: 13px; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-legend { flex-wrap: nowrap; overflow-x: auto; }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="calendar"] .calendar-workspace .calendar-month-day { min-height: 64px; padding: 6px; }
+}

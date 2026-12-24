@@ -14,7 +14,6 @@ import "./hero-showroom.css";
 import "./cockpit-elevation.css";
 import "./command-shell.css";
 import "./command-operations.css";
-import "./calendar-planning.css";
 import "./tasrih-surfaces.css";
 import "./register-harmonization.css";
 import "./date-suggestion.css";
@@ -22,6 +21,9 @@ import "./detail-harmonization.css";
 import "./section-palettes.css";
 import "./mobile-controls.css";
 import "./signature-atelier.css";
+import "./module-mobile-comfort.css";
+/* Les refinements du calendrier doivent primer sur les palettes partagées. */
+import "./calendar-planning.css";
 import { Providers } from "@/components/providers";
 import { SkipToContent } from "@/components/shared/skip-to-content";
 
