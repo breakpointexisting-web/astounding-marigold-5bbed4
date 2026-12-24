@@ -82,7 +82,7 @@ describe("système de couleurs sémantique", () => {
     expect(L("th-danger")).toBe("#B42318");
     expect(L("th-danger")).not.toBe(L("brand"));
     expect(L("surface-card")).toBe("#FFFFFF");
-    expect(L("surface-canvas")).toBe("#FFFFFF");
+    expect(L("surface-canvas")).toBe("#F7F6F2");
     expect(L("surface-subtle")).toBe("#F1F3F6");
     expect(L("border")).toBe(L("th-line"));
     expect(L("line-strong")).toBe(L("th-line-strong"));

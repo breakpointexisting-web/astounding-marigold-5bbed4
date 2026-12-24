@@ -61,7 +61,7 @@ html.midnight {
   background:var(--arc-rail);
 }
 :is(:root .ck.dispatch-shell[data-dashboard],.dispatch-workspace[data-active-tab=dashboard],.dispatch-confirm-dialog) {
-  --arc-tarmac:var(--garage-canvas,#e9edf3); --arc-toolbar-text:#101114; --arc-toolbar-muted:#586272;
+  --arc-tarmac:var(--garage-canvas,#F7F6F2); --arc-toolbar-text:#101114; --arc-toolbar-muted:#586272;
   --arc-toolbar-wash:#e9edf3; --ds-dashboard-paper:#ffffff;
   --dispatch-line:#e0e5ec; --arc-mast-paper:#fbfcfe;
 }
@@ -595,7 +595,7 @@ html:is(.midnight,.dark) [data-sonner-toast].cockpit-feedback-toast [data-descri
 
 /* Le tableau de bord défile avec la page, sans zone encadrée de hauteur fixe. */
 /* Match the document canvas during overscroll and full-page capture. */
-:root:has(.dispatch-shell[data-dashboard]) { --garage-canvas:#e9edf3 }
+:root:has(.dispatch-shell[data-dashboard]) { --garage-canvas:#F7F6F2 }
 :root:is(.dark,.midnight):has(.dispatch-shell[data-dashboard]) { --garage-canvas:#101216 }
 :root:has(.dispatch-shell[data-dashboard]) > body { background:var(--garage-canvas) }
 :root:has(.dispatch-shell[data-dashboard]) { background:var(--garage-canvas); scroll-padding-block-start:calc(4rem + env(safe-area-inset-top, 0px) + 12px); }
@@ -632,7 +632,7 @@ html:not(.dark) .ck.dispatch-shell {
   --arc-passport-ground: #0B2B26;
   --arc-wordmark: #F3F8FD;
   --arc-burgundy: #921733;
-  --arc-tarmac: #f5f6f4;
+  --arc-tarmac: #F7F6F2;
   --showroom-lime: #BCE29F;
   --ds-forest-900: #0B2B26;
   --ds-forest-800: #235347;
