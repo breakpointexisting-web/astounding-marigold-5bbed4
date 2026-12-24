@@ -1985,7 +1985,7 @@ html.midnight {
 /* Swatch and application share the same crimson, burgundy and canvas. */
 :is(:root.vivid:not(.dark), .studio-editions [data-edition=vivid]) {
   --brand: #e11d2e;
-  --bg-page: #f3f4f8;
+  --bg-page: #F7F6F2;
   --hero-mid: #2e0a13;
 }
 

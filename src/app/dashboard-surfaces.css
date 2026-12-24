@@ -1,7 +1,7 @@
 /* Premium light dashboard surfaces — shared by Signature Light and Vivid Light.
    Keep the operational hierarchy in structure and semantic cues, not broad pastel fills. */
 :root:is(.signature, .vivid):not(.dark) .dispatch-workspace {
-  --dispatch-canvas: var(--ds-dashboard-paper);
+  --dispatch-canvas: #F7F6F2;
   --dispatch-paper: var(--ds-dashboard-paper);
   --dispatch-ink: var(--ds-ink);
   --dispatch-muted: var(--ds-muted);
@@ -13,14 +13,14 @@
   --dispatch-selected: var(--ds-selected);
 
   /* Workspace-local aliases keep the shell and its sidebar/header untouched. */
-  --ds-canvas: var(--ds-dashboard-paper);
+  --ds-canvas: #F7F6F2;
   --ds-surface: var(--ds-dashboard-paper);
   --ds-raised: var(--ds-dashboard-paper);
   --ds-sunken: var(--ds-neutral-50);
   --ds-tint: var(--ds-neutral-50);
   --ds-hover: var(--ds-neutral-50);
   --surface-card: var(--ds-dashboard-paper);
-  --surface-canvas: var(--ds-dashboard-paper);
+  --surface-canvas: #F7F6F2;
   --surface-subtle: var(--ds-neutral-50);
   --surface-secondary: var(--ds-neutral-50);
   --border: var(--ds-line);
@@ -33,7 +33,7 @@
   --dashboard-transition: 200ms var(--ds-ease);
   --dashboard-accent: var(--ds-forest);
 
-  background: var(--ds-dashboard-paper);
+  background: #F7F6F2;
 }
 
 :root.vivid:not(.dark) .dispatch-workspace { --dashboard-accent: var(--ds-brand-600); }
