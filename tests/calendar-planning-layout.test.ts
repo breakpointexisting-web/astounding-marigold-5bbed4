@@ -18,6 +18,14 @@ describe("navigation du planning", () => {
     }
     expect(calendarRowGeometry(1, true, true).barHeight).toBe(44);
   });
+  it("agrandit les cartes confortables sans comprimer le mode compact", () => {
+    const comfort = calendarRowGeometry(1, false);
+    const compact = calendarRowGeometry(1, true);
+    expect(comfort.barHeight).toBe(36);
+    expect(comfort.height).toBe(80);
+    expect(compact.barHeight).toBe(26);
+    expect(compact.height).toBe(56);
+  });
   it("déplace une fenêtre entière entre deux mois ou deux années", () => {
     expect(shiftContinuousCalendarWindow(new Date(2026, 11, 27, 12), 7, 1)).toEqual(new Date(2027, 0, 3, 12));
     expect(shiftContinuousCalendarWindow(new Date(2027, 0, 3, 12), 7, -1)).toEqual(new Date(2026, 11, 27, 12));

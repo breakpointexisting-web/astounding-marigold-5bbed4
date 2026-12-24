@@ -103,9 +103,21 @@ html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab]:not([data-acti
   --tile-ink-1:#f4f6f9; --tile-ink-2:#f4f6f9; --tile-ink-3:#f4f6f9; --tile-ink-4:#f4f6f9; --tile-ink-5:#f4f6f9;
   color:var(--dispatch-ink);
 }
-/* Les actions lime gardent une encre sombre, y compris dans les portails. */
+/* Dans les portails Midnight, relier ce lavis au jeton du portail plutôt
+   qu'à la valeur claire calculée sur html ; les champs restent ainsi sur
+   une surface sombre avec leur encre claire. */
+html.midnight:not(.dark) body:has(.dispatch-shell) :is([data-slot="dialog-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"]) {
+  --arc-toolbar-wash:var(--ds-sunken);
+}
+/* Les actions de marque utilisent l'encre prévue pour leur aplat : sombre
+   sur le lime de Midnight, blanche sur le vin du thème sombre. */
 html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles]), body:has(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles])) :is([data-slot=dialog-content], [data-slot=sheet-content])) button.bg-brand-solid {
-  color:var(--garage-ink, #101114);
+  color:var(--ds-on-brand);
+}
+/* Le vin clarifié du survol sombre ne porte pas le blanc en AA ; utiliser
+   le pas pressé, déjà prévu pour l'action active, dans les fiches concernées. */
+html.dark body:has(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles])) :is([data-slot="dialog-content"], [data-slot="sheet-content"]) button.bg-brand-solid:hover {
+  background-color:var(--ds-brand-press);
 }
 /* The directory shares its layout across modules; the rail follows the active theme. */
 :root :is(.dispatch-rail,.dispatch-drawer).arc-directory {

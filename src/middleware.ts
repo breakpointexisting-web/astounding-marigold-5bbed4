@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
+import { shouldOpenDemoPreview } from "@/lib/preview-access";
 
 /**
  * Protection des pages **et des routes API** de l'application de gestion.
@@ -88,6 +89,17 @@ export async function middleware(request: NextRequest) {
         { status: 401 }
       );
     }
+    // En développement ou sur un déploiement Vercel preview, ouvrons directement
+    // la démo fictive du Calendrier au lieu de bloquer l’aperçu sur /login.
+    // La production conserve strictement la redirection vers /login.
+    if (shouldOpenDemoPreview()) {
+      const demoUrl = new URL("/demo", request.url);
+      demoUrl.searchParams.set("tab", "calendar");
+      const res = NextResponse.redirect(demoUrl);
+      if (token) res.cookies.delete(SESSION_COOKIE);
+      return res;
+    }
+
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("from", pathname);
     const res = NextResponse.redirect(loginUrl);

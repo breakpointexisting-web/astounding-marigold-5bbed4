@@ -322,7 +322,7 @@ export function CalendarMobile({
                       type="button"
                       key={b.id}
                       onClick={() => setSelectedDay(selectedDayAgenda)}
-                      className="flex items-start justify-between gap-3 rounded-card border border-line bg-surface-card p-4 text-start active:bg-surface-hover"
+                      className="calendar-agenda-card flex items-start justify-between gap-3 rounded-card border border-line bg-surface-card p-4 text-start active:bg-surface-hover"
                     >
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-ink">
@@ -486,7 +486,7 @@ function AgendaSection({
             type="button"
             key={e.id}
             onClick={() => onSelect(e)}
-            className="flex items-start justify-between gap-3 rounded-card border border-line bg-surface-card p-4 text-start transition-colors active:bg-surface-hover"
+            className="calendar-agenda-card flex items-start justify-between gap-3 rounded-card border border-line bg-surface-card p-4 text-start transition-colors active:bg-surface-hover"
           >
             <div className="min-w-0">
               <p className="truncate font-semibold text-ink">
