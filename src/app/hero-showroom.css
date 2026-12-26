@@ -3,7 +3,7 @@
 .dispatch-shell {
   --arc-asphalt: #191d25; --arc-claret:#601728; --arc-ruby:#b53c50;
   --arc-pearl:#faf8f4; --arc-silver:#d7d5d8; --arc-flash:#ffa8ad;
-  --arc-etch:rgb(255 255 255 / .16); --arc-tarmac:#F7F6F2;
+  --arc-etch:rgb(255 255 255 / .16); --arc-tarmac:#edf0f3;
 }
 .dark .dispatch-shell {--arc-tarmac:var(--rb-canvas)}
 .dispatch-shell .dispatch-scroll:has(.rb-dashboard){background:var(--arc-tarmac)}
