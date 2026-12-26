@@ -1,13 +1,13 @@
 /* The two studio editions share ergonomics; each defines its own materials. */
 :root:is(.signature,.vivid) {
   color-scheme:light;
-  --dispatch-canvas:#F7F6F2; --dispatch-paper:var(--ds-dashboard-paper); --dispatch-ink:var(--studio-ink);
+  --dispatch-canvas:var(--studio-sand); --dispatch-paper:var(--ds-dashboard-paper); --dispatch-ink:var(--studio-ink);
   --dispatch-muted:var(--studio-muted); --dispatch-line:var(--studio-edge); --dispatch-tint:var(--studio-wash);
   --dispatch-selected:var(--studio-field); --dispatch-mast:white; --dispatch-mast-text:var(--studio-ink);
   --dispatch-signal:var(--studio-pop); --dispatch-signal-ink:var(--studio-deep);
   --ds-brand-50:var(--studio-wash); --ds-brand-100:var(--studio-field); --ds-brand-200:var(--studio-stripe);
   --ds-brand-600:var(--studio-brand); --ds-brand-700:var(--studio-deep); --ds-brand-800:var(--studio-deep);
-  --ds-canvas:#F7F6F2; --ds-ink:var(--studio-ink); --ds-muted:var(--studio-muted);
+  --ds-canvas:var(--studio-sand); --ds-ink:var(--studio-ink); --ds-muted:var(--studio-muted);
   --ds-sunken:var(--studio-sand); --ds-tint:var(--studio-wash); --ds-selected:var(--studio-field); --ds-line:var(--studio-edge);
 }
 .studio-theme {display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;font-size:var(--type-label-size);font-weight:650;white-space:nowrap}
