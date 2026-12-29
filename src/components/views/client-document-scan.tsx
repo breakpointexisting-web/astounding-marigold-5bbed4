@@ -9,7 +9,7 @@ export function ClientDocumentScan({ kind, file, disabled, ar, onPick, onRemove 
   file?: File;
   disabled: boolean;
   ar: boolean;
-  onPick: (file: File) => void;
+  onPick: (file: File, pickAgain: () => void) => void;
   onRemove: () => void;
 }) {
   const importInput = useRef<HTMLInputElement>(null);
@@ -18,7 +18,7 @@ export function ClientDocumentScan({ kind, file, disabled, ar, onPick, onRemove 
   const label = identity ? (ar ? "البطاقة الوطنية" : "Carte nationale (CNIE)") : (ar ? "رخصة السياقة" : "Permis de conduire");
   const pick = (event: React.ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
-    if (input.files?.[0]) onPick(input.files[0]);
+    if (input.files?.[0]) onPick(input.files[0], () => input.click());
     input.value = "";
   };
   const imageTypes = "image/jpeg,image/png,image/webp";
