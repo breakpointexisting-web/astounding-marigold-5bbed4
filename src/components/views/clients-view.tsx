@@ -3,9 +3,10 @@
 import { ClientDocumentScan } from "@/components/views/client-document-scan";
 import { ClientTasrihProfileFields } from "@/components/views/client-tasrih-profile-fields";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
-import { ClientDocumentReaderUnavailableError, readClientDocument, type ClientScanKind } from "@/lib/tasrih/client-document-ocr";
+import { ClientDocumentReaderTimeoutError, ClientDocumentReaderUnavailableError, readClientDocument, type ClientScanKind } from "@/lib/tasrih/client-document-ocr";
 import { canTasrihDocument, detectRealFileType } from "@/lib/tasrih/documents";
 import { uploadTasrihDocument } from "@/lib/tasrih/upload-document";
+import { createClientPhotoAttachment, type ClientPhotoPair, type ClientPhotoSide } from "@/lib/tasrih/client-photo-attachment";
 import type { ClientTasrihProfile } from "@/lib/tasrih/client-profile";
 import { DetailOverview } from "@/components/shared/detail-overview";
 
@@ -14,6 +15,7 @@ import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -761,6 +763,7 @@ function ClientFormDialog({
   const ar = lang === "ar";
   const tx = (fr: string, arabic: string) => ar ? arabic : fr;
   const canScan = canTasrihDocument(role, "upload");
+  const isMobile = useIsMobile();
   const formRef = useRef<HTMLFormElement>(null);
   const scanActive = useRef(false);
   const submits = useRef(false);
@@ -768,15 +771,24 @@ function ClientFormDialog({
   const [saving, setSaving] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [files, setFiles] = useState<Partial<Record<ClientScanKind, File>>>({});
-  const [scanFeedback, setScanFeedback] = useState<{ kind: ClientScanKind; message: string; retry?: () => void }>();
+  const [photos, setPhotos] = useState<Partial<Record<ClientScanKind, ClientPhotoPair>>>({});
+  const incompletePhotos = Object.values(photos).some(pair => Boolean(pair?.front) !== Boolean(pair?.back));
+  const [scanFeedback, setScanFeedback] = useState<{
+    kind: ClientScanKind;
+    message: string;
+    retry?: () => void;
+    mobilePartial?: { fields: string[]; retry: () => void };
+  }>();
+  const partial = isMobile ? scanFeedback?.mobilePartial : undefined;
+  const retry = partial?.retry ?? scanFeedback?.retry;
   const isEdit = !!client;
 
-  async function scan(kind: ClientScanKind, file: File, pickAgain: () => void) {
+  async function scan(kind: ClientScanKind, file: File, pickAgain: () => void, side?: ClientPhotoSide) {
     if (scanActive.current || submits.current) return;
     scanActive.current = true;
     setScanning(true);
     const report = (message: string, retry?: () => void) => setScanFeedback({ kind, message, retry });
-    const retryReading = () => void scan(kind, file, pickAgain);
+    const retryReading = () => void scan(kind, file, pickAgain, side);
     report(tx("Lecture du document en cours…", "جارٍ قراءة الوثيقة…"));
     let pdf = false;
     try {
@@ -790,8 +802,13 @@ function ClientFormDialog({
         return;
       }
       pdf = fileType.mime === "application/pdf";
-      setFiles(current => ({ ...current, [kind]: file }));
-      const values = await readClientDocument(file, kind, pdf);
+      if (side && pdf) {
+        report(tx("Choisissez une image pour cette face.", "اختر صورة لهذا الوجه."), pickAgain);
+        return;
+      }
+      if (side) setPhotos(current => ({ ...current, [kind]: { ...current[kind], [side]: file } }));
+      else setFiles(current => ({ ...current, [kind]: file }));
+      const values = await readClientDocument(file, kind, pdf, isMobile, side);
       if (Object.keys(values).length === 0) {
         report(tx("Aucun champ reconnu. Essayez une photo nette et bien cadrée.", "لم يتم التعرف على أي حقل. جرّب صورة واضحة تظهر الوثيقة كاملة."), pickAgain);
         return;
@@ -804,11 +821,38 @@ function ClientFormDialog({
           filled++;
         }
       }
-      report(filled
-        ? tx("Champs préremplis. Vérifiez les valeurs avant d’enregistrer.", "تم ملء بعض الحقول. تحقق من القيم قبل الحفظ.")
-        : tx("Aucun champ vide reconnu. Le fichier reste prêt à joindre.", "لم يتم التعرف على حقول فارغة. الملف جاهز للإرفاق."));
+      const fields = kind === "PERMIS" ? [
+        ["licenseNumber", trUi("ui.n_permis")],
+        ["licenseIssueDate", tx("date de délivrance", "تاريخ إصدار الرخصة")],
+        ["licenseExpiryDate", tx("date d’expiration", "تاريخ انتهاء الرخصة")],
+      ] : [
+        ["address", tx("adresse en français", "العنوان بالفرنسية")],
+        ["addressAr", tx("adresse en arabe", "العنوان بالعربية")],
+        ["cin", "CIN"],
+        ["firstName", trUi("ui.prenom")],
+        ["lastName", trUi("ui.nom")],
+        ["firstNameAr", tx("prénom en arabe", "الاسم بالعربية")],
+        ["lastNameAr", tx("nom en arabe", "النسب بالعربية")],
+      ];
+      const nextFaceNeeded = side && !photos[kind]?.[side === "front" ? "back" : "front"];
+      const missing = fields.filter(([name]) => {
+        const field = formRef.current?.elements.namedItem(name);
+        return (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && !field.value.trim();
+      }).map(([, label]) => label);
+      setScanFeedback({
+        kind,
+        message: filled
+          ? tx("Champs préremplis. Vérifiez les valeurs avant d’enregistrer.", "تم ملء بعض الحقول. تحقق من القيم قبل الحفظ.")
+          : tx("Aucun champ vide reconnu. Le fichier reste prêt à joindre.", "لم يتم التعرف على حقول فارغة. الملف جاهز للإرفاق."),
+        mobilePartial: !nextFaceNeeded && missing.length ? { fields: missing, retry: pickAgain } : undefined,
+      });
     } catch (error) {
-      if (error instanceof ClientDocumentReaderUnavailableError) {
+      if (error instanceof ClientDocumentReaderTimeoutError) {
+        report(tx(
+          "La lecture a pris trop de temps. Réessayez ou complétez les champs manuellement. Le fichier est prêt à joindre.",
+          "استغرقت القراءة وقتًا طويلاً. أعد المحاولة أو أكمل الحقول يدويًا. الملف جاهز للإرفاق.",
+        ), retryReading);
+      } else if (error instanceof ClientDocumentReaderUnavailableError) {
         report(tx("Le moteur de lecture n’a pas pu se charger. Vérifiez votre connexion, puis réessayez.", "تعذّر تحميل محرّك القراءة. تحقّق من الاتصال ثم أعد المحاولة."), retryReading);
       } else {
         report(pdf
@@ -829,13 +873,22 @@ function ClientFormDialog({
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (submits.current || scanActive.current) return;
+    if (submits.current || scanActive.current || incompletePhotos) return;
     submits.current = true;
     setSaving(true);
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
 
     let attaching = false;
+    let preparing = true;
     try {
+      const attachments = { ...files };
+      if (canScan) {
+        for (const kind of ["PIECE_IDENTITE", "PERMIS"] as const) {
+          const pair = photos[kind];
+          if (pair?.front && pair.back) attachments[kind] = await createClientPhotoAttachment(pair.front, pair.back);
+        }
+      }
+      preparing = false;
       const res = await fetch(savedId.current ? `/api/clients/${savedId.current}` : "/api/clients", {
         method: savedId.current ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -849,7 +902,7 @@ function ClientFormDialog({
       savedId.current = savedId.current || saved.id;
       const clientId = savedId.current;
       for (const kind of ["PIECE_IDENTITE", "PERMIS"] as const) {
-        const file = files[kind];
+        const file = attachments[kind];
         if (!canScan || !file) continue;
         attaching = true;
         const upload = clientId && await uploadTasrihDocument(file, {
@@ -857,11 +910,14 @@ function ClientFormDialog({
         });
         if (!upload || !upload.ok) throw new Error("Document non confirmé");
         setFiles(current => ({ ...current, [kind]: undefined }));
+        setPhotos(current => ({ ...current, [kind]: undefined }));
       }
       toast.success(trUi(isEdit ? "clients.saved" : "clients.added"));
       onSaved();
     } catch {
-      toast.error(attaching
+      toast.error(preparing
+        ? tx("Les deux photos n’ont pas pu être réunies. Reprenez les photos ou importez un PDF.", "تعذّر جمع الصورتين. أعد التقاطهما أو استورد ملف PDF.")
+        : attaching
         ? tx("Les pièces non confirmées sont conservées dans ce formulaire. Réessayez sans recréer le client.", "الوثائق غير المؤكدة ما زالت في النموذج. أعد المحاولة دون إنشاء عميل جديد.")
         : trUi("message.erreur"));
     } finally {
@@ -884,17 +940,25 @@ function ClientFormDialog({
           <DialogBody className="space-y-4">
           {canScan && <fieldset className="space-y-3 rounded-lg border border-border p-3">
             <legend className="px-1 text-sm font-semibold">{tx("Scanner et joindre les pièces", "مسح الوثائق وإرفاقها")}</legend>
-            <p className="text-sm text-muted-foreground">{tx("Les photos et les quatre premières pages d’un PDF peuvent préremplir les champs vides. Pour joindre les deux faces d’une pièce, importez un PDF qui les regroupe. Les pièces sont jointes à l’enregistrement.", "يمكن للصور وأول أربع صفحات من ملف PDF ملء الحقول الفارغة. لإرفاق الواجهتين، استورد ملف PDF يجمعهما. تُرفق الوثائق عند الحفظ.")}</p>
+            <p className="text-sm text-muted-foreground">{isMobile
+              ? tx("Photographiez le recto puis le verso de chaque carte, ou importez un PDF regroupant les deux faces. Les pièces sont jointes à l’enregistrement.", "صوّر الوجه الأمامي ثم الخلفي لكل بطاقة، أو استورد ملف PDF يجمع الوجهين. تُرفق الوثائق عند الحفظ.")
+              : tx("Les photos et les quatre premières pages d’un PDF peuvent préremplir les champs vides. Pour joindre les deux faces d’une pièce, importez un PDF qui les regroupe. Les pièces sont jointes à l’enregistrement.", "يمكن للصور وأول أربع صفحات من ملف PDF ملء الحقول الفارغة. لإرفاق الواجهتين، استورد ملف PDF يجمعهما. تُرفق الوثائق عند الحفظ.")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              {(["PIECE_IDENTITE", "PERMIS"] as const).map(kind => <ClientDocumentScan key={kind} kind={kind} file={files[kind]} disabled={scanning || saving} ar={ar}
-                onPick={(file, pickAgain) => void scan(kind, file, pickAgain)} onRemove={() => {
-                  setFiles(current => ({ ...current, [kind]: undefined }));
+              {(["PIECE_IDENTITE", "PERMIS"] as const).map(kind => <ClientDocumentScan key={kind} kind={kind} file={files[kind]} photos={photos[kind]} twoSided={isMobile} disabled={scanning || saving} ar={ar}
+                onPick={(file, pickAgain, side) => void scan(kind, file, pickAgain, side)} onRemove={side => {
+                  if (side) setPhotos(current => ({ ...current, [kind]: { ...current[kind], [side]: undefined } }));
+                  else setFiles(current => ({ ...current, [kind]: undefined }));
                   setScanFeedback(current => current?.kind === kind ? undefined : current);
                 }} />)}
             </div>
-            <p className="text-sm" role="status">{scanFeedback?.message}</p>
-            {scanFeedback?.retry && <Button type="button" variant="outline" size="sm" className="min-h-11"
-              disabled={scanning || saving} onClick={scanFeedback.retry}>{tx("Réessayer", "إعادة المحاولة")}</Button>}
+            <p className="text-sm" role="status">{partial
+              ? tx(
+                `Lecture partielle. À compléter : ${partial.fields.join(", ")}. Vérifiez les valeurs avant d’enregistrer.`,
+                `قراءة جزئية. الحقول التي تحتاج إلى استكمال: ${partial.fields.join("، ")}. تحقق من القيم قبل الحفظ.`,
+              )
+              : scanFeedback?.message}</p>
+            {retry && <Button type="button" variant="outline" size="sm" className="min-h-11"
+              disabled={scanning || saving} onClick={retry}>{tx("Réessayer", "إعادة المحاولة")}</Button>}
           </fieldset>}
 
           <div className="space-y-1.5">
@@ -1029,7 +1093,7 @@ function ClientFormDialog({
           </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close} disabled={saving || scanning}>{trUi("common.cancel")}</Button>
-            <Button type="submit" disabled={saving || scanning} variant="brand">
+            <Button type="submit" disabled={saving || scanning || incompletePhotos} variant="brand">
               {saving ? trUi("common.saving") : isEdit ? trUi("common.save") : trUi("common.add")}
             </Button>
           </DialogFooter>
