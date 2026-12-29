@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ClientDocumentReaderTimeoutError, readClientDocument } from "../src/lib/tasrih/client-document-ocr";
 
 const { createWorker, getDocument } = vi.hoisted(() => ({ createWorker: vi.fn(), getDocument: vi.fn() }));
-vi.mock("tesseract.js", () => ({ default: { createWorker } }));
+vi.mock("tesseract.js", () => ({ default: { createWorker, PSM: { AUTO: "3" } } }));
 vi.mock("pdfjs-dist/legacy/build/pdf.mjs", () => ({ getDocument, GlobalWorkerOptions: {} }));
 
 const photo = new File(["fixture"], "photo.jpg", { type: "image/jpeg" });
@@ -77,5 +77,70 @@ describe("client document reader", () => {
     expect(recognize).toHaveBeenCalledWith(canvas);
     expect(bitmap.close).toHaveBeenCalledOnce();
     expect([canvas.width, canvas.height]).toEqual([0, 0]);
+  });
+
+  it.each([
+    { side: "back" as const, calls: 1, mode: "captured" },
+    { side: undefined, calls: 2, mode: "imported" },
+  ])("reads an upright landscape verso $mode on mobile", async ({ side, calls }) => {
+    const context = {
+      fillRect: vi.fn(),
+      drawImage: vi.fn(),
+      getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+      putImageData: vi.fn(),
+    };
+    vi.stubGlobal("createImageBitmap", vi.fn().mockResolvedValue({ width: 320, height: 240, close: vi.fn() }));
+    vi.stubGlobal("document", { createElement: () => ({ width: 0, height: 0, getContext: () => context }) });
+    let detectsLayout = false;
+    const setParameters = vi.fn(({ tessedit_pageseg_mode }) => { detectsLayout = tessedit_pageseg_mode === "3"; });
+    const recognize = vi.fn(() => ({
+      data: { text: detectsLayout ? "Adresse : 2 rue des Fleurs\nالعنوان : شارع النخيل ٢" : "" },
+    }));
+    createWorker.mockResolvedValue({ setParameters, recognize, terminate: vi.fn() });
+
+    await expect(readClientDocument(photo, "PIECE_IDENTITE", false, true, side)).resolves.toEqual({
+      address: "2 rue des Fleurs", addressAr: "شارع النخيل 2",
+    });
+    expect(recognize).toHaveBeenCalledTimes(calls);
+  });
+
+  function stubPortraitCamera() {
+    const bitmap = { width: 240, height: 320, close: vi.fn() };
+    vi.stubGlobal("createImageBitmap", vi.fn().mockResolvedValue(bitmap));
+    vi.stubGlobal("document", { createElement: () => {
+      const canvas = { width: 0, height: 0, angle: 0, getContext: () => context };
+      const context = {
+        fillRect: vi.fn(),
+        translate: vi.fn(),
+        rotate: (angle: number) => { canvas.angle = angle; },
+        drawImage: (source: { angle?: number }) => { if (source.angle !== undefined) canvas.angle = source.angle; },
+        getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+        putImageData: vi.fn(),
+      };
+      return canvas;
+    } });
+  }
+
+  it("runs the card layout on upright text inside a tall portrait frame", async () => {
+    stubPortraitCamera();
+    const recognize = vi.fn((canvas: { angle: number }) => ({ data: { text: canvas.angle === 0
+      ? "Adresse : 2 rue des Fleurs\nالعنوان : شارع النخيل ٢" : "" } }));
+    createWorker.mockResolvedValue({ recognize, setParameters: vi.fn(), terminate: vi.fn() });
+    await expect(readClientDocument(photo, "PIECE_IDENTITE", false, true, "back")).resolves.toEqual({
+      address: "2 rue des Fleurs", addressAr: "شارع النخيل 2",
+    });
+    expect(recognize).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps a field when an extra pass on a portrait photo reaches the deadline", async () => {
+    stubPortraitCamera();
+    const recognize = vi.fn().mockResolvedValueOnce({ data: { text: "Adresse : 2 rue des Fleurs" } })
+      .mockImplementation(() => new Promise(() => {}));
+    const worker = { recognize, setParameters: vi.fn(), terminate: vi.fn() };
+    createWorker.mockResolvedValue(worker);
+    const result = readClientDocument(photo, "PIECE_IDENTITE", false, true, "back");
+    await vi.advanceTimersByTimeAsync(30_000);
+    await expect(result).resolves.toEqual({ address: "2 rue des Fleurs" });
+    expect(worker.terminate).toHaveBeenCalledOnce();
   });
 });
