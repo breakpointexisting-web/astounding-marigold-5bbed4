@@ -61,6 +61,37 @@ describe("OCR field extraction", () => {
     expect(extractClientDocumentFields(text, "PIECE_IDENTITE")).toEqual({ lastName: "EXEMPLE" });
     expect(extractClientDocumentFields("العنوان:شارع النخيل", "PIECE_IDENTITE")).toEqual({ addressAr: "شارع النخيل" });
   });
+
+  it("reads older CIN names between the card heading and the birth label", () => {
+    const text = "ROYAUME DU MAROC\nCARTE NATIONALE D’IDENTITE\nAMINE أمين\nTESTANI تستاني\nNé le 12.10.1982\nà FES\nXY123456";
+    expect(extractClientDocumentFields(text, "PIECE_IDENTITE")).toEqual({
+      firstName: "AMINE", lastName: "TESTANI", firstNameAr: "أمين", lastNameAr: "تستاني", cin: "XY123456",
+    });
+    expect(extractClientDocumentFields(text.replace("CARTE NATIONALE D’IDENTITE", "DOCUMENT INCONNU"), "PIECE_IDENTITE")).toEqual({});
+  });
+
+  it("reads the permit's two printed dates without using the birth or exchange date", () => {
+    const text = "PERMIS DE CONDUIRE\nPermis N° 99/900001 رقم الرخصة\nDate et lieu de naissance\n01/02/1990\nLe 12 / 11 / 2018 0\fÉchange le 12/11/2025\nFin de validité / نهاية الصلاحية\n12/11/2035";
+    expect(extractClientDocumentFields(text, "PERMIS")).toEqual({
+      licenseNumber: "99/900001", licenseIssueDate: "2018-11-12", licenseExpiryDate: "2035-11-12",
+    });
+    expect(extractClientDocumentFields("Échange le 12/11/2025\nFin de validité\f12/11/2035", "PERMIS")).toEqual({});
+    expect(extractClientDocumentFields("Permis N° 99/900001\nDélivré à Fès\nLe\n12/11/2018\fÉchange le 12/11/2025\nFin de validé |\n12/11/2035 |", "PERMIS"))
+      .toEqual({ licenseNumber: "99/900001", licenseIssueDate: "2018-11-12", licenseExpiryDate: "2035-11-12" });
+  });
+
+  it("reads both address lines with minor OCR edge noise, without using civil registry values", () => {
+    const text = "Fils de EXEMPLE\nالعنوان تجزئة النخيل عمارة 04 رقم 46 X\nL Adresse LOT LES FLEURS N° 46\nN° état civil 1234/7/1999";
+    expect(extractClientDocumentFields(text, "PIECE_IDENTITE")).toEqual({
+      address: "LOT LES FLEURS N° 46", addressAr: "تجزئة النخيل عمارة 04 رقم 46 X",
+    });
+  });
+
+  it("uses the address town only when the two printed languages agree", () => {
+    const text = "Adresse: LOT LES FLEURS RABAT\nالعنوان تجزئة النخيل الرباط";
+    expect(extractClientDocumentFields(text, "PIECE_IDENTITE")).toMatchObject({ city: "Rabat", cityAr: "الرباط" });
+    expect(extractClientDocumentFields(text.replace("RABAT", "FES"), "PIECE_IDENTITE")).not.toHaveProperty("city");
+  });
 });
 
 it("reads a structured CNIE machine-readable zone without treating other numbers as a CIN", () => {
