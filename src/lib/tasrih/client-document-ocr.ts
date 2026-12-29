@@ -256,6 +256,25 @@ async function readPdfPages(file: File, recognize: (canvas: HTMLCanvasElement) =
 }
 
 type OcrLayout = "auto" | "sparse" | "block";
+type PhotoTurn = 0 | -90 | 90 | 180;
+type PhotoFrame = { turn: PhotoTurn; top: number; height: number };
+
+function orientedPhotoSize(bitmap: ImageBitmap, turn: PhotoTurn) {
+  return Math.abs(turn) === 90 ? [bitmap.height, bitmap.width] : [bitmap.width, bitmap.height];
+}
+
+function drawOrientedPhoto(context: CanvasRenderingContext2D, bitmap: ImageBitmap, width: number, height: number, turn: PhotoTurn) {
+  if (turn === -90) context.translate(0, height);
+  else if (turn === 90) context.translate(width, 0);
+  else if (turn === 180) context.translate(width, height);
+  if (turn !== 0) context.rotate(turn * Math.PI / 180);
+  if (Math.abs(turn) === 90) context.drawImage(bitmap, 0, 0, height, width);
+  else context.drawImage(bitmap, 0, 0, width, height);
+}
+
+function clearCanvas(canvas?: HTMLCanvasElement) {
+  if (canvas) canvas.width = canvas.height = 0;
+}
 
 function stretchGray(context: CanvasRenderingContext2D, width: number, height: number) {
   const pixels = context.getImageData(0, 0, width, height);
@@ -284,6 +303,7 @@ async function readExpiryRegion(
   file: File,
   recognize: (image: HTMLCanvasElement, layout: OcrLayout, digitsOnly: boolean) => Promise<string>,
   signal: AbortSignal,
+  frame: PhotoFrame,
 ) {
   // Resample this small area directly from the camera image to keep the thin date strokes.
   const bitmap = await createImageBitmap(file);
@@ -291,23 +311,23 @@ async function readExpiryRegion(
   try {
     try {
       signal.throwIfAborted();
-      const width = Math.min(1850, bitmap.height);
-      const height = width * bitmap.width / bitmap.height;
+      const [nativeWidth, nativeHeight] = orientedPhotoSize(bitmap, frame.turn);
+      const width = Math.min(1850, nativeWidth);
+      const height = width * nativeHeight / nativeWidth;
       region.width = Math.max(1, Math.round(width * .35));
-      region.height = Math.max(1, Math.round(height * .14));
+      region.height = Math.max(1, Math.round(height * frame.height * .14));
       const context = region.getContext("2d");
       if (!context) return "";
       context.imageSmoothingQuality = "high";
       context.filter = "grayscale(1) contrast(2)";
-      context.translate(-width * .08, height * .4);
-      context.rotate(-Math.PI / 2);
-      context.drawImage(bitmap, 0, 0, height, width);
+      context.translate(-width * .08, -height * (frame.top + frame.height * .6));
+      drawOrientedPhoto(context, bitmap, width, height, frame.turn);
     } finally {
       bitmap.close();
     }
     return await recognize(region, "sparse", true);
   } finally {
-    region.width = region.height = 0;
+    clearCanvas(region);
   }
 }
 
@@ -318,81 +338,107 @@ async function readPhoto(
   limitPhotoSize: boolean,
   kind: ClientScanKind,
   side?: ClientPhotoSide,
+  reportPartial?: (fields: Record<string, string>) => void,
 ) {
   if (!limitPhotoSize || typeof createImageBitmap !== "function") return recognize(file);
   let canvas: HTMLCanvasElement | undefined;
   let portrait = false;
-  try {
-    const bitmap = await createImageBitmap(file);
+  let useCardLayout = Boolean(side);
+  const maxSide = (cardLayout: boolean) =>
+    cardLayout ? (kind === "PERMIS" && side === "back" ? 2400 : 1850) : OCR_IMAGE_MAX_SIDE;
+  const render = (bitmap: ImageBitmap, frame: PhotoFrame) => {
+    signal.throwIfAborted();
+    const [nativeWidth, nativeHeight] = orientedPhotoSize(bitmap, frame.turn);
+    const scale = Math.min(1, maxSide(useCardLayout) / Math.max(nativeWidth, nativeHeight * frame.height));
+    const target = document.createElement("canvas");
+    target.width = Math.max(1, Math.round(nativeWidth * scale));
+    target.height = Math.max(1, Math.round(nativeHeight * frame.height * scale));
+    const context = target.getContext("2d", { alpha: false });
+    if (!context) {
+      clearCanvas(target);
+      return;
+    }
     try {
-      signal.throwIfAborted();
-      portrait = bitmap.height > bitmap.width;
-      const maxSide = portrait ? (kind === "PERMIS" && side === "back" ? 2400 : 1850) : OCR_IMAGE_MAX_SIDE;
-      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-      if (scale >= 1 && !portrait) return recognize(file);
-      canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round((portrait ? bitmap.height : bitmap.width) * scale));
-      canvas.height = Math.max(1, Math.round((portrait ? bitmap.width : bitmap.height) * scale));
-      const context = canvas.getContext("2d", { alpha: false });
-      if (!context) return recognize(file);
       context.imageSmoothingQuality = kind === "PIECE_IDENTITE" ? "high" : "low";
       context.fillStyle = "#fff";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      if (portrait) {
-        context.translate(0, canvas.height);
-        context.rotate(-Math.PI / 2);
-        context.drawImage(bitmap, 0, 0, canvas.height, canvas.width);
-        if (kind === "PERMIS") stretchGray(context, canvas.width, canvas.height);
-      } else {
-        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      }
+      context.fillRect(0, 0, target.width, target.height);
+      const fullHeight = frame.height === 1 ? target.height : nativeHeight * scale;
+      if (frame.top) context.translate(0, -fullHeight * frame.top);
+      drawOrientedPhoto(context, bitmap, target.width, fullHeight, frame.turn);
+      if (useCardLayout && kind === "PERMIS") stretchGray(context, target.width, target.height);
+      return target;
+    } catch (error) {
+      clearCanvas(target);
+      throw error;
+    }
+  };
+  try {
+    const bitmap = await createImageBitmap(file);
+    let frame: PhotoFrame;
+    let cardBand: PhotoFrame;
+    try {
+      portrait = bitmap.height > bitmap.width;
+      useCardLayout ||= portrait;
+      frame = { turn: portrait ? -90 : 0, top: 0, height: 1 };
+      const bandHeight = Math.min(1, bitmap.width * .75 / bitmap.height);
+      cardBand = { turn: 0, top: (1 - bandHeight) / 2, height: bandHeight };
+      canvas = render(bitmap, frame);
     } finally {
       bitmap.close();
     }
-    if (!portrait) return await recognize(canvas);
+    if (!canvas) return recognize(file);
+    // Try the existing reader first for an imported landscape image, then retry
+    // with document layout detection when it recognizes nothing.
+    if (!useCardLayout) {
+      const text = await recognize(canvas);
+      if (Object.keys(extractClientDocumentFields(text, kind)).length) return text;
+    }
     const best: Record<string, string> = {};
-    const desired = kind === "PERMIS"
-      ? (side === "back" ? ["licenseExpiryDate"] : ["licenseNumber", "licenseIssueDate", "firstName", "lastName"])
-      : (side === "back" ? ["address", "addressAr"] : ["cin", "firstName", "lastName"]);
     const variants: string[] = [];
-    const source = canvas;
-    const attempt = async (region: [number, number, number, number], mode: OcrLayout, turn: 0 | 90 | 180 = 0) => {
+    let source = canvas;
+    const keep = (text: string) => {
+      const fields = extractClientDocumentFields(text, kind);
+      if (!Object.keys(fields).length) return;
+      variants.push(text);
+      for (const [key, value] of Object.entries(fields)) best[key] ??= value;
+      reportPartial?.(extractClientDocumentFields(variants.join("\f"), kind));
+    };
+    const attempt = async (region: [number, number, number, number], mode: OcrLayout) => {
       signal.throwIfAborted();
       const [x, y, w, h] = region;
       const crop = document.createElement("canvas");
       const width = Math.round(source.width * w);
       const height = Math.round(source.height * h);
-      crop.width = turn === 90 ? height : width;
-      crop.height = turn === 90 ? width : height;
+      crop.width = width;
+      crop.height = height;
       try {
         const context = crop.getContext("2d");
         if (!context) return;
-        if (turn === 180) {
-          context.translate(crop.width, crop.height);
-          context.rotate(Math.PI);
-        } else if (turn === 90) {
-          context.translate(crop.width, 0);
-          context.rotate(Math.PI / 2);
-        }
         context.drawImage(source, source.width * x, source.height * y, width, height, 0, 0, width, height);
-        if (kind === "PIECE_IDENTITE") stretchGray(context, crop.width, crop.height);
+        if (kind === "PIECE_IDENTITE" || !useCardLayout) stretchGray(context, crop.width, crop.height);
         const text = await recognize(crop, mode);
-        const fields = extractClientDocumentFields(text, kind);
-        if (Object.keys(fields).length) variants.push(text);
-        for (const [key, value] of Object.entries(fields)) best[key] ??= value;
+        keep(text);
         return text;
       } finally {
-        crop.width = crop.height = 0;
+        clearCanvas(crop);
       }
     };
-    const whole = await attempt([0, 0, 1, 1], "auto");
-    if (desired.some(key => !best[key])) {
+    const complete = () => {
+      const reverse = side === "back" || (!side && (kind === "PERMIS" ? best.licenseExpiryDate : best.address || best.addressAr));
+      const desired = kind === "PERMIS"
+        ? (reverse ? ["licenseExpiryDate"] : ["licenseNumber", "licenseIssueDate", "firstName", "lastName"])
+        : (reverse ? ["address", "addressAr"] : ["cin", "firstName", "lastName"]);
+      return desired.every(key => best[key]);
+    };
+    const inspect = async (activeFrame: PhotoFrame) => {
+      const whole = await attempt([0, 0, 1, 1], "auto");
+      if (complete()) return;
       if (kind === "PERMIS" && side === "back") {
         const lower = await attempt([.06, .43, .4, .37], "block");
         if (!best.licenseExpiryDate && lower && /(?:^|\n)[ée]change\s+le\s+\d/iu.test(lower) &&
           /(?:^|\n)fin\b|validit[ée]|نهاية/iu.test(lower)) {
           // On this reverse layout the expiry value is below the printed exchange and validity labels.
-          const focused = await readExpiryRegion(file, recognize, signal);
+          const focused = await readExpiryRegion(file, recognize, signal, activeFrame);
           const exchanged = /^[ée]change\s+le\s+(\d{1,2}[./-]\d{1,2}[./-]\d{4})/imu.exec(lower)?.[1];
           const exchangeDate = exchanged && parseDate(exchanged);
           const dates = new Set(documentLines(focused).flatMap(line => {
@@ -401,7 +447,7 @@ async function readPhoto(
             const date = parseDate(compact);
             return date && (!exchangeDate || date > exchangeDate) ? [compact] : [];
           }));
-          if (dates.size === 1) variants.push(`Fin de validité\n${[...dates][0]}`);
+          if (dates.size === 1) keep(`Fin de validité\n${[...dates][0]}`);
         }
       }
       else if (kind === "PIECE_IDENTITE" && side === "front") {
@@ -409,22 +455,40 @@ async function readPhoto(
         const left = await attempt([.18, .23, .315, .51], "block");
         if (!best.cin && best.firstName && best.lastName && left) {
           const right = await attempt([.51, .26, .35, .52], "sparse");
-          if (right) variants.push(`${left}\n${right}`);
+          if (right) keep(`${left}\n${right}`);
         }
       }
       else {
         const wider = await attempt([.08, .12, .85, .72], "sparse");
         if (kind === "PERMIS" && side === "front" && best.licenseNumber && !best.licenseIssueDate) {
           const issue = await attempt([.36, .74, .37, .16], "block");
-          if (issue) variants.push([whole, wider, issue].filter(Boolean).join("\n"));
+          if (issue) keep([whole, wider, issue].filter(Boolean).join("\n"));
         }
       }
+    };
+    await inspect(frame);
+    // A tall image may hold either a sideways card or an upright card with margins.
+    // Try the complete layout on the alternate orientations, not just a text probe.
+    const alternatives: PhotoFrame[] = portrait
+      ? [cardBand, { turn: 90, top: 0, height: 1 }, { turn: 0, top: 0, height: 1 }]
+      : [{ turn: 180, top: 0, height: 1 }, { turn: 90, top: 0, height: 1 }];
+    for (const alternate of alternatives) {
+      if (complete() || (!portrait && variants.length)) break;
+      signal.throwIfAborted();
+      clearCanvas(canvas);
+      const alternateBitmap = await createImageBitmap(file);
+      try {
+        canvas = render(alternateBitmap, alternate);
+      } finally {
+        alternateBitmap.close();
+      }
+      if (!canvas) break;
+      source = canvas;
+      await inspect(alternate);
     }
-    if (!variants.length) await attempt([0, 0, 1, 1], "auto", 180);
-    if (!variants.length) await attempt([0, 0, 1, 1], "auto", 90);
     return variants.join("\f");
   } finally {
-    if (canvas) canvas.width = canvas.height = 0;
+    clearCanvas(canvas);
   }
 }
 
@@ -460,6 +524,7 @@ export async function readClientDocument(file: File, kind: ClientScanKind, pdf: 
       throw new ClientDocumentReaderUnavailableError();
     });
     try {
+      let partialPhoto: Record<string, string> | undefined;
       const recognize = async (image: File | HTMLCanvasElement, layout?: OcrLayout, digitsOnly = false) => {
         signal.throwIfAborted();
         if (layout) {
@@ -471,11 +536,18 @@ export async function readClientDocument(file: File, kind: ClientScanKind, pdf: 
         }
         return (await Promise.race([interrupted, worker.recognize(image)])).data.text;
       };
-      const text = await Promise.race([
-        interrupted,
-        pdf ? readPdfPages(file, recognize, signal) : readPhoto(file, recognize, signal, mobile, kind, side),
-      ]);
-      return extractClientDocumentFields(text, kind);
+      try {
+        const text = await Promise.race([
+          interrupted,
+          pdf ? readPdfPages(file, recognize, signal) :
+            readPhoto(file, recognize, signal, mobile, kind, side, fields => { partialPhoto = fields; }),
+        ]);
+        return extractClientDocumentFields(text, kind);
+      } catch (error) {
+        // A slower fallback must not discard fields already read from this photo.
+        if (error instanceof ClientDocumentReaderTimeoutError && partialPhoto) return partialPhoto;
+        throw error;
+      }
     } finally {
       await worker.terminate();
     }

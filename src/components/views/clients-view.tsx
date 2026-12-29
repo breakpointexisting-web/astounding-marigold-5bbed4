@@ -810,7 +810,9 @@ function ClientFormDialog({
       else setFiles(current => ({ ...current, [kind]: file }));
       const values = await readClientDocument(file, kind, pdf, isMobile, side);
       if (Object.keys(values).length === 0) {
-        report(tx("Aucun champ reconnu. Essayez une photo nette et bien cadrée.", "لم يتم التعرف على أي حقل. جرّب صورة واضحة تظهر الوثيقة كاملة."), pickAgain);
+        report(side
+          ? tx("Aucun champ reconnu sur cette face. Reprenez la photo ou complétez les champs manuellement.", "لم يتم التعرف على أي حقل في هذا الوجه. أعد التصوير أو أكمل الحقول يدويًا.")
+          : tx("Aucun champ reconnu. Essayez une photo nette et bien cadrée.", "لم يتم التعرف على أي حقل. جرّب صورة واضحة تظهر الوثيقة كاملة."), pickAgain);
         return;
       }
       let filled = 0;
@@ -825,6 +827,10 @@ function ClientFormDialog({
         ["licenseNumber", trUi("ui.n_permis")],
         ["licenseIssueDate", tx("date de délivrance", "تاريخ إصدار الرخصة")],
         ["licenseExpiryDate", tx("date d’expiration", "تاريخ انتهاء الرخصة")],
+        ["firstName", trUi("ui.prenom")],
+        ["lastName", trUi("ui.nom")],
+        ["firstNameAr", tx("prénom en arabe", "الاسم بالعربية")],
+        ["lastNameAr", tx("nom en arabe", "النسب بالعربية")],
       ] : [
         ["address", tx("adresse en français", "العنوان بالفرنسية")],
         ["addressAr", tx("adresse en arabe", "العنوان بالعربية")],
