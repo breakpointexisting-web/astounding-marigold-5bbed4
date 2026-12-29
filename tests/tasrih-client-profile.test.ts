@@ -32,6 +32,21 @@ describe("client Tasrih profile", () => {
 });
 
 describe("OCR field extraction", () => {
+  it("accepts the printed CIN abbreviation and an identity number on the immediately following line", () => {
+    expect(extractClientDocumentFields("CIN:ZZ123456", "PIECE_IDENTITE")).toEqual({ cin: "ZZ123456" });
+    expect(extractClientDocumentFields("N° C.I.N. :\nZZ 123456", "PIECE_IDENTITE")).toEqual({ cin: "ZZ123456" });
+    expect(extractClientDocumentFields("CIN :\fZZ 123456", "PIECE_IDENTITE")).toEqual({});
+    expect(extractClientDocumentFields("CIN :\nZZ 123456", "PERMIS")).toEqual({});
+  });
+
+  it("reads explicitly labelled permit fields when the OCR separates the label and value", () => {
+    const text = "N° du permis:\n99/900001\nDate de naissance :\n12/05/1984\nDélivré le:\n12/11/2018\nFin de validité:\n12/11/2035";
+    expect(extractClientDocumentFields(text, "PERMIS")).toEqual({
+      licenseNumber: "99/900001", licenseIssueDate: "2018-11-12", licenseExpiryDate: "2035-11-12",
+    });
+    expect(extractClientDocumentFields("N° du permis :\f99/900001\nDélivré le :\f12/11/2018", "PERMIS")).toEqual({});
+  });
+
   it("handles labeled French and Arabic names and normalizes Arabic numerals", () => {
     expect(extractClientDocumentFields("Nom : ALAMI\nPrénom : Amine\nالنسب : العلوي\nالاسم الشخصي : أمين\nCNIE : EE ١٢٣٤٥٦\nالرمز البريدي : ١٠٠٠٠", "PIECE_IDENTITE"))
       .toEqual({ lastName: "ALAMI", firstName: "Amine", lastNameAr: "العلوي", firstNameAr: "أمين", cin: "EE123456", postalCode: "10000" });

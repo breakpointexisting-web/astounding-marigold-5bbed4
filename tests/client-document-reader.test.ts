@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ClientDocumentReaderTimeoutError, readClientDocument } from "../src/lib/tasrih/client-document-ocr";
+import { ClientDocumentNoTextError, ClientDocumentReaderTimeoutError, readClientDocument } from "../src/lib/tasrih/client-document-ocr";
 
 const { createWorker, getDocument } = vi.hoisted(() => ({ createWorker: vi.fn(), getDocument: vi.fn() }));
 vi.mock("tesseract.js", () => ({ default: { createWorker, PSM: { AUTO: "3" } } }));
@@ -47,6 +47,14 @@ describe("client document reader", () => {
     expect(late.terminate).toHaveBeenCalledOnce();
   });
 
+  it("distinguishes an empty OCR result from text without any known field", async () => {
+    const recognize = vi.fn().mockResolvedValueOnce({ data: { text: " \n" } })
+      .mockResolvedValueOnce({ data: { text: "DOCUMENT EXEMPLE" } });
+    createWorker.mockResolvedValue({ recognize, terminate: vi.fn() });
+    await expect(readClientDocument(photo, "PIECE_IDENTITE", false)).rejects.toBeInstanceOf(ClientDocumentNoTextError);
+    await expect(readClientDocument(photo, "PIECE_IDENTITE", false)).resolves.toEqual({});
+  });
+
   it("stops PDF loading and the OCR worker when a mobile PDF takes too long", async () => {
     const worker = { recognize: vi.fn(), terminate: vi.fn() };
     const pdf = { promise: new Promise(() => {}), destroy: vi.fn().mockResolvedValue(undefined) };
@@ -59,6 +67,27 @@ describe("client document reader", () => {
     expect(getDocument).toHaveBeenCalledOnce();
     expect(pdf.destroy).toHaveBeenCalledOnce();
     expect(worker.recognize).not.toHaveBeenCalled();
+    expect(worker.terminate).toHaveBeenCalledOnce();
+  });
+
+  it("retains fields from a completed PDF page when the next page stalls", async () => {
+    vi.stubGlobal("document", { createElement: () => ({ width: 0, height: 0 }) });
+    const page = {
+      getViewport: () => ({ width: 400, height: 300 }),
+      render: () => ({ promise: Promise.resolve() }),
+      cleanup: vi.fn(),
+    };
+    const getPage = vi.fn().mockResolvedValueOnce(page).mockImplementation(() => new Promise(() => {}));
+    const destroy = vi.fn().mockResolvedValue(undefined);
+    getDocument.mockReturnValue({ promise: Promise.resolve({ numPages: 2, getPage }), destroy });
+    const worker = { recognize: vi.fn().mockResolvedValue(permit), terminate: vi.fn() };
+    createWorker.mockResolvedValue(worker);
+
+    const result = readClientDocument(new File(["fixture"], "permis.pdf"), "PERMIS", true, true);
+    await vi.advanceTimersByTimeAsync(60_000);
+    await expect(result).resolves.toEqual({ licenseNumber: "99/900001" });
+    expect(getPage).toHaveBeenCalledWith(2);
+    expect(destroy).toHaveBeenCalledOnce();
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
 

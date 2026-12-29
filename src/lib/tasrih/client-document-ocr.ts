@@ -4,6 +4,7 @@ export type ClientScanKind = "PIECE_IDENTITE" | "PERMIS";
 
 export class ClientDocumentReaderUnavailableError extends Error {}
 export class ClientDocumentReaderTimeoutError extends Error {}
+export class ClientDocumentNoTextError extends Error {}
 
 const OCR_IMAGE_MAX_SIDE = 2200;
 const IMAGE_READ_TIMEOUT_MS = 30_000;
@@ -18,11 +19,15 @@ const labels = {
   cityAr: /^المدينة[\s:：-]+([\p{Script=Arabic}\p{M} ]{2,120})$/u,
   locality: /^(?:province|localit[ée]|العمالة|الجماعة)[\s:：-]+([\p{L}\p{M} .’'-]{2,120})$/iu,
   postalCode: /^(?:code postal|الرمز البريدي)\s*[:：-]?\s+(\d{4,10})$/iu,
-  cin: /^(?:(?:n[°º.]?\s*)?(?:c\.?n\.?i\.?e?\.?|بطاقة التعريف)|رقم البطاقة)\s*[:：-]?\s+([a-z]{1,2}\s*\d{3,8})$/iu,
   licenseNumber: /^(?:n[°º.]?\s*(?:du\s+)?permis|permis\s+n[°º.]|num[ée]ro (?:du )?permis|رقم (?:رخصة السياقة|الرخصة))\s*[:：-]?\s+([\p{L}\d/ -]{3,24})$/iu,
   licenseIssueDate: /^(?:d[ée]livr[ée] le|date de d[ée]livrance|تاريخ الإصدار)\s*[:：-]?\s+(\d{1,2}[./-]\d{1,2}[./-]\d{4})$/iu,
   licenseExpiryDate: /^(?:valable jusqu['’]au|date d['’]expiration|تاريخ انتهاء الصلاحية)\s*[:：-]?\s+(\d{1,2}[./-]\d{1,2}[./-]\d{4})$/iu,
 } as const;
+
+const printedCinLabel = /^(?:(?:n[°º.]?\s*)?(?:c\.?i\.?n\.?|c\.?n\.?i\.?e?\.?|بطاقة التعريف)|رقم البطاقة)(?=$|[\s:：-])[\s:：-]*/iu;
+const printedPermitLabel = /^(?:n[°º.]?\s*(?:du\s+)?permis|permis\s+n[°ºo.]|num[ée]ro (?:du )?permis|رقم (?:رخصة السياقة|الرخصة))(?=$|[\s:：-])[\s:：-]*/iu;
+const printedIssueLabel = /^(?:d[ée]livr[ée] le|date de d[ée]livrance|تاريخ الإصدار)(?=$|[\s:：-])[\s:：-]*/iu;
+const printedExpiryLabel = /^(?:valable jusqu['’]au|date d['’]expiration|fin de validit[ée]|تاريخ انتهاء الصلاحية|نهاية الصلاحية)(?=$|[\s:：-])[\s:：-]*/iu;
 
 const addressLabel = /^(?:[\p{L}\d][.\s]+)?(adresse(?:[\s/–-]+العنوان)?|العنوان(?:[\s/–-]+adresse)?)(?=$|[\s:：–-])[\s:：–-]*/iu;
 const otherField = /^(?:noms?|pr[ée]noms?|date|n[ée]e?\b|lieu|ville|nationalit[ée]|sexe|code postal|pays|royaume|c\.?n\.?i\.?e?\b|permis|d[ée]livr[ée]|valable|الاسم|الإسم|النسب|تاريخ|مكان|المدينة|الجنسية|الجنس|المملكة|رقم البطاقة|الرمز البريدي)(?=$|[\s:：–-])/iu;
@@ -31,6 +36,19 @@ function documentLines(text: string) {
   return text.normalize("NFKC").replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
     .replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
     .split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+}
+
+function labeledValue(lines: string[], index: number, label: RegExp) {
+  const match = label.exec(lines[index]);
+  if (!match) return "";
+  return lines[index].slice(match[0].length) || lines[index + 1] || "";
+}
+
+function readPrintedCin(lines: string[]) {
+  for (let i = 0; i < lines.length; i++) {
+    const value = labeledValue(lines, i, printedCinLabel);
+    if (/^[a-z]{1,2}\s*\d{3,8}$/iu.test(value)) return value.replace(/\s/g, "").toUpperCase();
+  }
 }
 
 function readDocumentAddresses(text: string) {
@@ -74,7 +92,7 @@ const bilingualTowns = [
   ["Agadir", "أكادير"], ["Kénitra", "القنيطرة"], ["Safi", "آسفي"],
 ] as const;
 
-function addressTown(address?: string, addressAr?: string) {
+function addressTown(address?: string, addressAr?: string): Record<string, string> {
   if (!address || !addressAr) return {};
   const normalize = (value: string) => value.normalize("NFD").toLowerCase().replace(/\p{M}/gu, "").replace(/[\s\p{P}]+$/u, "");
   const french = " " + normalize(address);
@@ -156,6 +174,17 @@ function readMoroccanLicenseLabels(lines: string[]) {
     const bilingualNumber = /رقم\s+الرخصة\s*(\d{1,4}\s*\/\s*\d{3,8})\s+permis\s+n[°ºo.]/iu.exec(line);
     const permitNumber = number?.[1] ?? bilingualNumber?.[1];
     if (permitNumber) result.licenseNumber ??= permitNumber.replace(/\s/g, "");
+    const labeledNumber = labeledValue(lines, i, printedPermitLabel);
+    if (/^\d{1,4}\s*\/\s*\d{3,8}$/u.test(labeledNumber)) {
+      result.licenseNumber ??= labeledNumber.replace(/\s/g, "");
+    }
+    for (const [key, label] of [
+      ["licenseIssueDate", printedIssueLabel], ["licenseExpiryDate", printedExpiryLabel],
+    ] as const) {
+      const value = standaloneDate.exec(labeledValue(lines, i, label))?.[1];
+      const parsed = value && parseDate(value);
+      if (parsed) result[key] ??= parsed;
+    }
 
     const expiry = expiryLabel.exec(line);
     // The exchange and end-of-validity lines are paired on the Moroccan permit reverse.
@@ -196,18 +225,22 @@ function parseDate(value: string) {
 
 export function extractClientDocumentFields(text: string, kind: ClientScanKind): Record<string, string> {
   const lines = documentLines(text.replace(/\f/g, "\n"));
+  const pages = text.split("\f").map(documentLines);
   const result: Record<string, string> = {};
-  for (const page of text.split("\f").map(documentLines)) {
+  for (const page of pages) {
     const found = kind === "PIECE_IDENTITE"
       ? { ...readLegacyMoroccanId(page), ...readMoroccanIdZone(page) }
       : readMoroccanLicenseLabels(page);
     for (const [key, value] of Object.entries(found)) result[key] ??= value;
   }
+  if (kind === "PIECE_IDENTITE") {
+    const printedCin = pages.map(readPrintedCin).find(Boolean);
+    if (printedCin) result.cin = printedCin;
+  }
   for (const [key, regex] of Object.entries(labels)) {
-    if (key.startsWith("license") && kind !== "PERMIS" || key === "cin" && kind !== "PIECE_IDENTITE") continue;
+    if (key.startsWith("license") && kind !== "PERMIS") continue;
     const match = lines.map(line => regex.exec(line)).find(Boolean);
     let value = match?.[1].trim() || "";
-    if (key === "cin") value = value.replace(/\s/g, "").toUpperCase();
     if (key === "licenseNumber" && (result.licenseNumber || !/\d/.test(value))) continue;
     if (key.endsWith("Date") && value) value = parseDate(value);
     if (["firstName", "lastName", "firstNameAr", "lastNameAr"].includes(key) &&
@@ -219,7 +252,13 @@ export function extractClientDocumentFields(text: string, kind: ClientScanKind):
 }
 
 // Bound the render work on mobile. The original PDF is still attached intact.
-async function readPdfPages(file: File, recognize: (canvas: HTMLCanvasElement) => Promise<string>, signal: AbortSignal) {
+async function readPdfPages(
+  file: File,
+  recognize: (canvas: HTMLCanvasElement) => Promise<string>,
+  signal: AbortSignal,
+  kind: ClientScanKind,
+  reportPartial: (fields: Record<string, string>) => void,
+) {
   const { getDocument, GlobalWorkerOptions } = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const data = new Uint8Array(await file.arrayBuffer());
   signal.throwIfAborted();
@@ -243,6 +282,7 @@ async function readPdfPages(file: File, recognize: (canvas: HTMLCanvasElement) =
       try {
         await page.render({ canvas, viewport }).promise;
         pages.push(await recognize(canvas));
+        reportPartial(extractClientDocumentFields(pages.join("\f"), kind));
       } finally {
         canvas.width = canvas.height = 0;
         page.cleanup();
@@ -433,7 +473,7 @@ async function readPhoto(
     const inspect = async (activeFrame: PhotoFrame) => {
       const whole = await attempt([0, 0, 1, 1], "auto");
       if (complete()) return;
-      if (kind === "PERMIS" && side === "back") {
+      if (kind === "PERMIS" && (side === "back" || (!side && !best.licenseNumber))) {
         const lower = await attempt([.06, .43, .4, .37], "block");
         if (!best.licenseExpiryDate && lower && /(?:^|\n)[ée]change\s+le\s+\d/iu.test(lower) &&
           /(?:^|\n)fin\b|validit[ée]|نهاية/iu.test(lower)) {
@@ -449,8 +489,9 @@ async function readPhoto(
           }));
           if (dates.size === 1) keep(`Fin de validité\n${[...dates][0]}`);
         }
+        if (side === "back" || complete()) return;
       }
-      else if (kind === "PIECE_IDENTITE" && side === "front") {
+      if (kind === "PIECE_IDENTITE" && side === "front") {
         // Older cards have a separate column for the unlabeled Latin names and the printed CIN near the portrait.
         const left = await attempt([.18, .23, .315, .51], "block");
         if (!best.cin && best.firstName && best.lastName && left) {
@@ -524,7 +565,11 @@ export async function readClientDocument(file: File, kind: ClientScanKind, pdf: 
       throw new ClientDocumentReaderUnavailableError();
     });
     try {
-      let partialPhoto: Record<string, string> | undefined;
+      let partialFields: Record<string, string> | undefined;
+      const reportPartial = (fields: Record<string, string>) => {
+        if (Object.keys(fields).length) partialFields = fields;
+      };
+      let sawText = false;
       const recognize = async (image: File | HTMLCanvasElement, layout?: OcrLayout, digitsOnly = false) => {
         signal.throwIfAborted();
         if (layout) {
@@ -534,18 +579,21 @@ export async function readClientDocument(file: File, kind: ClientScanKind, pdf: 
             tessedit_char_whitelist: digitsOnly ? "0123456789/. -" : "",
           })]);
         }
-        return (await Promise.race([interrupted, worker.recognize(image)])).data.text;
+        const { data } = await Promise.race([interrupted, worker.recognize(image)]);
+        sawText ||= Boolean(data.text.trim());
+        return data.text;
       };
       try {
         const text = await Promise.race([
           interrupted,
-          pdf ? readPdfPages(file, recognize, signal) :
-            readPhoto(file, recognize, signal, mobile, kind, side, fields => { partialPhoto = fields; }),
+          pdf ? readPdfPages(file, recognize, signal, kind, reportPartial) :
+            readPhoto(file, recognize, signal, mobile, kind, side, reportPartial),
         ]);
+        if (!sawText) throw new ClientDocumentNoTextError();
         return extractClientDocumentFields(text, kind);
       } catch (error) {
-        // A slower fallback must not discard fields already read from this photo.
-        if (error instanceof ClientDocumentReaderTimeoutError && partialPhoto) return partialPhoto;
+        // A slower fallback must not discard fields already read from this document.
+        if (error instanceof ClientDocumentReaderTimeoutError && partialFields) return partialFields;
         throw error;
       }
     } finally {

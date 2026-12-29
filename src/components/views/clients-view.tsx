@@ -3,10 +3,11 @@
 import { ClientDocumentScan } from "@/components/views/client-document-scan";
 import { ClientTasrihProfileFields } from "@/components/views/client-tasrih-profile-fields";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
-import { ClientDocumentReaderTimeoutError, ClientDocumentReaderUnavailableError, readClientDocument, type ClientScanKind } from "@/lib/tasrih/client-document-ocr";
+import { ClientDocumentNoTextError, ClientDocumentReaderTimeoutError, ClientDocumentReaderUnavailableError, readClientDocument, type ClientScanKind } from "@/lib/tasrih/client-document-ocr";
 import { canTasrihDocument, detectRealFileType } from "@/lib/tasrih/documents";
 import { uploadTasrihDocument } from "@/lib/tasrih/upload-document";
 import { createClientPhotoAttachment, type ClientPhotoPair, type ClientPhotoSide } from "@/lib/tasrih/client-photo-attachment";
+import { DocumentVisionError, readClientDocumentWithVision } from "@/lib/tasrih/client-document-vision-browser";
 import type { ClientTasrihProfile } from "@/lib/tasrih/client-profile";
 import { DetailOverview } from "@/components/shared/detail-overview";
 
@@ -764,6 +765,7 @@ function ClientFormDialog({
   const tx = (fr: string, arabic: string) => ar ? arabic : fr;
   const canScan = canTasrihDocument(role, "upload");
   const isMobile = useIsMobile();
+  const vision = canScan && isMobile && process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
   const formRef = useRef<HTMLFormElement>(null);
   const scanActive = useRef(false);
   const submits = useRef(false);
@@ -772,6 +774,13 @@ function ClientFormDialog({
   const [scanning, setScanning] = useState(false);
   const [files, setFiles] = useState<Partial<Record<ClientScanKind, File>>>({});
   const [photos, setPhotos] = useState<Partial<Record<ClientScanKind, ClientPhotoPair>>>({});
+  const [rotations, setRotations] = useState<Partial<Record<ClientScanKind, Partial<Record<ClientPhotoSide, number>>>>>({});
+  const [reviewed, setReviewed] = useState(false);
+  const [visionRead, setVisionRead] = useState<Partial<Record<ClientScanKind, boolean>>>({});
+  const visionValues = useRef<Partial<Record<ClientScanKind, Record<string, string>>>>({});
+  const machineValues = useRef(new Map<string, string>());
+  const touched = useRef(new Set<string>());
+  const reviewRequired = vision && (Object.values(files).some(Boolean) || Object.values(photos).some(pair => pair?.front || pair?.back));
   const incompletePhotos = Object.values(photos).some(pair => Boolean(pair?.front) !== Boolean(pair?.back));
   const [scanFeedback, setScanFeedback] = useState<{
     kind: ClientScanKind;
@@ -783,13 +792,94 @@ function ClientFormDialog({
   const retry = partial?.retry ?? scanFeedback?.retry;
   const isEdit = !!client;
 
+  function refreshVisionFields() {
+    const suggested = { ...visionValues.current.PERMIS, ...visionValues.current.PIECE_IDENTITE };
+    const keys = new Set([...machineValues.current.keys(), ...Object.keys(suggested)]);
+    for (const key of keys) {
+      const field = formRef.current?.elements.namedItem(key);
+      if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || touched.current.has(key)) continue;
+      const previous = machineValues.current.get(key);
+      if (field.value && field.value !== previous) continue;
+      const next = suggested[key] || "";
+      field.value = field.maxLength > 0 && next.length > field.maxLength ? "" : next;
+      if (field.value) machineValues.current.set(key, field.value);
+      else machineValues.current.delete(key);
+    }
+  }
+
+  function resetVision(kind: ClientScanKind) {
+    delete visionValues.current[kind];
+    refreshVisionFields();
+    setVisionRead(current => ({ ...current, [kind]: false }));
+    setReviewed(false);
+    setScanFeedback(current => current?.kind === kind ? undefined : current);
+  }
+
+  async function scanWithVision(kind: ClientScanKind) {
+    if (scanActive.current || submits.current) return;
+    const file = files[kind];
+    const pair = photos[kind];
+    if (!file && (!pair?.front || !pair.back)) return;
+    scanActive.current = true;
+    setScanning(true);
+    setReviewed(false);
+    const retry = () => void scanWithVision(kind);
+    const report = (message: string, action?: () => void) => setScanFeedback({ kind, message, retry: action });
+    report(tx("Préparation du document…", "جارٍ تجهيز الوثيقة…"));
+    let pdf = false;
+    try {
+      pdf = Boolean(file && detectRealFileType(new Uint8Array(await file.slice(0, 12).arrayBuffer()))?.mime === "application/pdf");
+      const { fields, conflicts, mrz } = await readClientDocumentWithVision(kind, file
+        ? [{ file }]
+        : [{ file: pair!.front!, turns: rotations[kind]?.front }, { file: pair!.back!, turns: rotations[kind]?.back }],
+      pdf,
+      (page, total) => report(tx(`Lecture en cours (${page}/${total})…`, `جارٍ القراءة (${page}/${total})…`)));
+      visionValues.current[kind] = fields;
+      refreshVisionFields();
+      setVisionRead(current => ({ ...current, [kind]: true }));
+      const message = Object.keys(fields).length
+        ? tx("Vérifiez les valeurs proposées et complétez les champs vides.", "تحقق من القيم المقترحة وأكمل الحقول الفارغة.")
+        : tx("Aucun champ lisible. Reprenez les photos ou complétez les champs manuellement.", "لا توجد حقول مقروءة. أعد التصوير أو أكمل الحقول يدوياً.");
+      const check = conflicts.length
+        ? tx(" Une divergence a été détectée : vérifiez les champs manquants sur la pièce.", " يوجد اختلاف. تحقق من الحقول الفارغة على الوثيقة.")
+        : mrz === "compared"
+          ? tx(" Les champs lisibles de la bande MRZ ont été comparés.", " تمت مقارنة الحقول المقروءة مع السطر المقروء آلياً.")
+          : mrz === "unverified"
+            ? tx(" La bande MRZ n’a pas permis de confirmer les valeurs.", " تعذر تأكيد القيم عبر السطر المقروء آلياً.")
+            : "";
+      report(message + check, Object.keys(fields).length ? undefined : retry);
+    } catch (error) {
+      const code = error instanceof DocumentVisionError ? error.code : error instanceof Error ? error.name : "";
+      const message = code === "quota"
+        ? tx("Le quota gratuit de lecture est atteint. Réessayez plus tard ou complétez les champs manuellement.", "تم بلوغ حصة القراءة المجانية. حاول لاحقاً أو أكمل الحقول يدوياً.")
+        : code === "not_configured" || code === "provider_access"
+          ? tx("Le service de lecture n’est pas configuré sur cette prévisualisation.", "خدمة القراءة غير مهيّأة في هذه المعاينة.")
+          : code === "authentication" || code === "forbidden"
+            ? tx("La lecture nécessite une session autorisée. Reconnectez-vous.", "تتطلب القراءة جلسة مصرحاً بها. سجّل الدخول من جديد.")
+            : ["timeout", "TimeoutError", "AbortError"].includes(code)
+              ? tx("La lecture a pris trop de temps. Réessayez ou complétez les champs manuellement.", "استغرقت القراءة وقتاً طويلاً. حاول مجدداً أو أكمل الحقول يدوياً.")
+              : code === "image_too_large"
+                ? tx("Une image reste trop lourde après compression. Recadrez la photo ou importez un fichier plus léger.", "لا تزال الصورة كبيرة بعد ضغطها. أعد تأطيرها أو استورد ملفاً أصغر.")
+                : ["provider_error", "invalid_result", "capacity"].includes(code)
+                  ? tx("Le service de lecture n’a pas renvoyé de résultat utilisable. Réessayez.", "لم تُرجع خدمة القراءة نتيجة صالحة. حاول مجدداً.")
+                  : pdf
+                    ? tx("Le PDF n’a pas pu être lu. Vérifiez qu’il s’ouvre sans mot de passe.", "تعذرت قراءة ملف PDF. تأكد من فتحه دون كلمة مرور.")
+                    : tx("L’image n’a pas pu être lue. Reprenez la photo ou réessayez.", "تعذرت قراءة الصورة. أعد التصوير أو حاول مجدداً.");
+      report(message, retry);
+    } finally {
+      scanActive.current = false;
+      setScanning(false);
+    }
+  }
+
   async function scan(kind: ClientScanKind, file: File, pickAgain: () => void, side?: ClientPhotoSide) {
     if (scanActive.current || submits.current) return;
     scanActive.current = true;
     setScanning(true);
     const report = (message: string, retry?: () => void) => setScanFeedback({ kind, message, retry });
     const retryReading = () => void scan(kind, file, pickAgain, side);
-    report(tx("Lecture du document en cours…", "جارٍ قراءة الوثيقة…"));
+    const noFieldsMessage = tx("Aucun champ reconnu. Essayez une photo nette et bien cadrée.", "لم يتم التعرف على أي حقل. جرّب صورة واضحة تظهر الوثيقة كاملة.");
+    if (!vision) report(tx("Lecture du document en cours…", "جارٍ قراءة الوثيقة…"));
     let pdf = false;
     try {
       if (file.size > 10 * 1024 * 1024) {
@@ -808,11 +898,17 @@ function ClientFormDialog({
       }
       if (side) setPhotos(current => ({ ...current, [kind]: { ...current[kind], [side]: file } }));
       else setFiles(current => ({ ...current, [kind]: file }));
+      if (vision) {
+        resetVision(kind);
+        if (side) setRotations(current => ({ ...current, [kind]: { ...current[kind], [side]: 0 } }));
+        return;
+      }
       const values = await readClientDocument(file, kind, pdf, isMobile, side);
       if (Object.keys(values).length === 0) {
-        report(side
-          ? tx("Aucun champ reconnu sur cette face. Reprenez la photo ou complétez les champs manuellement.", "لم يتم التعرف على أي حقل في هذا الوجه. أعد التصوير أو أكمل الحقول يدويًا.")
-          : tx("Aucun champ reconnu. Essayez une photo nette et bien cadrée.", "لم يتم التعرف على أي حقل. جرّب صورة واضحة تظهر الوثيقة كاملة."), pickAgain);
+        report(isMobile ? tx(
+          "Le texte a été lu, mais aucune donnée n’a pu être associée aux champs du formulaire.",
+          "تمت قراءة النص، لكن تعذّر ربط أي بيانات بحقول النموذج.",
+        ) : noFieldsMessage, pickAgain);
         return;
       }
       let filled = 0;
@@ -853,7 +949,9 @@ function ClientFormDialog({
         mobilePartial: !nextFaceNeeded && missing.length ? { fields: missing, retry: pickAgain } : undefined,
       });
     } catch (error) {
-      if (error instanceof ClientDocumentReaderTimeoutError) {
+      if (error instanceof ClientDocumentNoTextError) {
+        report(isMobile ? tx("Aucun texte lisible détecté. Essayez un autre fichier ou reprenez la photo.", "لم يتم العثور على نص مقروء. جرّب ملفًا آخر أو أعد التصوير.") : noFieldsMessage, pickAgain);
+      } else if (error instanceof ClientDocumentReaderTimeoutError) {
         report(tx(
           "La lecture a pris trop de temps. Réessayez ou complétez les champs manuellement. Le fichier est prêt à joindre.",
           "استغرقت القراءة وقتًا طويلاً. أعد المحاولة أو أكمل الحقول يدويًا. الملف جاهز للإرفاق.",
@@ -879,7 +977,7 @@ function ClientFormDialog({
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (submits.current || scanActive.current || incompletePhotos) return;
+    if (submits.current || scanActive.current || incompletePhotos || (reviewRequired && !reviewed)) return;
     submits.current = true;
     setSaving(true);
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
@@ -891,7 +989,7 @@ function ClientFormDialog({
       if (canScan) {
         for (const kind of ["PIECE_IDENTITE", "PERMIS"] as const) {
           const pair = photos[kind];
-          if (pair?.front && pair.back) attachments[kind] = await createClientPhotoAttachment(pair.front, pair.back);
+          if (pair?.front && pair.back) attachments[kind] = await createClientPhotoAttachment(pair.front, pair.back, vision ? rotations[kind] : undefined);
         }
       }
       preparing = false;
@@ -942,16 +1040,35 @@ function ClientFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} ref={formRef} data-dialog-form="">
+        <form onSubmit={onSubmit} ref={formRef} data-dialog-form="" onInputCapture={vision ? event => {
+          const field = event.target;
+          if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && field.name) {
+            touched.current.add(field.name);
+            machineValues.current.delete(field.name);
+            setReviewed(false);
+          }
+        } : undefined}>
           <DialogBody className="space-y-4">
           {canScan && <fieldset className="space-y-3 rounded-lg border border-border p-3">
             <legend className="px-1 text-sm font-semibold">{tx("Scanner et joindre les pièces", "مسح الوثائق وإرفاقها")}</legend>
-            <p className="text-sm text-muted-foreground">{isMobile
+            <p className="text-sm text-muted-foreground">{vision
+              ? tx("Carte à plat, entière, bien éclairée, sans reflet. Vérifiez l’aperçu de chaque face avant de lancer la lecture Cloudflare. Si vous importez un PDF, toutes ses pages sont lues.", "ضع البطاقة مسطّحة وكاملة في إضاءة جيدة وبدون انعكاس. راجع معاينة كل وجه قبل بدء القراءة عبر Cloudflare. تُقرأ جميع صفحات ملف PDF المستورد.")
+              : isMobile
               ? tx("Photographiez le recto puis le verso de chaque carte, ou importez un PDF regroupant les deux faces. Les pièces sont jointes à l’enregistrement.", "صوّر الوجه الأمامي ثم الخلفي لكل بطاقة، أو استورد ملف PDF يجمع الوجهين. تُرفق الوثائق عند الحفظ.")
               : tx("Les photos et les quatre premières pages d’un PDF peuvent préremplir les champs vides. Pour joindre les deux faces d’une pièce, importez un PDF qui les regroupe. Les pièces sont jointes à l’enregistrement.", "يمكن للصور وأول أربع صفحات من ملف PDF ملء الحقول الفارغة. لإرفاق الواجهتين، استورد ملف PDF يجمعهما. تُرفق الوثائق عند الحفظ.")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {(["PIECE_IDENTITE", "PERMIS"] as const).map(kind => <ClientDocumentScan key={kind} kind={kind} file={files[kind]} photos={photos[kind]} twoSided={isMobile} disabled={scanning || saving} ar={ar}
+                vision={vision ? {
+                  turns: rotations[kind] ?? {},
+                  read: Boolean(visionRead[kind]),
+                  onRead: () => void scanWithVision(kind),
+                  onRotate: side => {
+                    resetVision(kind);
+                    setRotations(current => ({ ...current, [kind]: { ...current[kind], [side]: ((current[kind]?.[side] ?? 0) + 1) % 4 } }));
+                  },
+                } : undefined}
                 onPick={(file, pickAgain, side) => void scan(kind, file, pickAgain, side)} onRemove={side => {
+                  if (vision) resetVision(kind);
                   if (side) setPhotos(current => ({ ...current, [kind]: { ...current[kind], [side]: undefined } }));
                   else setFiles(current => ({ ...current, [kind]: undefined }));
                   setScanFeedback(current => current?.kind === kind ? undefined : current);
@@ -1096,10 +1213,14 @@ function ClientFormDialog({
             <Textarea id="notes" name="notes" defaultValue={client?.notes || ""} rows={2} />
           </div>
 
+          {reviewRequired && <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" checked={reviewed} disabled={scanning || saving} onChange={event => setReviewed(event.target.checked)} />
+            {tx("J’ai vérifié les champs avec les pièces avant l’enregistrement.", "تحققت من الحقول بمقارنتها بالوثائق قبل الحفظ.")}
+          </label>}
           </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close} disabled={saving || scanning}>{trUi("common.cancel")}</Button>
-            <Button type="submit" disabled={saving || scanning || incompletePhotos} variant="brand">
+            <Button type="submit" disabled={saving || scanning || incompletePhotos || (reviewRequired && !reviewed)} variant="brand">
               {saving ? trUi("common.saving") : isEdit ? trUi("common.save") : trUi("common.add")}
             </Button>
           </DialogFooter>
