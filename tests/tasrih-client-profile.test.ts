@@ -41,6 +41,26 @@ describe("OCR field extraction", () => {
       .toEqual({ licenseNumber: "12/123456", licenseIssueDate: "2024-12-09" });
     expect(extractClientDocumentFields("7654321\nDélivré le : 09/12/2024", "PIECE_IDENTITE")).toEqual({});
   });
+
+  it("prefills separately labeled French and Arabic addresses, including values on the next line", () => {
+    const text = "ADRESSE DE TEST\nAdresse:12 rue des Fleurs\nالعنوان:\nشارع النخيل ١٢";
+    expect(extractClientDocumentFields(text, "PERMIS")).toEqual({
+      address: "12 rue des Fleurs", addressAr: "شارع النخيل 12",
+    });
+  });
+
+  it("routes values under a bilingual address label by script", () => {
+    const text = "Adresse / العنوان\n١٢ شارع النخيل\n12 rue des Fleurs\nDate de naissance : 10/10/2000";
+    expect(extractClientDocumentFields(text, "PIECE_IDENTITE")).toEqual({
+      address: "12 rue des Fleurs", addressAr: "12 شارع النخيل",
+    });
+  });
+
+  it("does not fill an address from another field, language or page", () => {
+    const text = "العنوان:\nمكان الولادة : الرباط\nAdresse :\fNOM : EXEMPLE\nAdresse : شارع النخيل";
+    expect(extractClientDocumentFields(text, "PIECE_IDENTITE")).toEqual({ lastName: "EXEMPLE" });
+    expect(extractClientDocumentFields("العنوان:شارع النخيل", "PIECE_IDENTITE")).toEqual({ addressAr: "شارع النخيل" });
+  });
 });
 
 it("reads a structured CNIE machine-readable zone without treating other numbers as a CIN", () => {

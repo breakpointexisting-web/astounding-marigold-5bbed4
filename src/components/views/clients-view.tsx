@@ -3,7 +3,7 @@
 import { ClientDocumentScan } from "@/components/views/client-document-scan";
 import { ClientTasrihProfileFields } from "@/components/views/client-tasrih-profile-fields";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
-import { readClientDocument, type ClientScanKind } from "@/lib/tasrih/client-document-ocr";
+import { ClientDocumentReaderUnavailableError, readClientDocument, type ClientScanKind } from "@/lib/tasrih/client-document-ocr";
 import { canTasrihDocument, detectRealFileType } from "@/lib/tasrih/documents";
 import { uploadTasrihDocument } from "@/lib/tasrih/upload-document";
 import type { ClientTasrihProfile } from "@/lib/tasrih/client-profile";
@@ -768,23 +768,34 @@ function ClientFormDialog({
   const [saving, setSaving] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [files, setFiles] = useState<Partial<Record<ClientScanKind, File>>>({});
-  const [scanMessage, setScanMessage] = useState("");
+  const [scanFeedback, setScanFeedback] = useState<{ kind: ClientScanKind; message: string; retry?: () => void }>();
   const isEdit = !!client;
 
-  async function scan(kind: ClientScanKind, file: File) {
+  async function scan(kind: ClientScanKind, file: File, pickAgain: () => void) {
     if (scanActive.current || submits.current) return;
     scanActive.current = true;
     setScanning(true);
-    setScanMessage("");
+    const report = (message: string, retry?: () => void) => setScanFeedback({ kind, message, retry });
+    const retryReading = () => void scan(kind, file, pickAgain);
+    report(tx("Lecture du document en cours…", "جارٍ قراءة الوثيقة…"));
+    let pdf = false;
     try {
-      const fileType = detectRealFileType(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
-      if (!fileType || file.size > 10 * 1024 * 1024) {
-        setScanMessage(tx("Choisissez un PDF, JPEG, PNG ou WebP de 10 Mo maximum.", "اختر ملف PDF أو JPEG أو PNG أو WebP بحجم لا يتجاوز 10 ميغابايت."));
+      if (file.size > 10 * 1024 * 1024) {
+        report(tx("Le fichier dépasse 10 Mo. Choisissez un fichier plus léger.", "يتجاوز حجم الملف 10 ميغابايت. اختر ملفًا أصغر."), pickAgain);
         return;
       }
+      const fileType = detectRealFileType(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
+      if (!fileType) {
+        report(tx("Format non reconnu. Choisissez un PDF, JPEG, PNG ou WebP.", "صيغة غير معروفة. اختر ملف PDF أو JPEG أو PNG أو WebP."), pickAgain);
+        return;
+      }
+      pdf = fileType.mime === "application/pdf";
       setFiles(current => ({ ...current, [kind]: file }));
-      setScanMessage(tx("Lecture du document en cours…", "جارٍ قراءة الوثيقة…"));
-      const values = await readClientDocument(file, kind, fileType.mime === "application/pdf");
+      const values = await readClientDocument(file, kind, pdf);
+      if (Object.keys(values).length === 0) {
+        report(tx("Aucun champ reconnu. Essayez une photo nette et bien cadrée.", "لم يتم التعرف على أي حقل. جرّب صورة واضحة تظهر الوثيقة كاملة."), pickAgain);
+        return;
+      }
       let filled = 0;
       for (const [name, value] of Object.entries(values)) {
         const field = formRef.current?.elements.namedItem(name);
@@ -793,11 +804,17 @@ function ClientFormDialog({
           filled++;
         }
       }
-      setScanMessage(filled
+      report(filled
         ? tx("Champs préremplis. Vérifiez les valeurs avant d’enregistrer.", "تم ملء بعض الحقول. تحقق من القيم قبل الحفظ.")
         : tx("Aucun champ vide reconnu. Le fichier reste prêt à joindre.", "لم يتم التعرف على حقول فارغة. الملف جاهز للإرفاق."));
-    } catch {
-      setScanMessage(tx("Lecture automatique indisponible. Vous pouvez saisir les champs et joindre le fichier.", "القراءة التلقائية غير متاحة. يمكنك ملء الحقول وإرفاق الملف."));
+    } catch (error) {
+      if (error instanceof ClientDocumentReaderUnavailableError) {
+        report(tx("Le moteur de lecture n’a pas pu se charger. Vérifiez votre connexion, puis réessayez.", "تعذّر تحميل محرّك القراءة. تحقّق من الاتصال ثم أعد المحاولة."), retryReading);
+      } else {
+        report(pdf
+          ? tx("Le PDF n’a pas pu être lu. Essayez un PDF lisible et sans mot de passe.", "تعذّرت قراءة ملف PDF. جرّب ملفًا صالحًا وغير محمي بكلمة مرور.")
+          : tx("L’image n’a pas pu être lue. Essayez une autre photo.", "تعذّرت قراءة الصورة. جرّب صورة أخرى."), pickAgain);
+      }
     } finally {
       scanActive.current = false;
       setScanning(false);
@@ -870,9 +887,14 @@ function ClientFormDialog({
             <p className="text-sm text-muted-foreground">{tx("Les photos et les quatre premières pages d’un PDF peuvent préremplir les champs vides. Pour joindre les deux faces d’une pièce, importez un PDF qui les regroupe. Les pièces sont jointes à l’enregistrement.", "يمكن للصور وأول أربع صفحات من ملف PDF ملء الحقول الفارغة. لإرفاق الواجهتين، استورد ملف PDF يجمعهما. تُرفق الوثائق عند الحفظ.")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {(["PIECE_IDENTITE", "PERMIS"] as const).map(kind => <ClientDocumentScan key={kind} kind={kind} file={files[kind]} disabled={scanning || saving} ar={ar}
-                onPick={file => void scan(kind, file)} onRemove={() => setFiles(current => ({ ...current, [kind]: undefined }))} />)}
+                onPick={(file, pickAgain) => void scan(kind, file, pickAgain)} onRemove={() => {
+                  setFiles(current => ({ ...current, [kind]: undefined }));
+                  setScanFeedback(current => current?.kind === kind ? undefined : current);
+                }} />)}
             </div>
-            <p className="text-sm" role="status">{scanMessage}</p>
+            <p className="text-sm" role="status">{scanFeedback?.message}</p>
+            {scanFeedback?.retry && <Button type="button" variant="outline" size="sm" className="min-h-11"
+              disabled={scanning || saving} onClick={scanFeedback.retry}>{tx("Réessayer", "إعادة المحاولة")}</Button>}
           </fieldset>}
 
           <div className="space-y-1.5">
