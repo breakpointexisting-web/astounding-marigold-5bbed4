@@ -10,8 +10,8 @@ vi.mock("@/lib/api-auth", () => ({ requireUser: vi.fn() }));
 vi.mock("pdfjs-dist/legacy/build/pdf.mjs", () => ({ getDocument: vi.fn(), GlobalWorkerOptions: {} }));
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.resetAllMocks(); });
 
-const idPage = (fields: object) => parseVisionResponse("PIECE_IDENTITE", JSON.stringify(fields));
-const licensePage = (fields: object) => parseVisionResponse("PERMIS", JSON.stringify(fields));
+const idPage = (fields: object) => parseVisionResponse("PIECE_IDENTITE", JSON.stringify({ documentKind: "PIECE_IDENTITE", ...fields }));
+const licensePage = (fields: object) => parseVisionResponse("PERMIS", JSON.stringify({ documentKind: "PERMIS", ...fields }));
 
 // Synthetic TD1 test vector, including the optional Moroccan identity number.
 const mrz = [
@@ -25,17 +25,17 @@ it("combines both CNIE faces and checks the printed identity against the text MR
     idPage({ firstName: "Camille", lastName: "Exemple", cin: "ZZ 123456", birthDate: "1990-01-01", identityExpiryDate: "2035-05-01", phone: "invented" }),
     idPage({ address: "10 rue de la Gare", addressAr: "١٠ شارع المحطة", mrz }),
   ]);
-  expect(result).toEqual({ fields: {
+  expect(result).toMatchObject({ fields: {
     firstName: "Camille", lastName: "Exemple", cin: "ZZ123456", address: "10 rue de la Gare", addressAr: "١٠ شارع المحطة",
   }, conflicts: [], mrz: "compared" });
 });
 
 it("leaves disagreements blank and does not use an MRZ with a bad check digit as a reference", () => {
   const printed = { firstName: "Incorrect", cin: "AA999999", birthDate: "1991-01-01" };
-  expect(mergeVisionPages([idPage(printed), idPage({ mrz })])).toEqual({
+  expect(mergeVisionPages([idPage(printed), idPage({ mrz })])).toMatchObject({
     fields: {}, conflicts: ["firstName", "cin", "birthDate"], mrz: "unverified",
   });
-  expect(mergeVisionPages([idPage(printed), idPage({ mrz: mrz.replace("1234567897", "1234567898") })])).toEqual({
+  expect(mergeVisionPages([idPage(printed), idPage({ mrz: mrz.replace("1234567897", "1234567898") })])).toMatchObject({
     fields: { firstName: "Incorrect", cin: "AA999999" }, conflicts: [], mrz: "unverified",
   });
 });
@@ -44,9 +44,41 @@ it("allows only fields for the chosen document, rejects bad dates and does not p
   expect(mergeVisionPages([
     licensePage({ licenseNumber: "18/204001", licenseIssueDate: "2024-06-12", licenseExpiryDate: "2034-02-31", cin: "AA123456" }),
     licensePage({ licenseNumber: "18/204002", licenseExpiryDate: "2034-02-28", firstNameAr: null, lastNameAr: "Example" }),
-  ])).toEqual({
+  ])).toMatchObject({
     fields: { licenseIssueDate: "2024-06-12", licenseExpiryDate: "2034-02-28" }, conflicts: ["licenseNumber"], mrz: "absent",
   });
+});
+
+it("retains both addresses on the old CIN, ignores verso names and warns only after the printed expiry day", () => {
+  const front = idPage({ model: "cin_ancienne", side: "front", cin: "ZZ123456", firstName: "Camille", city: "Birthplace", identityExpiryDate: "2024-03-09" });
+  const back = idPage({ model: "cin_ancienne", side: "back", cin: "ZZ123456", firstName: "Parent", address: "10 rue fictive", addressAr: "شارع افتراضي", city: "Rabat", mrz });
+  expect(back.mrz).toBeUndefined();
+  expect(mergeVisionPages([back, front], "2024-03-09")).toEqual({
+    fields: { cin: "ZZ123456", firstName: "Camille", address: "10 rue fictive", addressAr: "شارع افتراضي", city: "Rabat" },
+    conflicts: [], needsReview: false, mismatched: false, expired: false, mrz: "absent",
+  });
+  expect(mergeVisionPages([front, back], "2024-03-10").expired).toBe(true);
+  expect(mergeVisionPages([front, { ...back, fields: { ...back.fields, cin: "ZZ987654" } }], "2024-03-10"))
+    .toMatchObject({ fields: {}, conflicts: ["cin"], expired: false, mismatched: true, needsReview: true });
+});
+
+it("checks the new CIN with its MRZ, and requires review when the reverse is missing", () => {
+  const front = idPage({ model: "cin_nouvelle", side: "front", firstName: "Camille", lastName: "Exemple", cin: "ZZ123456", birthDate: "1990-01-01", identityExpiryDate: "2035-05-01" });
+  expect(mergeVisionPages([front])).toMatchObject({ needsReview: true, mrz: "absent" });
+  expect(mergeVisionPages([front, idPage({ model: "cin_nouvelle", side: "back", mrz })]))
+    .toMatchObject({ needsReview: false, mrz: "compared" });
+});
+
+it("keeps certain fields from unknown models and rejects unrelated documents and mixed models", () => {
+  const unknown = licensePage({ model: "other", side: "unknown", licenseNumber: "99/1001" });
+  expect(mergeVisionPages([unknown])).toMatchObject({ fields: { licenseNumber: "99/1001" }, needsReview: true });
+  expect(licensePage({ documentKind: "PIECE_IDENTITE", licenseNumber: "99/1001" }))
+    .toMatchObject({ fields: {}, wrongDocument: true });
+  expect(mergeVisionPages([
+    licensePage({ model: "permis_rose", side: "front", licenseNumber: "99/1001" }),
+    licensePage({ model: "permis_electronique", side: "back", licenseExpiryDate: "2020-01-01" }),
+  ])).toMatchObject({ fields: {}, expired: false, mismatched: true, needsReview: true });
+  expect(mergeVisionPages([licensePage({ model: "permis_electronique", side: "back", licenseExpiryDate: "2020-01-01" })], "2020-01-02").expired).toBe(true);
 });
 
 const request = (body = new Uint8Array([255, 216, 255, 224, ...Array<number>(10).fill(0)])) => new NextRequest(
@@ -77,13 +109,13 @@ it("never calls the provider in production, without a session, or for an oversiz
 it("uses the direct Cloudflare vision endpoint, returns only extracted fields, and handles the free quota", async () => {
   configurePreview();
   const fetch = vi.fn()
-    .mockResolvedValueOnce(Response.json({ success: true, result: { choices: [{ finish_reason: "stop", message: { content: '{"licenseNumber":"18/204001","email":"hidden@example.org"}' } }] } }))
+    .mockResolvedValueOnce(Response.json({ success: true, result: { choices: [{ finish_reason: "stop", message: { content: '{"documentKind":"PERMIS","model":"permis_electronique","side":"front","licenseNumber":"18/204001","email":"hidden@example.org"}' } }] } }))
     .mockResolvedValueOnce(Response.json({ errors: [{ code: 3036 }] }, { status: 429 }));
   vi.stubGlobal("fetch", fetch);
   const valid = await POST(request());
   expect(valid.status).toBe(200);
   expect(valid.headers.get("Cache-Control")).toBe("private, no-store");
-  expect(await valid.json()).toEqual({ fields: { licenseNumber: "18/204001" } });
+  expect(await valid.json()).toEqual({ fields: { licenseNumber: "18/204001" }, model: "permis_electronique", side: "front" });
   expect(fetch.mock.calls[0][0]).toMatch(/^https:\/\/api\.cloudflare\.com\/client\/v4\/accounts\/.+\/ai\/run\/@cf\/google\/gemma-4-26b-a4b-it$/);
   expect(JSON.parse(fetch.mock.calls[0][1].body).messages[0].content[1].image_url.url).toMatch(/^data:image\/jpeg;base64,/);
   const stopped = await POST(request());
