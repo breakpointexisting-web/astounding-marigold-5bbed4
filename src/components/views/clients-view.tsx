@@ -776,6 +776,7 @@ function ClientFormDialog({
   const [photos, setPhotos] = useState<Partial<Record<ClientScanKind, ClientPhotoPair>>>({});
   const [rotations, setRotations] = useState<Partial<Record<ClientScanKind, Partial<Record<ClientPhotoSide, number>>>>>({});
   const [reviewed, setReviewed] = useState(false);
+  const [visionWarnings, setVisionWarnings] = useState<Partial<Record<ClientScanKind, string>>>({});
   const [visionRead, setVisionRead] = useState<Partial<Record<ClientScanKind, boolean>>>({});
   const visionValues = useRef<Partial<Record<ClientScanKind, Record<string, string>>>>({});
   const machineValues = useRef(new Map<string, string>());
@@ -808,6 +809,7 @@ function ClientFormDialog({
   }
 
   function resetVision(kind: ClientScanKind) {
+    setVisionWarnings(current => ({ ...current, [kind]: undefined }));
     delete visionValues.current[kind];
     refreshVisionFields();
     setVisionRead(current => ({ ...current, [kind]: false }));
@@ -829,7 +831,7 @@ function ClientFormDialog({
     let pdf = false;
     try {
       pdf = Boolean(file && detectRealFileType(new Uint8Array(await file.slice(0, 12).arrayBuffer()))?.mime === "application/pdf");
-      const { fields, conflicts, mrz } = await readClientDocumentWithVision(kind, file
+      const { fields, conflicts, mrz, needsReview, mismatched, expired } = await readClientDocumentWithVision(kind, file
         ? [{ file }]
         : [{ file: pair!.front!, turns: rotations[kind]?.front }, { file: pair!.back!, turns: rotations[kind]?.back }],
       pdf,
@@ -847,7 +849,14 @@ function ClientFormDialog({
           : mrz === "unverified"
             ? tx(" La bande MRZ n’a pas permis de confirmer les valeurs.", " تعذر تأكيد القيم عبر السطر المقروء آلياً.")
             : "";
-      report(message + check, Object.keys(fields).length ? undefined : retry);
+      const review = mismatched
+        ? tx(" Les faces ne semblent pas appartenir à la même pièce. Vérifiez les photos.", "لا يبدو أن الوجهين يعودان إلى الوثيقة نفسها. تحقق من الصور.")
+        : needsReview
+          ? tx(" Vérification manuelle nécessaire : le modèle, la face ou la bande MRZ n’a pas pu être confirmé.", "يلزم التحقق اليدوي: تعذر تأكيد الطراز أو الوجه أو السطر المقروء آلياً.")
+          : "";
+      const expiration = expired ? tx(" Attention : la pièce est expirée.", "تنبيه: انتهت صلاحية الوثيقة.") : "";
+      setVisionWarnings(current => ({ ...current, [kind]: (check + review + expiration).trim() }));
+      report(message, Object.keys(fields).length ? undefined : retry);
     } catch (error) {
       const code = error instanceof DocumentVisionError ? error.code : error instanceof Error ? error.name : "";
       const message = code === "quota"
@@ -865,7 +874,7 @@ function ClientFormDialog({
                   : pdf
                     ? tx("Le PDF n’a pas pu être lu. Vérifiez qu’il s’ouvre sans mot de passe.", "تعذرت قراءة ملف PDF. تأكد من فتحه دون كلمة مرور.")
                     : tx("L’image n’a pas pu être lue. Reprenez la photo ou réessayez.", "تعذرت قراءة الصورة. أعد التصوير أو حاول مجدداً.");
-      report(message, retry);
+      report(tx("Cloudflare : ", "Cloudflare: ") + message, retry);
     } finally {
       scanActive.current = false;
       setScanning(false);
@@ -1051,13 +1060,15 @@ function ClientFormDialog({
           <DialogBody className="space-y-4">
           {canScan && <fieldset className="space-y-3 rounded-lg border border-border p-3">
             <legend className="px-1 text-sm font-semibold">{tx("Scanner et joindre les pièces", "مسح الوثائق وإرفاقها")}</legend>
+            {vision && <p className="text-sm font-medium">{tx("Lecture : Cloudflare", "القراءة: Cloudflare")}</p>}
             <p className="text-sm text-muted-foreground">{vision
               ? tx("Carte à plat, entière, bien éclairée, sans reflet. Vérifiez l’aperçu de chaque face avant de lancer la lecture Cloudflare. Si vous importez un PDF, toutes ses pages sont lues.", "ضع البطاقة مسطّحة وكاملة في إضاءة جيدة وبدون انعكاس. راجع معاينة كل وجه قبل بدء القراءة عبر Cloudflare. تُقرأ جميع صفحات ملف PDF المستورد.")
               : isMobile
               ? tx("Photographiez le recto puis le verso de chaque carte, ou importez un PDF regroupant les deux faces. Les pièces sont jointes à l’enregistrement.", "صوّر الوجه الأمامي ثم الخلفي لكل بطاقة، أو استورد ملف PDF يجمع الوجهين. تُرفق الوثائق عند الحفظ.")
               : tx("Les photos et les quatre premières pages d’un PDF peuvent préremplir les champs vides. Pour joindre les deux faces d’une pièce, importez un PDF qui les regroupe. Les pièces sont jointes à l’enregistrement.", "يمكن للصور وأول أربع صفحات من ملف PDF ملء الحقول الفارغة. لإرفاق الواجهتين، استورد ملف PDF يجمعهما. تُرفق الوثائق عند الحفظ.")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              {(["PIECE_IDENTITE", "PERMIS"] as const).map(kind => <ClientDocumentScan key={kind} kind={kind} file={files[kind]} photos={photos[kind]} twoSided={isMobile} disabled={scanning || saving} ar={ar}
+              {(["PIECE_IDENTITE", "PERMIS"] as const).map(kind => <div key={kind}>
+                <ClientDocumentScan kind={kind} file={files[kind]} photos={photos[kind]} twoSided={isMobile} disabled={scanning || saving} ar={ar}
                 vision={vision ? {
                   turns: rotations[kind] ?? {},
                   read: Boolean(visionRead[kind]),
@@ -1072,7 +1083,9 @@ function ClientFormDialog({
                   if (side) setPhotos(current => ({ ...current, [kind]: { ...current[kind], [side]: undefined } }));
                   else setFiles(current => ({ ...current, [kind]: undefined }));
                   setScanFeedback(current => current?.kind === kind ? undefined : current);
-                }} />)}
+                }} />
+                {vision && visionWarnings[kind] && <p role="status" className="mt-2 text-sm font-medium">{visionWarnings[kind]}</p>}
+              </div>)}
             </div>
             <p className="text-sm" role="status">{partial
               ? tx(
