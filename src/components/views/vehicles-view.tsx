@@ -981,6 +981,7 @@ export function VehicleFormDialog({
                     id="plate"
                     name="plate"
                     dir="ltr"
+                    className="[unicode-bidi:bidi-override]"
                     required
                     defaultValue={vehicle?.plate}
                     placeholder="12345-A-6"
