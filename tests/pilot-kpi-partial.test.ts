@@ -251,3 +251,42 @@ it.each([
   const card = html.split('data-kpi="revenue"')[1].split("</article>")[0];
   expect(card).toContain(`class="pilot-delta" data-tone="${tone}"`);
 });
+
+it("distingue les soldes à traiter, vides et inconnus pour la couleur mobile", () => {
+  const snapshot = buildDemoSnapshot();
+  snapshot.unbilledReservations = { count: 0, amount: 0 };
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "unpaid" ? { ...kpi, value: 0, unpaidCount: 0 } : kpi);
+  let html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(html).toContain('data-status="clear" aria-labelledby="pilot-kpi-unbilled"');
+  expect(html).toContain('data-status="clear" aria-labelledby="pilot-kpi-unpaid"');
+  snapshot.unbilledReservations = { count: 1, amount: 120 };
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "unpaid" ? { ...kpi, value: 300, unpaidCount: 1 } : kpi);
+  html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(html).toContain('data-status="pending" aria-labelledby="pilot-kpi-unbilled"');
+  expect(html).toContain('data-status="due" data-due="true" aria-labelledby="pilot-kpi-unpaid"');
+  snapshot.unbilledReservations = { count: 0, amount: 0 };
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "unpaid" ? { ...kpi, value: 0, unpaidCount: 0 } : kpi);
+  snapshot.warnings = ["kpis.unpaid", "kpis.unbilledReservations"];
+  html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(html).toContain('data-status="unknown" aria-labelledby="pilot-kpi-unbilled"');
+  expect(html).toContain('data-status="unknown" aria-labelledby="pilot-kpi-unpaid"');
+});
+
+it("affiche zéro pour une comparaison live réussie sans réservations antérieures", () => {
+  const demo = buildDemoSnapshot();
+  const snapshot = { ...demo, source: "live" as const, kpis: demo.kpis.map(kpi => kpi.id === "revenue"
+    ? { ...kpi, prevTotal: undefined, compareLabel: { fr: "vs le mois dernier", ar: "مقارنة بالشهر السابق" } } : kpi) };
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(html).toMatch(/pilot-mobile-prev[^>]*><bdi[^>]*>0\sMAD/);
+});
+
+it("distingue une période vide d'une réservation gratuite et d'une série indisponible", () => {
+  const demo = buildDemoSnapshot();
+  for (const [count, expected] of [[0, true], [1, false], [undefined, false]] as const) {
+    const snapshot = { ...demo, kpis: demo.kpis.map(kpi => kpi.id === "revenue"
+      ? { ...kpi, value: 0, reservationCount: count, spark: [0, 0] } : kpi) };
+    const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+    expect(html.includes("Aucune réservation")).toBe(expected);
+    expect(html.includes('data-empty="true"')).toBe(expected);
+  }
+});

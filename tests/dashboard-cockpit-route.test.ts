@@ -128,6 +128,7 @@ describe("Snapshot live du cockpit", () => {
     expect(data).toMatchObject({ source: "live", warnings: [], period: { key: "month" }, todayCounts: { departures: 0, returns: 0 } });
     expect(data.kpis.map(k => k.value)).toEqual([0, 0, 0, 0, 0]);
     expect(data.kpis.find(k => k.id === "revenue")).not.toHaveProperty("delta");
+    expect(data.kpis.find(k => k.id === "revenue")?.reservationCount).toBe(0);
   });
 
   it("borne la série au mois complet et distingue une lecture indisponible de zéro", async () => {
@@ -139,6 +140,28 @@ describe("Snapshot live du cockpit", () => {
     });
     const unavailable = await body();
     expect(unavailable.kpis.find(k => k.id === "revenue")).toMatchObject({ value: 0, spark: null });
+    expect(unavailable.kpis.find(k => k.id === "revenue")?.reservationCount).toBeUndefined();
+  });
+
+  it("charge le prochain retour actif futur sans changer les mouvements du jour", async () => {
+    const tomorrow = new Date("2025-11-26T12:00:00Z");
+    db.reservation.findMany.mockImplementation(async q => q.where?.status === "active" && q.where?.endDate?.gte?.getTime() === lt.getTime()
+      ? [{ ...row, endDate: tomorrow, reference: "R-NEXT" }] : []);
+    const data = await body();
+    expect(data.nextReturn).toMatchObject({ id: "r", kind: "return", reference: "R-NEXT", offsetDays: 2 });
+    expect(data.movements.returns).toEqual([]);
+    expect(data.todayCounts?.returns).toBe(0);
+    expect(db.reservation.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { status: "active", endDate: { gte: lt } }, take: 1,
+      orderBy: [{ endDate: "asc" }, { id: "asc" }],
+    }));
+  });
+
+  it("compte une réservation gratuite sans la confondre avec une période vide", async () => {
+    db.reservation.findMany.mockImplementation(async q =>
+      q.select?.startDate && q.select?.totalTTC && !q.select?.id ? [{ startDate: now, totalTTC: 0 }] : []);
+    const data = await body();
+    expect(data.kpis.find(k => k.id === "revenue")).toMatchObject({ value: 0, reservationCount: 1 });
   });
 
   it("interroge les bonnes fenêtres TTC pour chaque période, sans déplacer le jour opérationnel", async () => {

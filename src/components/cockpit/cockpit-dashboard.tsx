@@ -4,7 +4,7 @@ import type { CockpitDestination } from "./cockpit-app";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
-import { CalendarDays, ChevronDown, ChevronRight, ClipboardCheck, MessageCircle, Phone, RotateCcw, Search, SlidersHorizontal, TriangleAlert, UserRound, X } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronRight, CircleCheck, ClipboardCheck, MessageCircle, Phone, RotateCcw, Search, SlidersHorizontal, TriangleAlert, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -32,6 +32,8 @@ import { FinanceSummary } from "./finance-summary";
 import { dashboardAttention } from "@/lib/cockpit/dashboard-attention";
 import { AttentionBrief } from "./attention-brief";
 import { DispatchHero } from "./dispatch-hero";
+import { MobileHeroReturn } from "./mobile-hero-return";
+import { heroReturn } from "@/lib/cockpit/hero-return";
 import { BillingQueue } from "./billing-queue";
 import { whatsappLink } from "@/lib/cockpit/contact-links";
 import { ajouterJours, cleJour, dateDuJourMaroc, jourCivilMaroc } from "@/lib/date-maroc";
@@ -417,10 +419,12 @@ export function CockpitDashboard({
   const linkedReturn = canSeeMovementDetails && attention && "action" in attention && attention.action.kind === "late_return"
     ? returns.find(row => `ret-${row.id}` === attention.action.id)
     : undefined;
+  const nextHeroReturn = canSeeMovementDetails && !stale ? heroReturn(snapshot) : undefined;
   const hero = <DispatchHero snapshot={snapshot} lang={lang} canViewFleet={canNavigate("vehicles")}
     onNew={canNavigate("reservations") ? onNewReservation : undefined}
     onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())}
     pending={loading || refreshing} stale={stale} loading={loading} error={error} showMovements={canSeeMovementDetails}
+    mobileReturn={!loading && !error && nextHeroReturn ? <MobileHeroReturn row={nextHeroReturn} now={snapshot.now} lang={lang} onOpen={onMovementAction} /> : undefined}
     attention={!loading && !error && attention ? <AttentionBrief attention={attention} linkedReturn={linkedReturn} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} /> : undefined}
     onMovement={(movement) => {
       setMovementQuery("");
@@ -460,15 +464,16 @@ export function CockpitDashboard({
 
   const fr = lang === "fr";
   const active = canNavigate("reservations") ? snapshot.kpis.find(kpi => kpi.id === "active") : undefined;
+  const mobilePeriodControl = <div className="finance-period-mobile" role="group" aria-label={fr ? "Période financière" : "الفترة المالية"}>
+    {periodLabels.map(({ key, label }) => <button type="button" key={key} aria-pressed={key === periodKey} aria-label={label}
+      onClick={() => updateDashboardUrl({ period: key })}>
+      {key === "month" ? (fr ? "Ce mois" : "هذا الشهر") : key === "previous" ? (fr ? "Mois préc." : "الشهر الماضي") : (fr ? "7 jours" : "7 أيام")}
+    </button>)}
+  </div>;
   const finances = (
     <>
       {revenue && <FinanceSummary presentation={financialPresentation} snapshot={snapshot} lang={lang} mobile={isMobile && !financeDetail} onOpen={financeDetail ? undefined : onFinances}
-        periodControl={isMobile && !financeDetail ? <div className="finance-period-mobile" role="group" aria-label={fr ? "Période financière" : "الفترة المالية"}>
-          {periodLabels.map(({ key, label }) => <button type="button" key={key} aria-pressed={key === periodKey} aria-label={label}
-            onClick={() => updateDashboardUrl({ period: key })}>
-            {key === "month" ? (fr ? "Ce mois" : "هذا الشهر") : key === "previous" ? (fr ? "Mois préc." : "الشهر الماضي") : (fr ? "7 jours" : "7 أيام")}
-          </button>)}
-        </div> : <select aria-label={fr ? "Période financière" : "الفترة المالية"} value={periodKey}
+        periodControl={isMobile && !financeDetail ? undefined : <select aria-label={fr ? "Période financière" : "الفترة المالية"} value={periodKey}
           onChange={event => updateDashboardUrl({ period: parseDashboardPeriod(event.target.value) })}>
           {periodLabels.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
         </select>} />}
@@ -621,7 +626,7 @@ export function CockpitDashboard({
           if (billingReturnFocus.current?.isConnected) billingReturnFocus.current.focus();
         });
       }} onOpen={onOpenReservation} />}
-      <PilotKpis snapshot={snapshot} lang={lang}
+      <PilotKpis snapshot={snapshot} lang={lang} mobileFinance={isMobile && revenue ? finances : undefined} mobilePeriodControl={isMobile && revenue ? mobilePeriodControl : undefined}
         access={{ fleet: canNavigate("vehicles"), reservations: canNavigate("reservations"), invoices: canNavigate("invoices") }}
         onInvoices={canNavigate("invoices") ? () => onNavigate("invoices") : undefined}
         onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
@@ -842,10 +847,10 @@ export function CockpitDashboard({
           </section>
         )}
 
-        {(!isMobile || hasActionSources) && <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox">
+        {(!isMobile || hasActionSources) && <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox" data-status={actions.length ? "pending" : !loading && !error && !hasActionWarning && hasActionSources && !stale ? "clear" : "unknown"}>
           <InstrumentPixels />
           <header className="shift-section">
-            <h2 id="ck-actions-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><TriangleAlert size={20} /></span><span>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</span></h2>
+            <h2 id="ck-actions-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><TriangleAlert className="pilot-status-default" size={20} /><CircleCheck className="pilot-status-check" size={20} /></span><span>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</span></h2>
             <strong role="status" dir="ltr">{formatCount(actions.length)}</strong>
           {actions.length > 0 && (isMobile ? (
               <DialogPrimitive.Root open={actionFiltersOpen} onOpenChange={setActionFiltersOpen}>
@@ -1004,7 +1009,7 @@ export function CockpitDashboard({
           ))}
         </section>
       )}
-      {finances}
+      {(!isMobile || !revenue) && finances}
       {canNavigate("calendar") && (
         <div className="shift-grid-planning" data-desk-target="fleet-planning-title">
           <div className="gantt-panel">
