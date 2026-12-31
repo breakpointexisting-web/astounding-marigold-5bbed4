@@ -327,7 +327,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
       {tab === "maintenance" && <MaintenanceView createForVehicle={fleetMaintenanceVehicle} />}
       {tab === "sinistres" && <SinistresView initialId={cockpitDestination?.kind==="claim"?cockpitDestination.id:undefined} />}
       {tab === "clients" && <ClientsView focusClientId={deepLinkClientId} initialSearch={searchFocus?.tab === "clients" ? searchFocus : undefined} />}
-      {tab === "invoices" && <InvoicesView key={cockpitDestination?.kind === "collections" ? cockpitDestination.scope : "all-invoices"} initialCollection={cockpitDestination?.kind === "collections" ? cockpitDestination.scope : undefined} initialInvoiceId={cockpitDestination?.kind === "invoice" ? cockpitDestination.id : undefined} initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}
+      {tab === "invoices" && <InvoicesView canDelete={canDelete} key={cockpitDestination?.kind === "collections" ? cockpitDestination.scope : "all-invoices"} initialCollection={cockpitDestination?.kind === "collections" ? cockpitDestination.scope : undefined} initialInvoiceId={cockpitDestination?.kind === "invoice" ? cockpitDestination.id : undefined} initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}
       {tab === "blacklist" && <BlacklistView />}
       {tab === "settings" && <SettingsView userId={user.id} />}
       {tab === "audit" && <AuditView />}

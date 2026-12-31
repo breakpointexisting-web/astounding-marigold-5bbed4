@@ -154,12 +154,12 @@ export async function GET(req: NextRequest) {
       orderBy: { scheduledDate: "asc" }, take: 4,
     })),
     read(can("infractions"), ["actions.infraction"], () => db.infraction.findMany({
-      where: { status: { notIn: ["CLOSED", "CANCELLED", "PAID"] } },
+      where: { deletedAt: null, status: { notIn: ["CLOSED", "CANCELLED", "PAID"] } },
       select: { id: true, reference: true, amount: true, amountPaid: true, offenseDate: true, ...(canVehicles && { vehicle: { select: { plate: true } } }) },
       orderBy: { offenseDate: "asc" }, take: 4,
     })),
     read(can("sinistres") && Boolean(agency?.trim()), ["actions.claim"], () => db.sinistre.findMany({
-      where: { agencyId: agency, statut: { in: ["brouillon", "declare_assureur"] } },
+      where: { agencyId: agency, deletedAt: null, statut: { in: ["brouillon", "declare_assureur"] } },
       select: { id: true, reference: true, statut: true, dateHeure: true, montantEstime: true, ...(canVehicles && { vehicle: { select: { brand: true, model: true, plate: true } } }) },
       orderBy: { dateHeure: "asc" }, take: 3,
     })),

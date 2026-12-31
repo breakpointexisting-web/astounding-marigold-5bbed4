@@ -70,7 +70,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   const scope = { id, agencyId: guard.user.agency };
   return deleteDraft("sinistre", id,
     () => db.sinistre.deleteMany({ where: {
-      ...scope, statut: "brouillon", dateDeclaration: null, numeroDossierAssureur: null, constatSigneLe: null,
+      ...scope, deletedAt: null, statut: "brouillon", dateDeclaration: null, numeroDossierAssureur: null, constatSigneLe: null,
       immobilisationDebut: null, montantIndemnise: 0, montantChargeClient: 0, documents: { none: {} },
     } }),
     () => db.sinistre.findFirst({ where: scope, select: { id: true } }),

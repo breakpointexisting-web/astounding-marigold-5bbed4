@@ -242,18 +242,18 @@ export async function GET(req: NextRequest) {
     infractionPaymentDueSoonList,
   ] = await Promise.all([
     // Badge nav : dossiers nécessitant une action (mêmes règles que le module).
-    db.infraction.count({ where: { status: OPEN_INFRACTIONS } }),
-    db.infraction.count({ where: { status: { in: ["NEW", "DRIVER_IDENTIFICATION"] } } }),
-    db.infraction.count({ where: { status: "TASRIH_PENDING" } }),
-    db.infraction.count({ where: { status: { in: ["IN_REVIEW", "CONTESTED"] } } }),
+    db.infraction.count({ where: { deletedAt: null, status: OPEN_INFRACTIONS } }),
+    db.infraction.count({ where: { deletedAt: null, status: { in: ["NEW", "DRIVER_IDENTIFICATION"] } } }),
+    db.infraction.count({ where: { deletedAt: null, status: "TASRIH_PENDING" } }),
+    db.infraction.count({ where: { deletedAt: null, status: { in: ["IN_REVIEW", "CONTESTED"] } } }),
     db.infraction.aggregate({
-      where: { status: "PAYMENT_PENDING" },
+      where: { deletedAt: null, status: "PAYMENT_PENDING" },
       _sum: { amount: true, amountPaid: true },
       _count: { id: true },
     }),
-    db.infraction.count({ where: { status: "CLOSED" } }),
+    db.infraction.count({ where: { deletedAt: null, status: "CLOSED" } }),
     db.infraction.findMany({
-      where: { status: "TASRIH_PENDING" },
+      where: { deletedAt: null, status: "TASRIH_PENDING" },
       select: {
         id: true,
         reference: true,
@@ -265,7 +265,7 @@ export async function GET(req: NextRequest) {
       take: 5,
     }),
     db.infraction.findMany({
-      where: { driverClientId: null, status: { in: ["NEW", "DRIVER_IDENTIFICATION"] } },
+      where: { deletedAt: null, driverClientId: null, status: { in: ["NEW", "DRIVER_IDENTIFICATION"] } },
       select: {
         id: true,
         reference: true,
@@ -278,7 +278,7 @@ export async function GET(req: NextRequest) {
     }),
     db.infraction.findMany({
       where: {
-        status: OPEN_INFRACTIONS,
+        deletedAt: null, status: OPEN_INFRACTIONS,
         dueDate: { lte: paymentDueIn7Days },
       },
       select: {

@@ -131,9 +131,9 @@ export async function GET(req: NextRequest) {
         select: { createdAt: true },
         orderBy: { createdAt: "desc" },
       }),
-      db.infraction.count({ where: { status: OPEN_INFRACTIONS } }),
+      db.infraction.count({ where: { deletedAt: null, status: OPEN_INFRACTIONS } }),
       db.infraction.findFirst({
-        where: { status: OPEN_INFRACTIONS },
+        where: { deletedAt: null, status: OPEN_INFRACTIONS },
         select: { createdAt: true },
         orderBy: { createdAt: "desc" },
       }),
@@ -143,7 +143,7 @@ export async function GET(req: NextRequest) {
       // dossiers déjà hors délai restent visibles.
       db.sinistre.findMany({
         where: {
-          dateDeclaration: null,
+          deletedAt: null, dateDeclaration: null,
           statut: { notIn: ["cloture", "refuse"] },
           dateHeure: { gte: sinistreHorizon },
         },
