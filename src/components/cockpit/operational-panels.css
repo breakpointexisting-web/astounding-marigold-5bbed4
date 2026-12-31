@@ -1652,6 +1652,7 @@
   --kpi-feature-surface:#101828;
   --kpi-feature-text:#fff;
   --kpi-feature-muted:#cbd5e1;
+  --kpi-feature-negative:#fda29b;
   --kpi-amber:#a54b00;
   --kpi-amber-wash:#f5b52e;
   --kpi-green:#20734e;
@@ -1815,14 +1816,10 @@
   #contenu-principal .pilot-root :is(.operational-inbox,.dispatch-ticket,.finance-performance,.finance-analysis,.gantt):hover::before { opacity:1; }
 }
 
-/* White dashboard surfaces in the light theme. */
-:root:not(.midnight,.dark) #contenu-principal .pilot-root :is(.pilot-kpis .pilot-kpi-card,.operational-inbox,.dispatch-ticket,.finance-performance,.finance-analysis,.gantt,.pilot-panel,.command-hero) {
-  background:var(--dashboard-card); border-color:var(--dashboard-border);
+/* Keep trend states legible on the dark featured card in the light theme. */
+:root:not(.midnight,.dark) #contenu-principal .pilot-root .pilot-kpis [data-kpi=revenue] .pilot-delta[data-tone=danger] {
+  color:var(--kpi-feature-negative); background:color-mix(in srgb,var(--kpi-feature-negative) 14%,var(--kpi-feature-surface));
 }
-:root:not(.midnight,.dark) #contenu-principal .pilot-root .pilot-kpis .pilot-kpi[data-kpi=revenue] {
-  --kpi-feature-surface:var(--dashboard-card); --kpi-feature-text:var(--dashboard-text); --kpi-feature-muted:var(--dashboard-muted);
-  --kpi-positive:var(--dashboard-link); --kpi-icon-ink:var(--dashboard-link); --kpi-line:var(--dashboard-border);
+:root:not(.midnight,.dark) #contenu-principal .pilot-root .pilot-kpis [data-kpi=revenue] .pilot-delta[data-tone=neutral] {
+  color:var(--kpi-feature-muted); background:color-mix(in srgb,var(--kpi-feature-muted) 12%,var(--kpi-feature-surface));
 }
-:root:not(.midnight,.dark) #contenu-principal .pilot-root .pilot-kpis [data-kpi=revenue] .pilot-delta[data-tone=success] { color:var(--dashboard-link); }
-:root:not(.midnight,.dark) #contenu-principal .pilot-root .pilot-kpis [data-kpi=revenue] .pilot-delta[data-tone=danger] { color:var(--dashboard-critical); background:var(--dashboard-critical-bg); }
-:root:not(.midnight,.dark) #contenu-principal .pilot-root .pilot-kpis [data-kpi=revenue] .pilot-delta[data-tone=neutral] { color:var(--dashboard-muted); background:var(--dashboard-background); }
