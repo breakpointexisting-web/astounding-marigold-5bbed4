@@ -11,7 +11,24 @@ export const KPI_MOTION = {
 export const interpolate = (from: readonly number[], to: readonly number[], fraction: number) =>
   fraction === 1 ? [...to] : to.map((value, index) => from[index] + (value - from[index]) * fraction);
 
-export function animateInstrument(duration: number, delay: number, draw: (fraction: number) => void) {
+// cubic-bezier(.23, 1, .32, 1), expressed as a function of elapsed time.
+export function kpiEase(progress: number) {
+  const x = Math.max(0, Math.min(1, progress));
+  let low = 0, high = 1;
+  for (let i = 0; i < 20; i++) {
+    const t = (low + high) / 2;
+    const inverse = 1 - t;
+    const curveX = 3 * inverse * inverse * t * .23 + 3 * inverse * t * t * .32 + t * t * t;
+    if (curveX < x) low = t;
+    else high = t;
+  }
+  if (x === 0 || x === 1) return x;
+  const t = (low + high) / 2;
+  return 1 - (1 - t) ** 3;
+}
+
+export function animateInstrument(duration: number, delay: number, draw: (fraction: number) => void,
+  ease: (fraction: number) => number = fraction => 1 - (1 - fraction) ** 3) {
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (preference.matches || document.hidden) {
     draw(1);
@@ -33,8 +50,7 @@ export function animateInstrument(duration: number, delay: number, draw: (fracti
   }
   function tick(now: number) {
     const fraction = Math.max(0, Math.min(1, (now - start) / duration));
-    // Monotonic precision easing: fast response with a controlled landing.
-    draw(1 - (1 - fraction) ** 3);
+    draw(ease(fraction));
     if (fraction === 1) cancel();
     else frame = requestAnimationFrame(tick);
   }

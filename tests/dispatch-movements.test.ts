@@ -101,3 +101,13 @@ it("ne fabrique pas une heure lorsque la date d’un mouvement est invalide", ()
   expect(html).not.toContain("00:00");
   expect(html).not.toContain("Aucun mouvement aujourd’hui");
 });
+
+
+it("affiche les initiales du client et distingue un solde nul d’un solde inconnu", () => {
+  const movement = { ...row("known", now), client: "Omar Fassi", balance: 0 };
+  const html = renderToStaticMarkup(createElement(DispatchTicket, { rows: [movement], now, lang: "fr", counts: [0, 1, 0], partial: false, onOpen: () => {}, agenda: null }));
+  expect(html).toContain("Omar Fassi");
+  expect(html).toContain(">OF</span>");
+  expect(html).toContain('class="dispatch-ticket-balance" data-clear="true"');
+  expect(html).toContain("0 MAD");
+});

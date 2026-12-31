@@ -21,6 +21,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Tags,
+  Trash2,
   Wrench,
   X,
 } from "lucide-react";
@@ -186,6 +187,8 @@ export function FleetManagementView({
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [showCategories, setShowCategories] = useState(false);
+  const deleteRequestRef = useRef(0);
+  const deleteTriggerRef = useRef<HTMLElement | null>(null);
   const [vehicleToDelete, setVehicleToDelete] = useState<Vehicle | null>(null);
   const [deleteCounts, setDeleteCounts] = useState({ reservations: 0, maintenanceRecords: 0, expenses: 0, financialRecords: 0 });
   const [deleting, setDeleting] = useState(false);
@@ -308,22 +311,25 @@ export function FleetManagementView({
   }, [initialVehicleId, handleView]);
 
   const requestDelete = async (vehicle: Vehicle) => {
+    const request = ++deleteRequestRef.current;
+    deleteTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    let counts = { reservations: 0, maintenanceRecords: 0, expenses: 0, financialRecords: 0 };
     try {
       const response = await fetch(`/api/vehicles/${vehicle.id}`);
       if (response.ok) {
         const detail = await response.json();
-        setDeleteCounts({
+        counts = {
           reservations: detail._count?.reservations ?? detail.reservations?.length ?? 0,
           maintenanceRecords: detail._count?.maintenanceRecords ?? detail.maintenanceRecords?.length ?? 0,
           expenses: detail._count?.expenses ?? 0,
           financialRecords: (detail._count?.rentalPayments ?? 0) + (detail.credit ? 1 : 0),
-        });
-      } else {
-        setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0, financialRecords: 0 });
+        };
       }
     } catch {
-      setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0, financialRecords: 0 });
+      // The API still checks for linked records before an unforced deletion.
     }
+    if (request !== deleteRequestRef.current) return;
+    setDeleteCounts(counts);
     setVehicleToDelete(vehicle);
   };
 
@@ -537,13 +543,15 @@ export function FleetManagementView({
         <>
           {mobileViewMode === "list" && (
             <div className="fleet-mobile-list grid grid-cols-[minmax(0,1fr)] gap-3 lg:hidden">
-              {filteredVehicles.map(vehicle => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle.id)} />)}
+              {filteredVehicles.map(vehicle => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle.id)}
+                onDelete={() => void requestDelete(vehicle)} />)}
             </div>
           )}
           {(mobileViewMode === "cards" || viewMode === "grid") && (
             <div className={cn(FLEET_CARD_GRID, mobileViewMode === "list" && "hidden lg:grid", viewMode === "table" && "lg:hidden")}>
               {filteredVehicles.map(vehicle => <FleetVehicleCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle.id)}
-                onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }} />)}
+                onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }}
+                onDelete={() => void requestDelete(vehicle)} />)}
             </div>
           )}
           {viewMode === "table" && (
@@ -623,11 +631,16 @@ export function FleetManagementView({
         />
       )}
       {vehicleToDelete && (
-        <Dialog open onOpenChange={(open) => !open && setVehicleToDelete(null)}>
-          <DialogContent className="w-[95vw] max-w-md">
+        <Dialog open onOpenChange={(open) => !open && !deleting && setVehicleToDelete(null)}>
+          <DialogContent className="w-[95vw] max-w-md" onCloseAutoFocus={event => {
+            if (deleteTriggerRef.current?.isConnected) {
+              event.preventDefault();
+              deleteTriggerRef.current.focus({ preventScroll: true });
+            }
+          }}>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2"><X className="size-4 text-ck-danger" /> {trUi("ui.supprimer_le_vehicule_d5cdc1")}</DialogTitle>
-              <DialogDescription>{vehicleToDelete.brand} {vehicleToDelete.model} · {vehicleToDelete.plate}</DialogDescription>
+              <DialogDescription>{vehicleToDelete.brand} {vehicleToDelete.model} · <PlateBadge compact plate={vehicleToDelete.plate} /></DialogDescription>
             </DialogHeader>
             <p className="text-sm text-ck-muted">{trUi("ui.le_vehicule_sera_retire_de_l_application_et_du_site_public_c")}</p>
             {(deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses + deleteCounts.financialRecords > 0) && (
@@ -643,7 +656,7 @@ export function FleetManagementView({
               </div>
             )}
             <DialogFooter>
-              <Button variant="outline" onClick={() => setVehicleToDelete(null)}>{trUi("common.cancel")}</Button>
+              <Button variant="outline" disabled={deleting} onClick={() => setVehicleToDelete(null)}>{trUi("common.cancel")}</Button>
               <Button variant="destructive" onClick={confirmDelete} disabled={deleting}>{deleting ? "Suppression…" : "Supprimer définitivement"}</Button>
             </DialogFooter>
           </DialogContent>
@@ -724,10 +737,12 @@ function FleetVehicleCard({
   vehicle,
   onClick,
   onEdit,
+  onDelete,
 }: {
   vehicle: Vehicle;
   onClick: () => void;
   onEdit: () => void;
+  onDelete: () => void;
 }) {
   const { t: trUi, lang } = useI18n();
   const price = effectivePrice(vehicle);
@@ -771,6 +786,7 @@ function FleetVehicleCard({
           </div>
         </div>
       </button>
+      <FleetDeleteButton vehicle={vehicle} onDelete={onDelete} className="absolute end-2 top-2 lg:hidden" />
       <Button type="button" size="icon" variant="ghost" onClick={onEdit} className="absolute bottom-2 end-1"
         aria-label={vehicleLabel("fleet.edit_vehicle", name, vehicle.plate, lang)} title={trUi("ui.modifier_le_vehicule")}><Pencil /></Button>
     </Card>
@@ -796,36 +812,53 @@ function FleetMobilePrice({ vehicle }: { vehicle: Vehicle }) {
   );
 }
 
+function FleetDeleteButton({ vehicle, onDelete, className }: { vehicle: Vehicle; onDelete: () => void; className?: string }) {
+  const { t } = useI18n();
+  const name = `${vehicle.brand} ${vehicle.model}`;
+  return (
+    <Button type="button" size="sm" variant="destructive-outline" className={cn("min-h-11 gap-1.5", className)}
+      aria-label={`${t("ui.supprimer_le_vehicule")} : \u2068${name}\u2069 · \u2066${vehicle.plate}\u2069`}
+      onClick={onDelete}>
+      <Trash2 aria-hidden="true" /> {t("common.delete")}
+    </Button>
+  );
+}
+
 /** Vue LISTE — miniature 16/9 à gauche, informations à droite (défaut). */
-function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () => void }) {
+function FleetVehicleRow({ vehicle, onClick, onDelete }: { vehicle: Vehicle; onClick: () => void; onDelete: () => void }) {
   const { t: trUi, lang } = useI18n();
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={vehicleLabel("fleet.open_detail", `${vehicle.brand} ${vehicle.model}`, vehicle.plate, lang)}
-      className="fleet-vehicle-row group flex w-full min-w-0 items-stretch gap-2.5 rounded-card border border-line bg-ck-surface p-2.5 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
-    >
-      <div className="fleet-vehicle-photo relative aspect-[4/3] w-[29%] max-w-32 shrink-0 self-start overflow-hidden rounded-lg bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
-        <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-contain" />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
-        <h2 className="min-w-0 break-words text-base font-bold text-ck-ink"><bdi>{vehicle.brand} {vehicle.model}</bdi></h2>
-        {/* Kilométrage discret sous le nom + plaque (jamais rognée). */}
-        <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <PlateBadge plate={vehicle.plate} compact className="shrink-0" />
-          <span className="h-meta tabular-nums">{formatNumber(vehicle.mileage)} {trUi("ui.km")}</span>
-        </p>
-        {/* UNE ligne de specs : carburant · boîte · places. */}
-        <p className="h-meta break-words">
-          <FleetSpecsLine vehicle={vehicle} />
-        </p>
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <FleetStatusBadge status={vehicle.status} className="shrink-0" />
-          <FleetMobilePrice vehicle={vehicle} />
+    <div className="overflow-hidden rounded-card border border-line bg-ck-surface">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={vehicleLabel("fleet.open_detail", `${vehicle.brand} ${vehicle.model}`, vehicle.plate, lang)}
+        className="fleet-vehicle-row group flex w-full min-w-0 items-stretch gap-2.5 rounded-t-card p-2.5 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+      >
+        <div className="fleet-vehicle-photo relative aspect-[4/3] w-[29%] max-w-32 shrink-0 self-start overflow-hidden rounded-lg bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
+          <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-contain" />
         </div>
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
+          <h2 className="min-w-0 break-words text-base font-bold text-ck-ink"><bdi>{vehicle.brand} {vehicle.model}</bdi></h2>
+          {/* Kilométrage discret sous le nom + plaque (jamais rognée). */}
+          <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <PlateBadge plate={vehicle.plate} compact className="shrink-0" />
+            <span className="h-meta tabular-nums">{formatNumber(vehicle.mileage)} {trUi("ui.km")}</span>
+          </p>
+          {/* UNE ligne de specs : carburant · boîte · places. */}
+          <p className="h-meta break-words">
+            <FleetSpecsLine vehicle={vehicle} />
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <FleetStatusBadge status={vehicle.status} className="shrink-0" />
+            <FleetMobilePrice vehicle={vehicle} />
+          </div>
+        </div>
+      </button>
+      <div className="flex justify-end border-t border-line px-2.5 py-1">
+        <FleetDeleteButton vehicle={vehicle} onDelete={onDelete} />
       </div>
-    </button>
+    </div>
   );
 }
 

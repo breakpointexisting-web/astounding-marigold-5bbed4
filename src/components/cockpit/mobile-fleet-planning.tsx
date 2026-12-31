@@ -90,7 +90,7 @@ export function MobileFleetPlanning(p: Props) {
 
   return <div className="mobile-planning" dir={fr ? "ltr" : "rtl"}>
     <header className="mobile-planning-head">
-      <div><h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte", "تخطيط الأسطول")}</h2>
+      <div><h2 id="fleet-planning-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><CalendarDays size={20} /></span><span>{tx("Planning de la flotte", "تخطيط الأسطول")}</span></h2>
         {!p.loading && !p.failed && !p.restricted && <p>{tx(`${formatCount(rows.length)} véhicules chargés`, `${formatCount(rows.length)} مركبة محمّلة`)}</p>}</div>
       <button type="button" className="mobile-planning-icon" onClick={p.onOpen} aria-label={tx("Ouvrir le calendrier", "فتح التقويم")}><CalendarDays size={18} aria-hidden="true" /></button>
       <details className="mobile-planning-more"><summary aria-label={tx("Autres actions du planning", "إجراءات التخطيط الأخرى")}>···</summary>

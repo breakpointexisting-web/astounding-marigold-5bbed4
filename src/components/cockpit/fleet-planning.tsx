@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpRight, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, Search, Wrench, X } from "lucide-react";
+import { ArrowUpRight, ArrowRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Download, Search, Wrench, X } from "lucide-react";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { Content as PopoverContent } from "@radix-ui/react-popover";
 import * as Tooltip from "@radix-ui/react-tooltip";
@@ -404,7 +404,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
       <header className="gantt-head">
         <div className="gantt-heading">
           <div className="gantt-heading-title">
-            <h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte", "تخطيط الأسطول")}</h2>
+            <h2 id="fleet-planning-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><CalendarDays size={20} /></span><span>{tx("Planning de la flotte", "تخطيط الأسطول")}</span></h2>
             {rows.length > 0 && <span title={tx("Taille totale du parc", "إجمالي الأسطول")}>{vehicleCount(rows.length)}</span>}
           </div>
           {rows.length > 0 && <p>{tx("Sélectionnez une réservation pour voir ses détails.", "اختر حجزاً لعرض تفاصيله.")}</p>}

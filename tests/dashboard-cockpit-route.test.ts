@@ -86,7 +86,20 @@ describe("Snapshot live du cockpit", () => {
     expect(data.unbilledReservations).toBeUndefined();
     expect(data.actions.find(a => a.kind === "infraction")).toMatchObject({ title: "PV-1", amount: 0, detail: { fr: "Dossier ouvert · infraction du 24/11/2025" } });
     expect(data.actions.find(a => a.kind === "claim")).toMatchObject({ title: "S-1", detail: { fr: "Dossier en brouillon" } });
+    expect(data.actions.find(a => a.kind === "claim")).not.toHaveProperty("vehiclePlate");
     expect(data.warnings).toEqual([]);
+  });
+
+  it("transmet la plaque du véhicule lié au sinistre uniquement avec le droit véhicule", async () => {
+    db.sinistre.findMany.mockResolvedValue([
+      { id: "s", reference: "S-1", statut: "brouillon", montantEstime: 250, dateHeure: now,
+        vehicle: { brand: "Hyundai", model: "i10", plate: "45678-ه-9" } },
+      { id: "t", reference: "S-2", statut: "brouillon", montantEstime: 0, dateHeure: now, vehicle: null },
+    ]);
+    const data = await body();
+    expect(db.sinistre.findMany.mock.calls[0][0].select.vehicle.select.plate).toBe(true);
+    expect(data.actions.find(a => a.id === "claim-s")).toMatchObject({ title: "S-1 · Hyundai i10", vehiclePlate: "45678-ه-9" });
+    expect(data.actions.find(a => a.id === "claim-t")).not.toHaveProperty("vehiclePlate");
   });
 
   it("préserve le total exact lorsque seule la liste des factures échoue", async () => {

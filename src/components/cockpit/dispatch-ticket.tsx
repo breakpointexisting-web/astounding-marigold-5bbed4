@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, MessageCircle, Phone } from "lucide-react";
-import { PlateBadge } from "./ck-primitives";
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronLeft, ChevronRight, MessageCircle, Phone } from "lucide-react";
+import { Initials, PlateBadge } from "./ck-primitives";
 import { InstrumentPixels } from "./instrument-pixels";
 import { formatCount, formatMAD } from "@/lib/cockpit/dashboard-cockpit";
 import { whatsappLink } from "@/lib/cockpit/contact-links";
@@ -67,7 +67,7 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
     <div className="dispatch-ticket" data-empty={!row} data-populated={!!row && !partial} onFocusCapture={() => { if (row) setSelected(keyOf(row)); }}>
       <InstrumentPixels />
       <header className="dispatch-ticket-header">
-        <h2 id="ck-activity-title" tabIndex={-1}>{heading}</h2>
+        <h2 id="ck-activity-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><ArrowLeftRight size={20} /></span><span>{heading}</span></h2>
         {movements.length > 1 && <div className="dispatch-ticket-pager">
           <button type="button" aria-label={tx("Mouvement précédent", "الحركة السابقة")}
             aria-disabled={index === 0} onClick={() => page(-1)}><ChevronLeft size={16} className="pilot-dir" /></button>
@@ -94,8 +94,8 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
                 <bdi>{row.vehicle}</bdi><PlateBadge plate={row.plate} compact />
               </div>
               <dl className="dispatch-ticket-context">
-                {(row.client.trim() || row.flagged) && <div><dt>{tx("Client", "العميل")}</dt><dd><bdi>{row.client}</bdi>{row.flagged && <> · {tx("Liste noire", "القائمة السوداء")}</>}</dd></div>}
-                {row.balance != null && <div><dt>{tx("Solde", "الرصيد")}</dt><dd><bdi>{formatMAD(row.balance)}</bdi></dd></div>}
+                {(row.client.trim() || row.flagged) && <div className="dispatch-ticket-client"><dt>{tx("Client", "العميل")}</dt><dd>{row.client.trim() && <Initials name={row.client} size={32} className="dispatch-ticket-avatar" />}<span><bdi>{row.client}</bdi>{row.flagged && <> · {tx("Liste noire", "القائمة السوداء")}</>}</span></dd></div>}
+                {row.balance != null && <div className="dispatch-ticket-balance" data-clear={row.balance === 0 || undefined}><dt>{tx("Solde", "الرصيد")}</dt><dd><bdi>{formatMAD(row.balance)}</bdi></dd></div>}
                 <div className="dispatch-ticket-status"><dt>{tx("Statut du dossier", "حالة الملف")}</dt><dd>
                   {row.status.label[lang]}{row.lateLabel ? ` · ${row.lateLabel}` : ""}
                 </dd></div>

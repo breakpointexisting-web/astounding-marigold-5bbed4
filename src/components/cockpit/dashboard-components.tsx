@@ -17,7 +17,7 @@ import { FleetMap } from "./fleet-map";
 import { AvailabilityRangeForm } from "@/components/shared/availability-range-form";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, Info, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, Clock3, FileText, Info, Minus, ReceiptText, ShieldAlert, TrendingDown, TrendingUp, Wrench } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "@/components/shared/app-icon";
@@ -560,7 +560,7 @@ function inboxTiming(item: ActionItemData, lang: Locale) {
 export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: {
   item: ActionItemData;
   reveal?: boolean;
-  vehicle?: { name: string; plate: string; photo?: DashboardVehiclePhoto };
+  vehicle?: { name?: string; plate: string; photo?: DashboardVehiclePhoto };
   movement?: Pick<MovementRow, "at" | "client" | "reference">;
   lang: Locale;
   onAction?: (item: ActionItemData) => void;
@@ -578,6 +578,8 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
   const timing = inboxTiming(item, lang);
   const action = actionVerb(item, lang);
   const title = ACTION_PROBLEM[item.kind][lang];
+  const KindIcon = item.kind === "claim" ? ShieldAlert : item.kind === "infraction" || item.kind === "document" ? FileText
+    : item.kind === "maintenance" ? Wrench : item.kind === "unpaid" ? ReceiptText : Clock3;
   const severity = PRIORITY_LABEL[item.severity][lang];
   const amountLabels = {
     late_return: fr ? "Solde de la réservation" : "رصيد الحجز",
@@ -600,6 +602,7 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
   return (
     <li className="inbox-row" data-kind={item.kind} data-severity={item.severity} data-action-id={item.id} data-extra-action={reveal || undefined}>
       <div className="inbox-entry">
+        <span className="inbox-kind-icon" aria-hidden="true"><KindIcon size={18} /></span>
         <div className="inbox-main">
           <div className="inbox-identity">
             <strong><bdi>{name || title}</bdi></strong>
@@ -616,6 +619,7 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
           {item.amount != null && item.amount > 0 && <div className="inbox-financial"><bdi className="inbox-amount" dir="ltr">{formatMAD(item.amount)}</bdi>{compactAmountLabel && <span className="inbox-amount-label">{compactAmountLabel}</span>}</div>}
           <span className="inbox-priority">{severity}</span>
         </div>
+        {(hasDetails || onAction) && <div className="inbox-actions">
         {hasDetails && <button type="button" className="inbox-summary" aria-expanded={expanded} aria-controls={disclosureId}
           aria-label={`${fr ? "Détails" : "التفاصيل"} : ${subject}`} onClick={() => setExpanded(value => !value)}>
           <span className="inbox-details-label">{fr ? "Détails" : "التفاصيل"}</span><ChevronDown size={14} aria-hidden="true" />
@@ -624,6 +628,7 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
           title={action} aria-label={`${action} : ${subject}`}>
           <span className="inbox-open-label">{fr ? "Voir le dossier" : "عرض الملف"}</span><ArrowRight size={17} className="pilot-dir" aria-hidden="true" />
         </button>}
+        </div>}
       </div>
       {hasDetails && <div id={disclosureId} className="inbox-details" data-expanded={expanded} inert={!expanded} aria-hidden={!expanded}>
         <div className="inbox-details-clip">
