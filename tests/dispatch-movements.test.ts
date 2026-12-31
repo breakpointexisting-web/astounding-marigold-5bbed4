@@ -54,6 +54,14 @@ describe("dispatch ticket presentation", () => {
     expect(unavailable).not.toContain("Aucun mouvement aujourd’hui");
   });
 
+  it("n’active la présentation compacte que si tous les mouvements sont connus et absents", () => {
+    expect(render([], [0, 0, 0])).toContain('data-clear="true"');
+    expect(render([], [0, 0, 1])).not.toContain('data-clear="true"');
+    expect(render([], [null, 0, 0], true)).not.toContain('data-clear="true"');
+    expect(render([], [0, 0, 0], true)).not.toContain('data-clear="true"');
+    expect(render([row("unknown-time", "")], [0, 0, 0])).not.toContain('data-clear="true"');
+  });
+
   it("labels future dates without equating the featured movement to today’s totals", () => {
     const html = render([row("tomorrow", "2026-12-20T14:00:00Z", 1)], [0, 0, 1]);
     expect(html).toContain("Prochain mouvement");

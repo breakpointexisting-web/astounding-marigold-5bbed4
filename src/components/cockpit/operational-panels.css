@@ -1999,3 +1999,55 @@
 @media (max-width:600px) and (prefers-reduced-motion:no-preference) {
   #contenu-principal .pilot-root .shift-vehicle { animation:mobile-hero-car-enter 600ms cubic-bezier(.23,1,.32,1) both; }
 }
+
+/* Compact mobile dashboard states; desktop keeps the complete panels. */
+.action-heading-clear,.dispatch-heading-clear { display:none; }
+@media (max-width:600px) {
+  #contenu-principal .pilot-root .shift-summary { display:none; }
+  #contenu-principal .pilot-root .shift-vehicle {
+    mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent);
+  }
+  #contenu-principal .pilot-root :is(time,.mobile-timeline-days *,.mobile-week-days *) {
+    font-feature-settings:normal;
+    font-variant-numeric:normal;
+  }
+  #contenu-principal .pilot-root .pilot-kpis [data-kpi=revenue] :is(.pilot-desktop-label,.pilot-mobile-label small),
+  #contenu-principal .pilot-root .pilot-revenue-finance .finance-definition { display:none; }
+
+  #contenu-principal .pilot-root .pilot-kpis .pilot-billing:has([aria-labelledby=pilot-kpi-unbilled]) [aria-labelledby=pilot-kpi-unpaid] {
+    background:var(--dashboard-card);
+  }
+  #contenu-principal .pilot-root .pilot-kpis .pilot-billing:has([aria-labelledby=pilot-kpi-unbilled][data-status=pending]) [aria-labelledby=pilot-kpi-unpaid] {
+    background:linear-gradient(180deg,var(--dashboard-urgent-bg),var(--dashboard-card) 65%);
+  }
+
+  #contenu-principal .pilot-root .operational-inbox[data-status=clear] .shift-section { margin:0; }
+  #contenu-principal .pilot-root .operational-inbox[data-status=clear] :is(.action-heading-standard,.shift-section > strong),
+  #contenu-principal .pilot-root .operational-inbox[data-status=clear] > .py-4 { display:none; }
+  #contenu-principal .pilot-root .operational-inbox[data-status=clear] .action-heading-clear { display:inline; }
+
+  #contenu-principal .pilot-root .dispatch-ticket[data-clear=true] { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0; }
+  #contenu-principal .pilot-root .dispatch-ticket[data-clear=true] :is(.dispatch-heading-standard,.dispatch-ticket-footer,.dispatch-ticket-empty > svg,.dispatch-ticket-empty > strong,.dispatch-ticket-empty > span) { display:none; }
+  #contenu-principal .pilot-root .dispatch-ticket[data-clear=true] .dispatch-heading-clear { display:inline; }
+  #contenu-principal .pilot-root .dispatch-ticket[data-clear=true] :is(.dispatch-ticket-record,.dispatch-ticket-main,.dispatch-ticket-empty) { display:contents; }
+  #contenu-principal .pilot-root .dispatch-ticket[data-clear=true] .dispatch-agenda-trigger { grid-column:2; min-height:44px; margin:0; font-size:12px; white-space:nowrap; }
+}
+
+/* Mobile dashboard: compact spacing and full-size touch targets. */
+@media (max-width:600px) {
+  :root .dispatch-shell .dispatch-workspace #contenu-principal.dispatch-scroll:has(.pilot-root) { padding-inline:12px; }
+  :root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .dispatch-content:has(.pilot-root) { padding-block:12px; }
+  #contenu-principal .pilot-root,
+  #contenu-principal .pilot-root :is(.shift-grid-primary,.pilot-kpis,.pilot-billing[data-kpi=collect],.shift-grid-planning) { gap:8px; }
+  #contenu-principal .pilot-root :is(.operational-inbox,.dispatch-ticket,.gantt),
+  #contenu-principal .pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing),.pilot-billing-side) { padding:12px; }
+  #contenu-principal .pilot-root :is(.operational-inbox,.dispatch-ticket,.gantt) h2,
+  #contenu-principal .pilot-root .pilot-kpis .pilot-kpi-card h3 { font-size:14px; }
+  #contenu-principal .pilot-root .shift-intro { padding:12px 0 4px 12px; }
+  #contenu-principal .pilot-root .shift-heading .shift-refresh { margin:12px 12px 0 4px; }
+  #contenu-principal .pilot-root .shift-heading .shift-create { margin:6px 12px 10px; }
+  #contenu-principal .pilot-root .shift-vehicle {
+    height:clamp(77.5px,24vw,102.5px); background-size:100% auto;
+  }
+  #contenu-principal .pilot-root button:not(.gantt-bar) { min-width:44px; min-height:44px; }
+}
