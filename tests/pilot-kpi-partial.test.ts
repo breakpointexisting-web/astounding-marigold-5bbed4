@@ -237,3 +237,17 @@ it("garde les valeurs finales accessibles pendant le comptage visuel", () => {
   expect(html).toContain('class="pilot-counter" aria-hidden="true"');
   expect(html).toContain('<span class="sr-only">1 234 567</span> <small>MAD</small>');
 });
+
+
+it.each([
+  { date: "2026-12-31T12:00:00Z", delta: -39, tone: "danger" },
+  { date: "2026-12-31T12:00:00Z", delta: 21, tone: "success" },
+  { date: "2026-12-31T12:00:00Z", delta: 0, tone: "neutral" },
+  { date: "2026-12-03T12:00:00Z", delta: -39, tone: "neutral" },
+])("conserve l'état $tone pour une variation de $delta", ({ date, delta, tone }) => {
+  const snapshot = buildDemoSnapshot({}, new Date(date));
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "revenue" ? { ...kpi, prevTotal: 100, delta } : kpi);
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  const card = html.split('data-kpi="revenue"')[1].split("</article>")[0];
+  expect(card).toContain(`class="pilot-delta" data-tone="${tone}"`);
+});
