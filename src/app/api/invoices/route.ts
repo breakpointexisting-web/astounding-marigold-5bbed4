@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(invoices, { headers: { "Cache-Control": "private, no-store" } });
   }
 
-  const where: any = {};
+  const where: any = { deletedAt: null };
   if (status && status !== "all") where.status = status;
   if (paymentStatus && paymentStatus !== "all") where.paymentStatus = paymentStatus;
   if (search) {

@@ -7,6 +7,7 @@ import { RegisterOverview } from "@/components/shared/register-overview";
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { DossierTrash, TrashDossierButton } from "@/components/shared/dossier-trash";
 import { useInitialSearch } from "@/hooks/use-initial-search";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -80,7 +81,8 @@ const DEPOSIT_STATUS = {
   withheld: { label: "Conservée", color: "tone-danger" },
 } as const;
 
-export function InvoicesView({ initialSearch, initialInvoiceId, initialCollection }: {
+export function InvoicesView({ initialSearch, initialInvoiceId, initialCollection, canDelete = false }: {
+  canDelete?: boolean;
   initialSearch?: { query: string; nonce: number };
   initialInvoiceId?: string;
   initialCollection?: CollectionFilter;
@@ -202,6 +204,7 @@ export function InvoicesView({ initialSearch, initialInvoiceId, initialCollectio
 
   const headerSubtitle = trUi("invoice.header").replace("{count}", String(invoices.length));
   const headerActions = <>
+    {canDelete && <DossierTrash module="invoices" onRestored={loadData} />}
     <Button variant="outline" onClick={handleExport} className="flex-1 sm:flex-none">
       <AppIcon name="spreadsheet" size="sm" /> {trUi("ui.export_csv")}
     </Button>
@@ -348,6 +351,7 @@ export function InvoicesView({ initialSearch, initialInvoiceId, initialCollectio
           invoice={selected}
           onClose={() => setSelected(null)}
           onCancel={() => handleCancel(selected)}
+          onTrashed={canDelete ? () => { setSelected(null); void loadData(); } : undefined}
           onMarkPaid={() => handleMarkPaid(selected)}
         />
       )}
@@ -428,11 +432,13 @@ function InvoiceDetailDialog({
   invoice: i,
   onClose,
   onCancel,
+  onTrashed,
   onMarkPaid,
 }: {
   invoice: Invoice;
   onClose: () => void;
   onCancel: () => void;
+  onTrashed?: () => void;
   onMarkPaid: () => void;
 }) {
   const { t: trUi, lang } = useI18n();
@@ -592,6 +598,7 @@ function InvoiceDetailDialog({
               <AppIcon name="success" size="sm" /> {trUi("ui.marquer_payee")}
             </Button>
           )}
+          {onTrashed && <TrashDossierButton module="invoices" id={i.id} onMoved={onTrashed} />}
           {i.status !== "cancelled" && (
             <Button size="sm" variant="destructive-outline" className="gap-1.5" onClick={onCancel}>
               <AppIcon name="close" size="sm" /> {trUi("ui.annuler_facture")}

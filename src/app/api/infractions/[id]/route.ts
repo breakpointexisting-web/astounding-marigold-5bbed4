@@ -221,7 +221,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   const scope = { id };
   return deleteDraft("infraction", id,
     () => db.infraction.deleteMany({ where: {
-      ...scope, status: "NEW", amountPaid: 0, paidAt: null, paymentReference: null,
+      ...scope, deletedAt: null, status: "NEW", amountPaid: 0, paidAt: null, paymentReference: null,
       tasrihDeclaration: { is: null }, documents: { none: {} }, tasrihDocuments: { none: {} },
     } }),
     () => db.infraction.findFirst({ where: scope, select: { id: true } }),

@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
   const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
   const pageSize = Math.min(50, Math.max(1, parseInt(searchParams.get("pageSize") || "10", 10) || 10));
 
-  const where: any = {};
+  const where: any = { deletedAt: null };
   if (status && status !== "all") where.status = status;
   if (type && type !== "all") {
     if (!isInfractionType(type)) return NextResponse.json({ error: "Type d'infraction invalide." }, { status: 400 });

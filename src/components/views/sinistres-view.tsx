@@ -1,6 +1,6 @@
 "use client";
 
-import { DeleteDraftButton } from "@/components/shared/delete-draft-button";
+import { DossierTrash, TrashDossierButton } from "@/components/shared/dossier-trash";
 
 import { DetailOverview } from "@/components/shared/detail-overview";
 
@@ -155,24 +155,21 @@ export function SinistresView({initialId}:{initialId?:string}={}) {
     ...(filters.au ? [{ key: "au" as const, label: `${tx("Au", "إلى")} : ${displayFilterDate(filters.au)}`, empty: "" }] : []),
   ];
   const resetFilters = () => setFilters({ q: "", statut: "all", vehicleId: "all", assureurId: "all", du: "", au: "" });
-  const mobileHeaderActions = canCreate ? (
-    <Button type="button" variant="brand" data-compact="true" className="mt-3 h-11 gap-2 rounded-full px-5 font-semibold" onClick={openCreate}>
-      <AppIcon name="add" size="sm" /> {tx("Nouveau sinistre", "حادث جديد")}
-    </Button>
-  ) : undefined;
-
   const headerTitle = tx("Sinistres", "الحوادث");
   const headerSubtitle = tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99");
-  const headerActions = canCreate ? <Button variant="brand" className="w-full sm:w-auto" onClick={openCreate}>
-    <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
-  </Button> : undefined;
+  const headerActions = <div className="flex flex-wrap gap-2">
+    {role === "admin" && <DossierTrash module="sinistres" onRestored={load} />}
+    {canCreate && <Button variant="brand" onClick={openCreate}>
+      <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
+    </Button>}
+  </div>;
 
   return <PageShell
     dir={dir}
     className="max-lg:pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
     header={<>
       <div className="contents lg:hidden">
-        <AppHeader variant="page" title={headerTitle} subtitle={tx(`${items.length} sinistres · Loi 17-99`, `${items.length} حوادث · القانون 17-99`)} actions={mobileHeaderActions} className="max-lg:mt-1" />
+        <AppHeader variant="page" title={headerTitle} subtitle={tx(`${items.length} sinistres · Loi 17-99`, `${items.length} حوادث · القانون 17-99`)} actions={headerActions} className="max-lg:mt-1" />
       </div>
       <div className="hidden lg:contents">
         <PageHeaderBanner title={headerTitle} subtitle={headerSubtitle} actions={headerActions} />
@@ -490,8 +487,8 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange,canDelete}
 
     {/* Phase 3 — pièces réellement téléversées + indicateur « dossier complet ». */}
     <Section title={tx("Pièces du dossier","وثائق الملف")}><SinistreDocumentsSection sinistreId={s.id} lang={lang as "fr"|"ar"} onChange={onDocsChange}/></Section>
-    {canDelete && s.statut === "brouillon" && !s.dateDeclaration && !s.constatSigneLe && !s.immobilisationDebut && <DeleteDraftButton
-      endpoint={`/api/sinistres/${s.id}`} onDeleted={() => { close(); onDocsChange(); }} />}
+    {canDelete && !s.deletedAt && <TrashDossierButton module="sinistres" id={s.id}
+      onMoved={() => { close(); onDocsChange(); }} />}
     <Section title={tx("Chronologie","التسلسل الزمني")}><div className="space-y-0">{history.map((h:any)=><div key={h.id} className="relative flex gap-3 pb-5 last:pb-0"><div className="relative z-10 mt-1 h-3 w-3 shrink-0 rounded-full bg-ink"/><div className="-ms-[19px] mt-3 w-px bg-surface-card-hover"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">{h.action}</p>{h.commentaire&&<p className="h-meta mt-1">{h.commentaire}</p>}<p className="h-ref mt-1">{date(h.createdAt)}</p></div></div>)}</div></Section>
   </DialogContent></Dialog>;
 }

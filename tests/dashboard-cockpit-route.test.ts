@@ -79,7 +79,7 @@ describe("Snapshot live du cockpit", () => {
     expect(claimQuery.select).not.toHaveProperty("vehicle");
     expect(data.actions.find(a => a.kind === "unpaid")?.title).toBe("F-1");
     expect(db.invoice.aggregate).toHaveBeenCalledWith({
-      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
+      where: { deletedAt: null, paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
       _sum: { totalTTC: true, paidAmount: true }, _count: true,
     });
     expect(data.kpis.find(k => k.id === "unpaid")).toMatchObject({ value: 100, label: { fr: "Factures à encaisser" }, unpaidCount: 1 });
@@ -201,7 +201,7 @@ describe("Snapshot live du cockpit", () => {
       _sum: { totalTTC: true, paidAmount: true }, _count: true,
     });
     expect(db.invoice.aggregate).toHaveBeenCalledWith({
-      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
+      where: { deletedAt: null, paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
       _sum: { totalTTC: true, paidAmount: true }, _count: true,
     });
     expect(data.kpis.find(k => k.id === "unpaid")).toMatchObject({ value: 150, label: { fr: "Factures à encaisser" }, compareLabel: { fr: "2 factures impayées" }, unpaidCount: 2 });
@@ -223,7 +223,7 @@ describe("Snapshot live du cockpit", () => {
     ].map(({ id, dueDate }) => ({ id, dueDate, number: `F-${id}`, issueDate: new Date("2025-10-01T00:00Z"), totalTTC: 100, paidAmount: 25 })));
     const data = await body();
     expect(db.invoice.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: "invoice-paidAmount" } },
+      where: { deletedAt: null, paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: "invoice-paidAmount" } },
     }));
     const byId = (id: string) => data.actions.find(a => a.recordId === id);
     expect(byId("late")).toMatchObject({ invoiceDueInDays: -1, amount: 75, target: "invoices" });
@@ -298,7 +298,7 @@ describe("Snapshot live du cockpit", () => {
       : { _sum: { totalTTC: 400, paidAmount: 50 }, _count: 3 });
     const data = await body();
     expect(db.invoice.aggregate).toHaveBeenCalledWith(expect.objectContaining({
-      where: { status: { not: "cancelled" }, dueDate: { lt: gte }, paymentStatus: { in: ["unpaid", "partial"] }, totalTTC: { gt: db.invoice.fields.paidAmount } },
+      where: { deletedAt: null, status: { not: "cancelled" }, dueDate: { lt: gte }, paymentStatus: { in: ["unpaid", "partial"] }, totalTTC: { gt: db.invoice.fields.paidAmount } },
     }));
     expect(data.overdueInvoices).toEqual({ amount: 75, count: 1 });
     expect(data.kpis.find(k => k.id === "unpaid")?.value).toBe(350);
