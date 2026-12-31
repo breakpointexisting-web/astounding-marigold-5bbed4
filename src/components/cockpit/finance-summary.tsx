@@ -309,7 +309,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
         <ChevronDown size={18} aria-hidden="true" />
       </button>}
       <div id={detailsId} className="finance-details" hidden={mobile && !detailsOpen}>
-      {current.length ? <>
+      {current.length && !(mobile && revenue.reservationCount === 0) ? <>
         <div className="finance-tools">
           {!table && <div role="group" aria-label={fr ? "Mesure" : "المقياس"}>
             <button type="button" aria-pressed={!daily} onClick={() => setDaily(false)}>{fr ? "Cumulé" : "تراكمي"}</button>
@@ -366,7 +366,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
           comparisonLoading={loadComparison && (reference?.scope !== scope || reference.now !== now)} />}
         {mobile && !completeDays && <p className="finance-incomplete-note">{fr ? "Série journalière incomplète pour cette période." : "البيانات اليومية لهذه الفترة غير مكتملة."}</p>}
       </>
-        : <p className="finance-empty">{fr ? "Aucune série journalière disponible pour cette période." : "لا تتوفر بيانات يومية لهذه الفترة."}</p>}
+        : <p className="finance-empty">{mobile && revenue.reservationCount === 0 ? (fr ? "Aucune réservation" : "لا توجد حجوزات") : (fr ? "Aucune série journalière disponible pour cette période." : "لا تتوفر بيانات يومية لهذه الفترة.")}</p>}
       </div>
     </article>
     <aside id={analysisId} className="finance-analysis" aria-labelledby="finance-analysis-title" hidden={mobile && !detailsOpen}>

@@ -1829,3 +1829,173 @@
 :root:not(.midnight,.dark) #contenu-principal .pilot-root .pilot-kpis [data-kpi=revenue] .pilot-delta[data-tone=neutral] {
   color:var(--kpi-feature-muted); background:color-mix(in srgb,var(--kpi-feature-muted) 12%,var(--kpi-feature-surface));
 }
+
+/* Mobile status colors: neutral until a known balance or action needs attention. */
+.pilot-status-check { display:none; }
+@media (max-width:600px) {
+  #contenu-principal .pilot-root.pilot-root :is(.operational-inbox,.dispatch-ticket,.finance-performance,.finance-analysis,.gantt),
+  #contenu-principal .pilot-root .pilot-kpis :is([data-kpi=available],.pilot-billing-side) {
+    background:var(--dashboard-card);
+    border-color:var(--dashboard-border);
+    box-shadow:var(--dashboard-kpi-shadow);
+  }
+  #contenu-principal .pilot-root .pilot-kpis .pilot-billing-side,
+  #contenu-principal .pilot-root.pilot-root .operational-inbox {
+    --status-ink:var(--dashboard-muted);
+    --status-soft:var(--dashboard-background);
+  }
+  #contenu-principal .pilot-root .pilot-kpis .pilot-billing-side[data-status=pending],
+  #contenu-principal .pilot-root.pilot-root .operational-inbox[data-status=pending] {
+    --status-ink:var(--dashboard-urgent);
+    --status-soft:var(--dashboard-urgent-bg);
+    background:linear-gradient(180deg,var(--status-soft),var(--dashboard-card) 65%);
+  }
+  #contenu-principal .pilot-root .pilot-kpis .pilot-billing-side[data-status=due],
+  #contenu-principal .pilot-root.pilot-root .dispatch-ticket[data-late] {
+    background:linear-gradient(180deg,var(--dashboard-critical-bg),var(--dashboard-card) 65%);
+  }
+  #contenu-principal .pilot-root .pilot-kpis .pilot-billing-side[data-status=due] {
+    --status-ink:var(--dashboard-critical);
+    --status-soft:var(--dashboard-critical-bg);
+  }
+  #contenu-principal .pilot-root .pilot-kpis .pilot-billing-side .pilot-kpi-icon,
+  #contenu-principal .pilot-root .operational-inbox .panel-heading-icon {
+    color:var(--status-ink);
+    background:var(--status-soft);
+  }
+  #contenu-principal .pilot-root :is(.pilot-billing-side,.operational-inbox)[data-status=clear] .pilot-status-default { display:none; }
+  #contenu-principal .pilot-root :is(.pilot-billing-side,.operational-inbox)[data-status=clear] .pilot-status-check { display:block; }
+  #contenu-principal .pilot-root .pilot-kpis .pilot-billing-side[data-status=clear] :is(.pilot-billing-clear,.pilot-billing-count > svg) { color:var(--dashboard-muted); }
+  #contenu-principal .pilot-root.pilot-root :is(.finance-performance,.finance-analysis,.gantt,.dispatch-ticket) {
+    --lower-card-accent:var(--dashboard-lime);
+    --lower-card-ink:var(--kpi-fleet-ink);
+  }
+  #contenu-principal .pilot-root.pilot-root .dispatch-ticket[data-late] .dispatch-ticket-schedule,
+  #contenu-principal .pilot-root.pilot-root .dispatch-ticket[data-late] .dispatch-ticket-schedule > time {
+    background:var(--dashboard-critical-bg);
+  }
+}
+#contenu-principal .pilot-root .pilot-kpis .pilot-billing-side h3 .pilot-kpi-icon > .pilot-status-check { display:none; }
+@media (max-width:600px) {
+  #contenu-principal .pilot-root .pilot-kpis .pilot-billing-side[data-status=clear] h3 .pilot-kpi-icon > .pilot-status-default { display:none; }
+  #contenu-principal .pilot-root .pilot-kpis .pilot-billing-side[data-status=clear] h3 .pilot-kpi-icon > .pilot-status-check { display:block; }
+}
+
+/* Mobile dashboard: one financial card and shared date headings. */
+.pilot-mobile-prev,.pilot-revenue-empty { display:none; }
+@media (max-width:600px) {
+  #contenu-principal .pilot-root,
+  #contenu-principal .pilot-root .pilot-kpis,
+  #contenu-principal .pilot-root :is(time,.shift-context,.mobile-timeline-days,.mobile-week-days) {
+    font-variant-numeric:normal;
+    letter-spacing:normal;
+  }
+  #contenu-principal .pilot-root .pilot-kpi-value,
+  #contenu-principal .pilot-root .finance-headline strong { font-variant-numeric:tabular-nums; }
+  #contenu-principal .pilot-root .shift-movements { display:none; }
+  #contenu-principal .pilot-root .shift-vehicle { height:100px; min-height:100px; max-height:100px; aspect-ratio:auto; }
+  #contenu-principal .pilot-root .pilot-kpis .pilot-check,
+  #contenu-principal .pilot-root .finance-mobile-disclosure { border:0; border-radius:0; box-shadow:none; }
+  #contenu-principal .pilot-root .dispatch-agenda-trigger {
+    color:var(--dashboard-link); border:0; border-radius:0; background:transparent;
+    justify-content:flex-start; padding-inline:0;
+  }
+  #contenu-principal .pilot-root .pilot-mobile-prev { display:inline; }
+  #contenu-principal .pilot-root .pilot-revenue-empty { display:block; color:var(--kpi-feature-muted); font-size:13px; }
+  #contenu-principal .pilot-root .revenue-trace[data-empty] { display:none; }
+  #contenu-principal .pilot-root .pilot-mobile-period { margin-block:12px 4px; }
+  #contenu-principal .pilot-root .pilot-mobile-period .finance-period-mobile {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:3px;
+    border-radius:10px; background:color-mix(in srgb,var(--kpi-feature-text) 9%,var(--kpi-feature-surface));
+  }
+  #contenu-principal .pilot-root .pilot-mobile-period button {
+    min-width:0; min-height:40px; padding:6px 4px; color:var(--kpi-feature-muted); font-size:12px; font-weight:700;
+  }
+  #contenu-principal .pilot-root .pilot-mobile-period button[aria-pressed=true] {
+    background:var(--kpi-feature-text); color:var(--dashboard-on-lime);
+  }
+  #contenu-principal .pilot-root .pilot-revenue-finance .finance-mini { display:block; }
+  #contenu-principal .pilot-root .pilot-revenue-finance .finance-performance {
+    padding:0; background:transparent; border:0; box-shadow:none; color:var(--kpi-feature-text);
+  }
+  #contenu-principal .pilot-root .pilot-revenue-finance .finance-performance-head,
+  #contenu-principal .pilot-root .pilot-revenue-finance :is(.finance-headline,.finance-baseline,.finance-metric-note) { display:none; }
+  #contenu-principal .pilot-root .pilot-revenue-finance .finance-mobile-disclosure {
+    color:var(--dashboard-lime); margin-block-start:4px;
+  }
+  #contenu-principal .pilot-root .pilot-revenue-finance .finance-details { color:var(--dashboard-text); }
+  #contenu-principal .pilot-root .pilot-revenue-finance .finance-details:not([hidden]) {
+    background:var(--dashboard-card); border-radius:10px; padding:12px;
+  }
+  #contenu-principal .pilot-root .pilot-revenue-finance .finance-analysis { margin-top:12px; }
+}
+
+@media (max-width:600px) {
+  #contenu-principal .pilot-root .pilot-revenue-finance .finance-definition {
+    color:var(--kpi-feature-muted); margin-block-start:4px;
+  }
+  #contenu-principal .pilot-root .pilot-revenue-finance .finance-date,
+  #contenu-principal .pilot-root .pilot-revenue-finance .finance-info-trigger { color:var(--kpi-feature-muted); }
+}
+
+/* Welcome banner: the mobile return uses the existing reservation destination. */
+.shift-heading .mobile-hero-return { display:none; }
+@media (max-width:600px) {
+  #contenu-principal .pilot-root .command-hero {
+    display:block; overflow:hidden; background:var(--dashboard-card);
+    border:1px solid var(--dashboard-border); box-shadow:var(--dashboard-shadow);
+  }
+  #contenu-principal .pilot-root .shift-heading {
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"intro refresh" "photo photo" "create create" "notice notice" "message message";
+    align-items:start; border:0; border-radius:0; box-shadow:none; overflow:hidden;
+  }
+  #contenu-principal .pilot-root .shift-console,
+  #contenu-principal .pilot-root .shift-controls,
+  #contenu-principal .pilot-root .shift-primary-actions { display:contents; }
+  #contenu-principal .pilot-root .shift-intro { grid-area:intro; padding:16px 0 6px 16px; }
+  #contenu-principal .pilot-root .shift-summary {
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:color-mix(in srgb,var(--dashboard-lime) 20%,var(--dashboard-card)); color:var(--dashboard-link);
+    font-weight:650;
+  }
+  #contenu-principal .pilot-root .shift-heading .shift-refresh {
+    grid-area:refresh; align-self:start; margin:16px 16px 0 6px;
+  }
+  #contenu-principal .pilot-root .shift-vehicle {
+    grid-area:photo; height:clamp(155px,48vw,205px); min-height:0; max-height:none;
+    width:100%; margin:0; aspect-ratio:auto; mask-image:none;
+    background-size:172% auto; background-position:90% 59%;
+  }
+  #contenu-principal .pilot-root .shift-heading .shift-create {
+    grid-area:create; margin:8px 16px 12px; min-height:48px; justify-content:center;
+  }
+  #contenu-principal .pilot-root .shift-controls > small {
+    grid-area:message; padding:0 16px 12px;
+  }
+  #contenu-principal .pilot-root .command-hero > .attention-brief { display:none; }
+  #contenu-principal .pilot-root .mobile-hero-return {
+    grid-area:notice; display:flex; align-items:center; gap:12px; width:auto;
+    min-height:64px; margin:0 8px 8px; padding:10px 12px; border:0; border-radius:12px;
+    background:var(--dashboard-background); color:var(--dashboard-text); text-align:start;
+  }
+  #contenu-principal .pilot-root .mobile-hero-return-icon {
+    display:grid; place-items:center; width:38px; height:38px; flex:none; border-radius:10px;
+    background:color-mix(in srgb,var(--dashboard-lime) 25%,var(--dashboard-card)); color:var(--dashboard-link);
+  }
+  #contenu-principal .pilot-root .mobile-hero-return[data-late] { background:var(--dashboard-critical-bg); }
+  #contenu-principal .pilot-root .mobile-hero-return[data-late] :is(.mobile-hero-return-icon,strong) { color:var(--dashboard-critical); }
+  #contenu-principal .pilot-root .mobile-hero-return[data-late] .mobile-hero-return-icon { background:color-mix(in srgb,var(--dashboard-critical) 12%,var(--dashboard-critical-bg)); }
+  #contenu-principal .pilot-root .mobile-hero-return-copy { display:grid; gap:3px; min-width:0; flex:1; }
+  #contenu-principal .pilot-root .mobile-hero-return-copy strong { font-size:14px; line-height:1.3; }
+  #contenu-principal .pilot-root .mobile-hero-return-copy > span { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; color:var(--dashboard-muted); font-size:13px; }
+  #contenu-principal .pilot-root .mobile-hero-return > svg { color:var(--dashboard-muted); flex:none; }
+  [dir=rtl] #contenu-principal .pilot-root .mobile-hero-return > svg { transform:scaleX(-1); }
+}
+@keyframes mobile-hero-car-enter {
+  from { opacity:0; transform:translateX(32px); }
+  to { opacity:1; transform:translateX(0); }
+}
+@media (max-width:600px) and (prefers-reduced-motion:no-preference) {
+  #contenu-principal .pilot-root .shift-vehicle { animation:mobile-hero-car-enter 600ms cubic-bezier(.23,1,.32,1) both; }
+}

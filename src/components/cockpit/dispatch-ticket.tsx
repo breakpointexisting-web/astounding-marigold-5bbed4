@@ -64,7 +64,7 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
   }
 
   return (
-    <div className="dispatch-ticket" data-empty={!row} data-populated={!!row && !partial} onFocusCapture={() => { if (row) setSelected(keyOf(row)); }}>
+    <div className="dispatch-ticket" data-late={current?.state === "late" || undefined} data-empty={!row} data-populated={!!row && !partial} onFocusCapture={() => { if (row) setSelected(keyOf(row)); }}>
       <InstrumentPixels />
       <header className="dispatch-ticket-header">
         <h2 id="ck-activity-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><ArrowLeftRight size={20} /></span><span>{heading}</span></h2>

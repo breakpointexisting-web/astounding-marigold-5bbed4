@@ -79,6 +79,8 @@ export interface KpiData {
   tone?: Tone;
   /** Total de la période précédente (même fenêtre, mois dernier) — revenus. */
   prevTotal?: number;
+  /** Nombre de réservations contribuant au montant, absent si la série est indisponible. */
+  reservationCount?: number;
   /** Nombre de factures impayées correspondant au KPI `unpaid`. */
   unpaidCount?: number;
   /** Ancienneté max en jours sur tous les impayés — null s'il n'y en a aucun. */
@@ -195,6 +197,8 @@ export interface DashboardSnapshot {
   fleet: FleetSlice[];
   planning: { days: PlanningDay[]; rows: PlanningRow[] };
   movements: { departures: MovementRow[]; returns: MovementRow[] };
+  /** Premier retour actif prévu après aujourd’hui, distinct des mouvements du jour. */
+  nextReturn?: MovementRow;
   /** Annonces non actionnables (info). Toujours ≤ 2. */
   notices: Array<{ id: string; tone: Tone; message: Record<Locale, string> }>;
   searchIndex: SearchIndexEntry[];

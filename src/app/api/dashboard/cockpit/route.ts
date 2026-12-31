@@ -104,7 +104,7 @@ export async function GET(req: NextRequest) {
      ne portent aucune valeur principale. */
   const [vehicles, planningVehicles, amount, comparison, activeCount, departureCount, returnCount, overdueCount,
     departureRows, returnRows, overdueRows, invoiceBalance, invoices, unbilledBalance, maintenance, infractions, claims,
-    searchVehicles, searchClients, searchReservations, revenueRows, overdueInvoices, missedRows] = await Promise.all([
+    searchVehicles, searchClients, searchReservations, revenueRows, overdueInvoices, missedRows, futureReturnRows] = await Promise.all([
     read(canVehicles, ["fleet", "kpis.occupancy", "kpis.available", "actions.document"], () => db.vehicle.findMany({
       select: { id: true, plate: true, brand: true, model: true, status: true, insuranceExpiry: true, technicalInspection: true, vignetteExpiry: true },
       orderBy: { plate: "asc" },
@@ -181,6 +181,11 @@ export async function GET(req: NextRequest) {
       },
       orderBy: [{ startDate: "asc" }, { id: "asc" }], take: 8,
     })),
+    read(canMovements, [], () => db.reservation.findMany({
+      where: { status: "active", endDate: { gte: today.lt } },
+      select: { ...movementSelect, endDate: true, reference: true },
+      orderBy: [{ endDate: "asc" }, { id: "asc" }], take: 1,
+    })),
   ]);
 
   const fullName = guard.user.name?.trim() || guard.user.email.split("@")[0];
@@ -208,7 +213,7 @@ export async function GET(req: NextRequest) {
       id: "revenue", label: FR_AR("Montant des réservations TTC", "مبلغ الحجوزات شامل الضريبة"), value, format: "mad",
       delta: comparison ? comparableDelta(value, comparison._sum.totalTTC ?? 0) ?? undefined : undefined,
       deltaUnit: "pct", compareLabel: comparison ? compareLabel : undefined,
-      spark: days, foot: FR_AR("Par date de départ · hors encaissements", "حسب تاريخ المغادرة · لا يمثل التحصيل"),
+      spark: days, reservationCount: revenueRows?.length, foot: FR_AR("Par date de départ · hors encaissements", "حسب تاريخ المغادرة · لا يمثل التحصيل"),
       prevTotal: comparison?._sum.totalTTC ?? undefined,
       shortLabel: FR_AR("Réservations TTC", "الحجوزات شاملة الضريبة"),
     });
@@ -312,7 +317,7 @@ export async function GET(req: NextRequest) {
         : balance > 0 ? { tone: "warning", label: FR_AR("À encaisser", "للتحصيل") } : { tone: "info", label: FR_AR("À signer", "للتوقيع") },
     };
   });
-  const returns: MovementRow[] = [...(returnRows ?? []), ...(overdueRows ?? [])].map((r) => {
+  const returnRow = (r: (NonNullable<typeof returnRows>)[number]): MovementRow => {
     const offsetDays = daysDiff(now, r.endDate);
     return {
       id: r.id, reference: r.reference, kind: "return", at: r.endDate.toISOString(), plate: r.vehicle.plate, vehicle: `${r.vehicle.brand} ${r.vehicle.model}`,
@@ -320,7 +325,9 @@ export async function GET(req: NextRequest) {
       offsetDays, lateLabel: lateLabel(-offsetDays), status: offsetDays < 0
         ? { tone: "danger", label: FR_AR("En retard", "متأخر") } : { tone: "warning", label: FR_AR("Retour attendu", "عودة منتظرة") },
     };
-  });
+  };
+  const returns: MovementRow[] = [...(returnRows ?? []), ...(overdueRows ?? [])].map(returnRow);
+  const nextReturn = futureReturnRows?.[0] ? returnRow(futureReturnRows[0]) : undefined;
 
   /* ---------------- Centre d'action ---------------- */
   const actions: ActionItemData[] = [];
@@ -411,6 +418,7 @@ export async function GET(req: NextRequest) {
   const snapshot: DashboardSnapshot = {
     source: "live", user: { firstName, fullName, role, agency: agency?.trim() || "—" }, now: now.toISOString(),
     kpis, actions, fleet, planning: { days: planningDays(now), rows: planningRows }, movements: { departures, returns },
+    ...(nextReturn && { nextReturn }),
     todayCounts: { departures: departureCount, returns: returnCount }, notices: [], searchIndex, period,
     ...(unbilledReservations && { unbilledReservations }),
     ...(overdueInvoices && { overdueInvoices: {

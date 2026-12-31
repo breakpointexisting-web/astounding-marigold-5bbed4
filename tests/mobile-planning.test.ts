@@ -33,6 +33,9 @@ describe("aperçu mobile du planning", () => {
     expect(html.match(/class="mobile-planning-preview-row"/g)).toHaveLength(2);
     expect(html).toContain("Logan");
     expect(html).toContain("Duster");
+    expect(html.match(/class="mobile-timeline-days"/g)).toHaveLength(1);
+    expect(html).toContain("Libre");
+    expect(html).not.toContain("véhicules chargés");
     expect(html).toMatch(/class="mobile-planning-disclosure" aria-expanded="false"/);
     expect(html).toMatch(/class="mobile-planning-details" hidden=""/);
   });
