@@ -1,0 +1,99 @@
+.reservation-mobile-title { display: none; }
+
+@media (width < 80rem) {
+  .dispatch-shell:has(.dispatch-module[data-module="reservations"]) .dispatch-breadcrumb { display: none; }
+  :root .dispatch-shell .dispatch-module[data-module="reservations"] .workspace-reservations {
+    padding-block-end: max(20px, env(safe-area-inset-bottom));
+    color: var(--dashboard-text);
+    background: var(--dashboard-background);
+    box-shadow: 0 0 0 100vmax var(--dashboard-background);
+    clip-path: inset(0 -100vmax);
+  }
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .workspace-reservations :is(.reservation-desktop-header, .workspace-metric-strip) { display: none; }
+  :root .dispatch-shell .workspace-reservations .reservation-mobile-command {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 98px auto;
+    grid-template-areas: "title views views" "search search filter";
+    align-items: start;
+    gap: 10px 8px;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .reservation-mobile-title { display: block; grid-area: title; min-inline-size: 0; }
+  .reservation-mobile-title h1 { font-size: 23px; font-weight: 720; line-height: 1.15; }
+  .reservation-mobile-title p { margin-block-start: 3px; font-size: 13px; color: var(--dashboard-muted); }
+  .reservation-mobile-title bdi { white-space: nowrap; }
+  .reservation-mobile-command .workspace-reservation-views { grid-area: views; }
+  .reservation-mobile-command .workspace-search { grid-area: search; min-inline-size: 0; }
+  .reservation-mobile-command .workspace-reservation-filter { grid-area: filter; inline-size:44px; }
+  :root .dispatch-shell .workspace-reservations .reservation-mobile-command :is(.workspace-search input, .workspace-reservation-filter) {
+    block-size: 44px; background: var(--dashboard-card); border: 1px solid var(--dashboard-border); border-radius: 12px;
+    color: var(--dashboard-text); box-shadow: none;
+  }
+  .reservation-mobile-command .workspace-filter-label { display:none; }
+  .reservation-mobile-command .workspace-reservation-views [data-slot="tabs-list"] {
+    background: color-mix(in srgb, var(--dashboard-muted) 9%, var(--dashboard-background)); padding: 3px; border-radius: 12px;
+  }
+  .reservation-mobile-command .workspace-reservation-views [data-slot="tabs-trigger"] { inline-size: 44px; block-size: 44px; padding: 0; color: var(--dashboard-muted); }
+  .reservation-mobile-command .workspace-reservation-views [data-slot="tabs-trigger"] span { display:none; }
+  .reservation-mobile-command .workspace-reservation-views [data-state="active"] { background: var(--dashboard-card); color: var(--dashboard-text); }
+  .reservation-mobile-chips { display:flex; gap:6px; overflow-x:auto; padding:2px; }
+  .reservation-mobile-chips,
+  .dispatch-scroll:has(.workspace-reservations) { scrollbar-width:none; }
+  .reservation-mobile-chips::-webkit-scrollbar,
+  .dispatch-scroll:has(.workspace-reservations)::-webkit-scrollbar { display:none; }
+  .reservation-mobile-chips button {
+    flex:none; min-block-size:44px; border:1px solid var(--dashboard-border); border-radius:10px; padding-inline:10px;
+    background:var(--dashboard-card); color:var(--dashboard-text); font-weight:600; white-space:nowrap;
+  }
+  .reservation-mobile-chips button[aria-pressed="true"] { border-color:var(--dashboard-link); color:var(--dashboard-link); }
+  .reservation-mobile-chips [data-group="late"] bdi { color:var(--dashboard-critical); }
+  .reservation-mobile-history summary { min-block-size:44px; padding: 10px; color:var(--dashboard-muted); cursor:pointer; }
+  .reservation-mobile-group-heading { display:flex; justify-content:space-between; align-items:center; margin-block-end:7px; }
+  .reservation-mobile-group-heading h2 { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:700; }
+  .reservation-mobile-group-heading > bdi { color:var(--dashboard-muted); }
+  .reservation-mobile-group-heading h2 span { display:grid; place-items:center; inline-size:30px; block-size:30px; border-radius:9px; background:var(--dashboard-card); }
+  .reservation-mobile-group-heading[data-group="late"] h2 span { background:var(--dashboard-critical-bg); color:var(--dashboard-critical); }
+  .reservation-mobile-card {
+    position:relative; min-inline-size:0;
+    border:1px solid var(--dashboard-border); border-radius:16px; background:var(--dashboard-card); box-shadow:var(--dashboard-kpi-shadow);
+    color:var(--dashboard-text); font-size:13px;
+  }
+  .reservation-mobile-card .rental-ticket-content { gap:8px; padding:12px; color:inherit; }
+  .reservation-mobile-card .reservation-record-identity { grid-template-columns: 46px minmax(0, 1fr) minmax(0, max-content); }
+  :root .dispatch-shell .dispatch-module[data-module="reservations"] .reservation-mobile-card .reservation-record-photo {
+    inline-size:46px; block-size:40px; display:grid; place-items:center; border-radius:9px;
+    color:var(--dashboard-muted); background:var(--dashboard-background);
+  }
+  .reservation-mobile-vehicle { display:block; font-size:15px; line-height:1.2; overflow-wrap:anywhere; }
+  .reservation-mobile-card .rental-dispatch-status { max-inline-size:105px; white-space:normal; border:0; border-radius:999px; }
+  .reservation-mobile-card .rental-dispatch-status :is(i,svg) { display:none; }
+  .reservation-mobile-card .rental-dispatch-status[data-tone="late"] { color:var(--dashboard-critical); background:var(--dashboard-critical-bg); }
+  .reservation-mobile-client, .reservation-mobile-period { color:var(--dashboard-muted); overflow-wrap:anywhere; }
+  .reservation-mobile-client strong { color:var(--dashboard-text); }
+  .reservation-mobile-period { display:flex; flex-wrap:wrap; gap:5px; font-variant-numeric:tabular-nums; }
+  .reservation-mobile-card .rental-ticket-footer { align-items:center; flex-wrap:wrap; gap:8px; border-color:var(--dashboard-border); padding-block-start:8px; }
+  .reservation-mobile-card .rental-dispatch-amount { text-align:start; flex:1 1 96px; min-inline-size:0; }
+  .reservation-mobile-card .rental-dispatch-amount strong { color:var(--dashboard-text); }
+  .reservation-mobile-card .rental-dispatch-amount > span { color:var(--dashboard-urgent); font-size:12px; }
+  .reservation-mobile-card .rental-ticket-actions { margin-inline-start:auto; gap:5px; }
+  .reservation-mobile-card .rental-ticket-actions [data-slot="button"] {
+    min-inline-size:44px; min-block-size:44px; padding-inline:8px; background:var(--dashboard-card); color:var(--dashboard-text);
+    border: 1px solid var(--dashboard-border); border-radius:9px;
+  }
+  .workspace-reservations :is(.reservation-mobile-card button, .rental-ticket-actions a, .reservation-mobile-chips button):focus-visible {
+    outline:2px solid var(--dashboard-link); outline-offset:-2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .reservation-mobile-groups { animation: reservation-list-enter 280ms cubic-bezier(.23,1,.32,1) both; }
+    .reservation-mobile-card { transition: transform 160ms cubic-bezier(.23,1,.32,1), box-shadow 200ms cubic-bezier(.23,1,.32,1); }
+    .reservation-mobile-card:has(.rental-ticket-open:active) { transform:scale(.98); }
+    .reservation-mobile-card:focus-within { box-shadow:var(--dashboard-kpi-hover-shadow); }
+    @media (hover: hover) { .reservation-mobile-card:hover { transform:translateY(-2px); box-shadow:var(--dashboard-kpi-hover-shadow); } }
+  }
+}
+
+@keyframes reservation-list-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }

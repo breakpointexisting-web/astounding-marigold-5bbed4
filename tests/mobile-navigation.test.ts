@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { MobileNavigation, mobileDockItems, mobileQuickItems, mobileRemainingGroups } from "@/components/cockpit/mobile-navigation";
+import { MobileNavigation, mobileDockItems, mobileMenuGroups } from "@/components/cockpit/mobile-navigation";
 import { isKeyboardViewportOccluded } from "@/lib/mobile-shell";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { NavGroup, NavItem } from "@/components/cockpit/ck-shell";
@@ -13,6 +13,13 @@ const all: NavItem[] = [
   { id: "clients", label: "Clients", icon: "clients" },
   { id: "invoices", label: "Factures", icon: "invoice" },
   { id: "calendar", label: "Calendrier", icon: "calendar" },
+  { id: "blacklist", label: "Liste noire", icon: "blacklist" },
+  { id: "maintenance", label: "Maintenance", icon: "maintenance" },
+  { id: "sinistres", label: "Sinistres", icon: "claims" },
+  { id: "infractions", label: "Infractions", icon: "infraction" },
+  { id: "tasrih", label: "Tasrih-Saeq", icon: "tasrih" },
+  { id: "settings", label: "Paramètres", icon: "settings" },
+  { id: "audit", label: "Audit", icon: "audit" },
 ];
 const groupsFor = (role: keyof typeof PERMISSIONS): NavGroup[] => [{
   key: "test", label: "Modules", items: all.filter(item => PERMISSIONS[role].canView.includes(item.id)),
@@ -43,15 +50,25 @@ describe("navigation mobile autorisée", () => {
     for (const role of ["admin", "agent", "comptable"] as const) {
       const groups = groupsFor(role).map(group => ({ ...group, items: group.items.map(item => ({ ...item, count: item.id === "reservations" || item.id === "invoices" ? 2 : undefined })) }));
       const dock = mobileDockItems(groups);
-      const quick = mobileQuickItems(groups);
-      const remaining = mobileRemainingGroups(groups, dock, quick).flatMap(group => group.items);
-      const destinations = [...dock, ...quick, ...remaining];
+      const menu = mobileMenuGroups(groups, "fr").flatMap(group => group.items);
       for (const item of groups.flatMap(group => group.items)) {
-        expect(destinations.some(entry => entry.id === item.id)).toBe(true);
-        if (item.count) expect([...quick, ...remaining].some(entry => entry.id === item.id && entry.count === item.count)).toBe(true);
+        expect([...dock, ...menu]).toContainEqual(item);
       }
-      expect(quick.every(item => PERMISSIONS[role].canView.includes(item.id))).toBe(true);
+      expect(menu.every(item => PERMISSIONS[role].canView.includes(item.id))).toBe(true);
+      expect(menu.some(item => item.id === "reservations")).toBe(false);
+      if (PERMISSIONS[role].canView.includes("reservations")) {
+        const html = renderToStaticMarkup(createElement(MobileNavigation, { groups, active: "dashboard", lang: "fr", onSelect: () => {} }));
+        expect(html).toMatch(/aria-label="Réservations"[^>]+aria-describedby="mobile-reservation-count"[\s\S]+?<span class="mobile-menu-badge">2<\/span>/);
+      }
     }
+  });
+  it("organise les modules du menu selon les groupes opérationnels demandés", () => {
+    const sections = mobileMenuGroups(groupsFor("admin"), "fr");
+    expect(sections.map(section => [section.label, section.items.map(item => item.id)])).toEqual([
+      ["Gestion", ["clients", "calendar", "invoices", "blacklist"]],
+      ["Véhicules et risques", ["maintenance", "sinistres", "infractions", "tasrih"]],
+      ["Administration", ["settings", "audit"]],
+    ]);
   });
 });
 

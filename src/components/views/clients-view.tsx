@@ -1,5 +1,8 @@
 "use client";
 
+import "./clients-mobile.css";
+import { ArrowDownUp, Phone } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ClientDocumentScan } from "@/components/views/client-document-scan";
 import { ClientTasrihProfileFields } from "@/components/views/client-tasrih-profile-fields";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
@@ -94,7 +97,7 @@ interface Client extends ClientTasrihProfile {
 }
 
 export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: string | null; initialSearch?: { query: string; nonce: number } } = {}) {
-  const { t: trUi } = useI18n();
+  const { t: trUi, lang } = useI18n();
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -245,9 +248,29 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   if (directoryOrder === "rentals") displayed.sort((a, b) => (b._count?.reservations ?? 0) - (a._count?.reservations ?? 0));
   if (directoryOrder === "name") displayed.sort((a, b) => (a.companyName || a.lastName).localeCompare(b.companyName || b.lastName, "fr"));
 
+  const verifiedCount = clients.filter(client => client.kycStatus === "verified").length;
+  const rejectedCount = clients.filter(client => client.kycStatus === "rejected").length;
+  const directoryReady = !loading && !loadError;
+  const orderOptions = [
+    { value: "default", label: trUi("ui.ordre_initial") },
+    { value: "rentals", label: trUi("ui.plus_de_locations") },
+    { value: "name", label: trUi("ui.nom_de_a_a_z") },
+  ];
+
   return (
-    <PageShell className="workspace-register" header={<WorkspacePageHeader title={trUi("search.group.clients")}
+    <PageShell className="workspace-register clients-workspace" header={<WorkspacePageHeader className="clients-desktop-header" title={trUi("search.group.clients")}
       category={trUi("workspace.category.clients")} count={!loading && !loadError ? clientCount : undefined} actions={headerActions} />}>
+      <div className="clients-mobile-header">
+        <div><h1>{trUi("search.group.clients")}</h1>{directoryReady && <p>{clientCount}</p>}</div>
+        {headerActions}
+      </div>
+      {directoryReady && clients.length > 0 && <div className="clients-mobile-progress">
+        <div className="clients-mobile-track" aria-hidden="true">
+          {verifiedCount > 0 && <span style={{ flexGrow: verifiedCount }} data-verified />}
+          {verifiedCount < clients.length && <span style={{ flexGrow: clients.length - verifiedCount }} />}
+        </div>
+        <p>{lang === "ar" ? `${verifiedCount} تم التحقق منهم من أصل ${clients.length}` : `${verifiedCount} vérifié${verifiedCount === 1 ? "" : "s"} sur ${clients.length}`}</p>
+      </div>}
       <WorkspaceMetricStrip label={trUi("ui.dossiers_clients")} busy={loading} items={segments.map(item => ({
         id: item.key,
         label: item.key === "all" ? trUi("workspace.directory") : item.label,
@@ -257,19 +280,48 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         onSelect: () => setSegment(item.key),
       }))} />
 
-      <WorkspaceCommandBar label={trUi("ui.commandes_du_registre")}>
+      <WorkspaceCommandBar className="clients-mobile-command" label={trUi("ui.commandes_du_registre")}>
         <WorkspaceSearch label={trUi("ui.rechercher_nom_cin_telephone_email")} placeholder={trUi("workspace.search.clients")}
           clearLabel={trUi("workspace.clear_search")} value={search} onChange={setSearch} />
         {!loading && !loadError && clients.length > 1 && (
+          <>
           <label className="workspace-sort"><span>{trUi("ui.trier_par")}</span>
             <select aria-label={trUi("ui.ordre_du_repertoire")} value={directoryOrder} onChange={event => setDirectoryOrder(event.target.value)}>
-              <option value="default">{trUi("ui.ordre_initial")}</option><option value="rentals">{trUi("ui.plus_de_locations")}</option><option value="name">{trUi("ui.nom_de_a_a_z")}</option>
+              {orderOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </label>
+          <div className="clients-mobile-sort">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" variant="outline" size="icon" aria-label={trUi("ui.ordre_du_repertoire")}><ArrowDownUp /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuRadioGroup value={directoryOrder} onValueChange={setDirectoryOrder}>
+                  {orderOptions.map(option => <DropdownMenuRadioItem key={option.value} value={option.value}>{option.label}</DropdownMenuRadioItem>)}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          </>
         )}
       </WorkspaceCommandBar>
-      {!loading && !loadError && <SectionResults label={trUi(displayed.length === 1 ? "clients.results_one" : "clients.results_many").replace("{count}", String(displayed.length))}
-        onReset={search || segment !== "all" ? () => { setSearch(""); setSegment("all"); } : undefined} />}
+      {directoryReady && <div className="clients-mobile-chips" role="group" aria-label={trUi("ui.dossiers_clients")}>
+        {["all", "pending", "verified", "blacklisted", "rejected"].filter(key => key !== "rejected" || rejectedCount > 0).map(key => {
+          const item = segments.find(entry => entry.key === key)!;
+          const labels: Record<string, string> = {
+            all: lang === "ar" ? "الكل" : "Tous",
+            pending: lang === "ar" ? "للتحقق" : "À vérifier",
+            verified: lang === "ar" ? "تم التحقق" : "Vérifiés",
+            blacklisted: trUi("workspace.blacklist"),
+            rejected: lang === "ar" ? "مرفوضون" : "Rejetés",
+          };
+          return <button key={key} type="button" data-status={key} aria-pressed={segment === key} onClick={() => setSegment(key)}>
+            {labels[key]} <bdi>{clients.filter(item.matches).length}</bdi>
+          </button>;
+        })}
+      </div>}
+      {!loading && !loadError && <div className={cn("contents", !search && segment === "all" && "clients-quiet-results")}><SectionResults label={trUi(displayed.length === 1 ? "clients.results_one" : "clients.results_many").replace("{count}", String(displayed.length))}
+        onReset={search || segment !== "all" ? () => { setSearch(""); setSegment("all"); } : undefined} /></div>}
 
       {/* Liste : lignes compactes dans une seule surface sur mobile. */}
       {loading ? (
@@ -300,14 +352,12 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         <EmptyState icon="clients" title={trUi(search || segment !== "all" ? "clients.none_matching" : "clients.none")} description={trUi(search || segment !== "all" ? "clients.change_filters" : "clients.add_first")} />
       ) : (
         <>
-          <div className="mx-1 lg:hidden">
-            <div className="module-record-card overflow-hidden rounded-card border border-line bg-surface-card">
-              <div className="client-mobile-list divide-y divide-line">
+          <div className="lg:hidden">
+              <div className="client-mobile-list">
                 {displayed.map((client) => (
                   <MobileClientRow key={client.id} client={client} onClick={() => handleView(client)} />
                 ))}
               </div>
-            </div>
           </div>
           <div className="dispatch-people-grid hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3">
             {displayed.map((c) => (
@@ -371,53 +421,38 @@ function formatPhoneForDisplay(phone: string) {
 }
 
 function MobileClientRow({ client, onClick }: { client: Client; onClick: () => void }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const name = getClientDisplayName(client);
   const isCompany = client.type === "company";
   const initials = isCompany
     ? (client.companyName || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toLocaleUpperCase("fr-MA")
     : `${client.firstName?.trim()[0] || ""}${client.lastName?.trim()[0] || ""}`.toLocaleUpperCase("fr-MA");
   const status = CLIENT_KYC_STATUS[client.kycStatus as keyof typeof CLIENT_KYC_STATUS];
-  const statusLabel = client.blacklisted ? t("workspace.blacklist") : status ? t(`clients.kyc.${client.kycStatus}`) : client.kycStatus;
-  const statusClass = client.blacklisted || client.kycStatus === "rejected"
-    ? "bg-danger-soft text-danger"
-    : client.kycStatus === "verified"
-      ? "bg-success-soft text-success"
-      : "bg-warning-soft text-warning";
+  const statusLabel = client.blacklisted ? t("workspace.blacklist") : client.kycStatus === "pending"
+    ? lang === "ar" ? "للتحقق" : "À vérifier"
+    : status ? t(`clients.kyc.${client.kycStatus}`) : client.kycStatus;
+  const badgeTone = client.blacklisted || client.kycStatus === "rejected" ? "danger" : client.kycStatus === "verified" ? "verified" : "pending";
+  const phone = client.phone.replace(/[\s().-]/g, "");
+  const callable = /^\+?[0-9]{7,15}$/.test(phone);
   const reservationCount = client._count?.reservations ?? 0;
   const rentalLabel = t(reservationCount === 1 ? "clients.reservation_count_one" : "clients.reservation_count").replace("{count}", String(reservationCount));
   const identity = client.cin?.trim() || client.passportNumber?.trim();
   const identityLabel = client.cin?.trim() ? t("ui.cin") : t("ui.passeport");
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={t("clients.open_detail").replace("{name}", `\u2068${name}\u2069`)}
-      className={cn(
-        "flex min-h-18 w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
-        client.blacklisted && "border-s-[3px] border-s-danger-solid",
-      )}
-    >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface-subtle text-sm font-semibold text-text-subtitle" aria-hidden="true">
-        {initials || "?"}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex min-w-0 items-center justify-between gap-2 text-sm leading-4">
-          <span className="truncate font-semibold text-ink" title={name}><bdi>{name}</bdi></span>
-          <span className={cn("inline-flex h-5 shrink-0 items-center rounded-full px-2.5 text-xs font-medium", statusClass)}>
-            {statusLabel}
-          </span>
-        </span>
-        <span className="block truncate text-sm leading-[14px] text-ck-muted tabular-nums" title={`${formatPhoneForDisplay(client.phone)}${client.city ? ` · ${formatDisplayWords(client.city)}` : ""}`}>
-          <bdi dir="ltr">{formatPhoneForDisplay(client.phone)}</bdi>{client.city ? ` · ${formatDisplayWords(client.city)}` : ""}
-        </span>
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs text-ck-muted tabular-nums">
-          {identity && <span className="workspace-record-id">{identityLabel} <bdi>{identity}</bdi></span>}
-          <span>{rentalLabel}</span>
-        </span>
-      </span>
-    </button>
+    <div className="client-mobile-row">
+      <button type="button" onClick={onClick} className="client-mobile-open"
+        aria-label={t("clients.open_detail").replace("{name}", `\u2068${name}\u2069`)} />
+      <span className="client-mobile-avatar" aria-hidden="true">{initials || "?"}</span>
+      <div className="client-mobile-meta">
+        <div className="client-mobile-name"><strong><bdi>{name}</bdi></strong><span className="client-mobile-badge" data-tone={badgeTone}>{statusLabel}</span></div>
+        {(client.phone || client.city) && <p>{client.phone && <bdi dir="ltr">{formatPhoneForDisplay(client.phone)}</bdi>}{client.phone && client.city ? " · " : ""}{client.city && <bdi>{formatDisplayWords(client.city)}</bdi>}</p>}
+        <p>{identity && <>{identityLabel} <bdi>{identity}</bdi> · </>}{rentalLabel}</p>
+      </div>
+      {callable && <Button asChild variant="outline" size="icon" className="client-mobile-call">
+        <a href={`tel:${phone}`} aria-label={`${t("dispatch.reservations.call")} : ${name}`}><Phone aria-hidden="true" /></a>
+      </Button>}
+    </div>
   );
 }
 

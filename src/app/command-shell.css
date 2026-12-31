@@ -723,8 +723,7 @@ html:not(.dark) .ck.dispatch-shell {
 .mobile-sheet-heading h2 { margin:0; color:var(--mobile-sheet-ink); font-size:19px; line-height:1.3; font-weight:750 }
 .mobile-sheet-close { display:grid; place-items:center; flex:none; inline-size:44px; block-size:44px; border-radius:10px; font-size:26px }
 .mobile-sheet-body { min-block-size:0; overflow-y:auto; overscroll-behavior:contain; padding:0 20px calc(22px + env(safe-area-inset-bottom, 0px)); scrollbar-width:thin }
-.mobile-sheet-groups { display:grid; gap:14px; padding-block-end:6px }
-.mobile-sheet :is(.mobile-sheet-groups,.mobile-quick,.mobile-account-group,.mobile-preferences) h3 { margin:10px 0 7px; font-size:12px; line-height:1.4; font-weight:700; color:var(--mobile-sheet-muted) }
+.mobile-sheet :is(.mobile-account-group,.mobile-preferences) h3 { margin:10px 0 7px; font-size:12px; line-height:1.4; font-weight:700; color:var(--mobile-sheet-muted) }
 .mobile-sheet-list { display:grid; overflow:hidden; border:1px solid var(--mobile-sheet-line); border-radius:16px; background:var(--mobile-group) }
 .mobile-sheet-list > button { display:flex; align-items:center; gap:12px; min-block-size:52px; padding:8px 14px; text-align:start; color:var(--mobile-sheet-ink); font-size:14px; font-weight:650 }
 .mobile-sheet-list > button + button { border-block-start:1px solid var(--mobile-sheet-line) }
@@ -735,13 +734,56 @@ html:not(.dark) .ck.dispatch-shell {
 .dark .mobile-sheet-list > button[aria-current=page] > svg:first-child, .midnight .mobile-sheet-list > button[aria-current=page] > svg:first-child { color:#b9f227 }
 .mobile-row-arrow { flex:none; color:var(--mobile-sheet-muted) }
 [dir=rtl] .mobile-row-arrow { transform:scaleX(-1) }
-.mobile-count { min-inline-size:24px; padding:2px 6px; border-radius:8px; background:var(--mobile-sheet-hover); text-align:center; font-variant-numeric:tabular-nums }
-.mobile-quick { margin-block-end:18px }
-.mobile-quick-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(82px,1fr)); gap:8px }
-.mobile-quick-grid > button { display:grid; justify-items:start; align-content:center; gap:8px; min-inline-size:0; min-block-size:94px; padding:12px; border:1px solid var(--mobile-sheet-line); border-radius:15px; background:var(--mobile-group); color:var(--mobile-sheet-ink); font-size:13px; font-weight:700; text-align:start }
-.mobile-quick-grid > button[aria-current=page] { box-shadow:inset 0 0 0 2px #799f16 }
-.mobile-quick-icon, .mobile-create-icon { position:relative; display:grid; place-items:center; flex:none; inline-size:34px; block-size:34px; border-radius:10px; background:var(--mobile-sheet-hover); color:var(--mobile-sheet-ink) }
-.mobile-quick-icon small { position:absolute; inset-block-start:-5px; inset-inline-end:-8px; min-inline-size:18px; padding:2px 4px; border-radius:7px; background:#b9f227; color:#151719; font-size:10px; text-align:center }
+.mobile-create-icon { position:relative; display:grid; place-items:center; flex:none; inline-size:34px; block-size:34px; border-radius:10px; background:var(--mobile-sheet-hover); color:var(--mobile-sheet-ink) }
+.mobile-sheet.mobile-more-sheet {
+  --mobile-sheet-surface:var(--dashboard-background); --mobile-sheet-ink:var(--dashboard-text);
+  --mobile-sheet-muted:var(--dashboard-muted); --mobile-sheet-hover:var(--dashboard-border);
+  --mobile-focus:var(--dashboard-link);
+  border:1px solid var(--dashboard-border);
+  max-block-size:calc(100dvh - max(12px, env(safe-area-inset-top, 0px)));
+}
+.mobile-more-sheet .mobile-sheet-grip { block-size:18px }
+.mobile-more-sheet .mobile-sheet-heading { padding:0 12px 5px }
+.mobile-more-sheet .mobile-sheet-heading h2 { font-size:23px }
+.mobile-more-sheet .mobile-sheet-close { border:1px solid var(--dashboard-border) }
+.mobile-more-sheet .mobile-menu-groups {
+  display:flex; flex-direction:column; gap:9px;
+  padding:0 12px calc(14px + env(safe-area-inset-bottom, 0px)); scrollbar-width:none;
+}
+.mobile-menu-groups h3 { margin:0 0 7px 2px; font-size:13px; line-height:1.3; font-weight:700; color:var(--dashboard-muted) }
+.mobile-menu-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px }
+.mobile-menu-grid > button {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  min-inline-size:0; min-block-size:81px; padding:7px 1px;
+  border:1px solid var(--dashboard-border); border-radius:13px;
+  background:var(--dashboard-card); color:var(--dashboard-text); box-shadow:var(--dashboard-shadow);
+  text-align:center; font-size:clamp(11px,3.33vw,14px); line-height:1.15; font-weight:700;
+  letter-spacing:-.015em; overflow-wrap:anywhere; text-wrap:balance;
+}
+.mobile-menu-grid > button[aria-current="page"] { border-color:var(--dashboard-link) }
+.mobile-menu-icon {
+  position:relative; display:grid; place-items:center; flex:none;
+  inline-size:38px; block-size:38px; border-radius:11px;
+  background:color-mix(in srgb,var(--dashboard-muted) 10%,var(--dashboard-card));
+  color:var(--dashboard-muted);
+}
+[data-menu-group="management"] .mobile-menu-icon {
+  background:color-mix(in srgb,var(--dashboard-lime) 25%,var(--dashboard-card));
+  color:var(--dashboard-link);
+}
+[data-menu-group="risk"] .mobile-menu-icon { background:var(--dashboard-urgent-bg); color:var(--dashboard-urgent) }
+.mobile-dock-item > .mobile-menu-icon { inline-size:24px; block-size:28px; overflow:visible; background:none; color:inherit }
+.mobile-menu-badge {
+  position:absolute; inset-block-start:-4px; inset-inline-end:-6px;
+  display:grid; place-items:center; min-inline-size:18px; block-size:18px; padding-inline:3px;
+  border:1px solid var(--dashboard-card); border-radius:999px;
+  color:var(--dashboard-on-critical); background:var(--dashboard-urgent);
+  font-size:10px; line-height:1; font-weight:750; font-variant-numeric:tabular-nums;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mobile-menu-grid > button { transition:transform 160ms cubic-bezier(.23,1,.32,1) }
+  .mobile-menu-grid > button:active { transform:scale(.97) }
+}
 .mobile-create-list { margin-block:8px 4px }
 .mobile-create-list > button:first-child .mobile-create-icon { background:#b9f227; color:#151719 }
 .mobile-create-copy { display:grid; gap:2px }
@@ -769,7 +811,7 @@ html:not(.dark) .ck.dispatch-shell {
 .mobile-signout .mobile-account-logout { color:#bd3e46 }
 .dark .mobile-signout .mobile-account-logout, .midnight .mobile-signout .mobile-account-logout { color:#ff9ba0 }
 .mobile-sheet :is(button):focus-visible { outline:2px solid var(--mobile-focus); outline-offset:-3px }
-@media (hover:hover) and (pointer:fine) { .mobile-sheet-list > button:hover, .mobile-quick-grid > button:hover { background:var(--mobile-sheet-hover) } }
+@media (hover:hover) and (pointer:fine) { .mobile-sheet-list > button:hover, .mobile-menu-grid > button:hover { background:var(--mobile-sheet-hover) } }
 .mobile-sheet :is(button):active { background:var(--mobile-sheet-hover) }
 @media (prefers-reduced-motion:no-preference) {
   .mobile-sheet-overlay[data-state=open] { animation:mobile-scrim-in 180ms ease-out }

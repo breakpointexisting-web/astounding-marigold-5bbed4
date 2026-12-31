@@ -1,5 +1,7 @@
 "use client";
 
+import "./fleet-mobile.css";
+import { todayWindow } from "@/lib/cockpit/dashboard-period";
 import { translate, useI18n, type Lang , localizeApiError } from "@/lib/i18n";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -144,6 +146,7 @@ export function FleetManagementView({
   initialStatus,
   initialVehicleId,
   onCreateReservation,
+  onOpenReservation,
   onScheduleMaintenance,
   createFormIntent,
   onCreateFormIntentHandled,
@@ -152,6 +155,7 @@ export function FleetManagementView({
   initialSearch?: { query: string; nonce: number };
   initialVehicleId?: string;
   onCreateReservation?: (vehicleId: string) => void;
+  onOpenReservation?: (reservationId: string) => void;
   onScheduleMaintenance?: (vehicleId: string) => void;
   /**
    * Ouverture directe du formulaire d'ajout de véhicule, demandée depuis
@@ -275,6 +279,7 @@ export function FleetManagementView({
   const usableVehicles = vehicles.length - statusCounts.maintenance - statusCounts.outOfService;
   const occupancy = occupancyRate({ rented: statusCounts.rented, maintenance: statusCounts.maintenance, outOfService: statusCounts.outOfService, total: vehicles.length });
 
+  const otherVehicleCount = vehicles.length - statusCounts.available - statusCounts.rented - statusCounts.maintenance;
   const statCards = [
     { key: "all", label: trUi("fleet.total"), count: vehicles.length, tone: "neutral" },
     { key: "available", label: trUi("status.available"), count: statusCounts.available, tone: "success" },
@@ -425,6 +430,7 @@ export function FleetManagementView({
       className="workspace-register fleet-workspace min-h-full text-ck-ink lg:pb-3"
       header={
         <WorkspacePageHeader
+          className="fleet-desktop-header"
           title={<><span className="lg:hidden">{trUi("nav.vehicles")}</span><span className="hidden lg:inline">{trUi("ui.flotte_de_vehicules")}</span></>}
           category={trUi("workspace.category.fleet")}
           count={!loading && (!loadError || vehicles.length > 0) ? vehicleCount(vehicles.length, lang) : undefined}
@@ -474,7 +480,20 @@ export function FleetManagementView({
         </div>
       )}
 
-      <WorkspaceCommandBar label={trUi("ui.commandes_du_registre")}>
+      <WorkspaceCommandBar className="fleet-mobile-command" label={trUi("ui.commandes_du_registre")}>
+        <div className="fleet-mobile-title">
+          <h1>{trUi("nav.vehicles")}</h1>
+          {(!loading && !loadError || vehicles.length > 0) && <p>{vehicleCount(vehicles.length, lang)} · {lang === "ar" ? "الإشغال" : "occupation"} <bdi>{occupancy} %</bdi></p>}
+        </div>
+        {vehicles.length > 0 && <div className="fleet-mobile-distribution" role="img"
+          aria-label={statCards.slice(1).map(stat => `${stat.label} : ${formatNumber(stat.count)}`).concat(
+            otherVehicleCount > 0
+              ? [`${lang === "ar" ? "أخرى" : "Autres"} : ${formatNumber(otherVehicleCount)}`] : []
+          ).join(" · ")}>
+          {statCards.slice(1).map(stat => stat.count > 0 && <span key={stat.key} data-status={stat.key} style={{ flexGrow: stat.count }} />)}
+          {otherVehicleCount > 0 &&
+            <span data-status="other" style={{ flexGrow: otherVehicleCount }} />}
+        </div>}
         <WorkspaceSearch value={search} onChange={setSearch} label={trUi("ui.rechercher_un_vehicule")}
           placeholder={trUi("workspace.search.fleet")} clearLabel={trUi("workspace.clear_search")} />
           <Button ref={filterTriggerRef} type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="workspace-filter-trigger"
@@ -494,14 +513,21 @@ export function FleetManagementView({
             <Button data-view="table" type="button" variant="ghost" aria-pressed={viewMode === "table"} onClick={() => setViewMode("table")} className={cn(viewMode === "table" && "bg-surface-card text-ck-ink")}><List /> {trUi("ui.tableau")}</Button>
           </div>
           <div role="group" aria-label={trUi("ui.affichage_de_la_flotte")} className="workspace-view-switch workspace-mobile-switch flex lg:hidden">
-            <Button type="button" variant="ghost" size="sm" aria-pressed={mobileViewMode === "list"} onClick={() => setMobileViewMode("list")}
+            <Button aria-label={trUi("ui.liste")} type="button" variant="ghost" size="sm" aria-pressed={mobileViewMode === "list"} onClick={() => setMobileViewMode("list")}
               className={cn(mobileViewMode === "list" && "bg-surface-card text-ck-ink")}><List /> <span>{trUi("ui.liste")}</span></Button>
-            <Button type="button" variant="ghost" size="sm" aria-pressed={mobileViewMode === "cards"} onClick={() => setMobileViewMode("cards")}
+            <Button aria-label={trUi("fleet.showroom")} type="button" variant="ghost" size="sm" aria-pressed={mobileViewMode === "cards"} onClick={() => setMobileViewMode("cards")}
               className={cn(mobileViewMode === "cards" && "bg-surface-card text-ck-ink")}><LayoutGrid /> <span>{trUi("fleet.showroom")}</span></Button>
           </div>
       </WorkspaceCommandBar>
+      {(!loading || vehicles.length > 0) && (!loadError || vehicles.length > 0) &&
+        <div className="fleet-mobile-chips" role="group" aria-label={trUi("ui.indicateurs_de_la_flotte")}>
+          {statCards.map(stat => <button key={stat.key} type="button" aria-pressed={statusFilter === stat.key}
+            data-status={stat.key} onClick={() => setStatusFilter(statusFilter === stat.key ? "all" : stat.key)}>
+            {stat.key === "all" ? (lang === "ar" ? "الكل" : "Tous") : stat.key === "available" ? (lang === "ar" ? stat.label : "Disponibles") : stat.key === "rented" ? (lang === "ar" ? stat.label : "Loués") : stat.label} <bdi>{formatNumber(stat.count)}</bdi>
+          </button>)}
+        </div>}
 
-      <div className="workspace-result-note">
+      <div className="workspace-result-note" data-fleet-quiet={!hasActiveFilterOrSearch && !loading && !openingVehicleId || undefined}>
         <p role="status">
           {openingVehicleId ? trUi("fleet.loading_detail") : loading ? trUi("fleet.loading_fleet") :
             <>{vehicleCount(filteredVehicles.length, lang)}{filteredVehicles.length !== vehicles.length ? ` ${trUi("fleet.of_total").replace("{count}", formatNumber(vehicles.length))}` : ""}</>}
@@ -541,17 +567,15 @@ export function FleetManagementView({
         />
       ) : (
         <>
-          {mobileViewMode === "list" && (
-            <div className="fleet-mobile-list grid grid-cols-[minmax(0,1fr)] gap-3 lg:hidden">
-              {filteredVehicles.map(vehicle => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle.id)}
-                onDelete={() => void requestDelete(vehicle)} />)}
-            </div>
-          )}
-          {(mobileViewMode === "cards" || viewMode === "grid") && (
-            <div className={cn(FLEET_CARD_GRID, mobileViewMode === "list" && "hidden lg:grid", viewMode === "table" && "lg:hidden")}>
+          <div className="fleet-mobile-list lg:hidden" data-view={mobileViewMode}>
+            {filteredVehicles.map(vehicle => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle.id)}
+              onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }} onDelete={() => void requestDelete(vehicle)}
+              onReserve={onCreateReservation ? () => createReservation(vehicle) : undefined} onOpenReservation={onOpenReservation} />)}
+          </div>
+          {viewMode === "grid" && (
+            <div className={cn(FLEET_CARD_GRID, "hidden lg:grid")}>
               {filteredVehicles.map(vehicle => <FleetVehicleCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle.id)}
-                onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }}
-                onDelete={() => void requestDelete(vehicle)} />)}
+                onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }} />)}
             </div>
           )}
           {viewMode === "table" && (
@@ -737,12 +761,10 @@ function FleetVehicleCard({
   vehicle,
   onClick,
   onEdit,
-  onDelete,
 }: {
   vehicle: Vehicle;
   onClick: () => void;
   onEdit: () => void;
-  onDelete: () => void;
 }) {
   const { t: trUi, lang } = useI18n();
   const price = effectivePrice(vehicle);
@@ -786,7 +808,6 @@ function FleetVehicleCard({
           </div>
         </div>
       </button>
-      <FleetDeleteButton vehicle={vehicle} onDelete={onDelete} className="absolute end-2 top-2 lg:hidden" />
       <Button type="button" size="icon" variant="ghost" onClick={onEdit} className="absolute bottom-2 end-1"
         aria-label={vehicleLabel("fleet.edit_vehicle", name, vehicle.plate, lang)} title={trUi("ui.modifier_le_vehicule")}><Pencil /></Button>
     </Card>
@@ -803,63 +824,78 @@ function FleetSpecsLine({ vehicle }: { vehicle: Vehicle }) {
 
 /** Prix journalier — la donnée financière domine son étiquette. */
 function FleetMobilePrice({ vehicle }: { vehicle: Vehicle }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <p className="flex min-w-0 items-baseline gap-1.5">
       <span className="text-sm font-bold tabular-nums text-ck-ink">{formatNumber(effectivePrice(vehicle))}</span>
-      <span className="h-meta">{t("fleet.price_per_day")}</span>
+      <span className="h-meta" title={t("fleet.price_per_day")}><span aria-hidden="true">{lang === "ar" ? "MAD / يوم" : "MAD/j"}</span><span className="sr-only">{t("fleet.price_per_day")}</span></span>
     </p>
   );
 }
 
-function FleetDeleteButton({ vehicle, onDelete, className }: { vehicle: Vehicle; onDelete: () => void; className?: string }) {
-  const { t } = useI18n();
-  const name = `${vehicle.brand} ${vehicle.model}`;
-  return (
-    <Button type="button" size="sm" variant="destructive-outline" className={cn("min-h-11 gap-1.5", className)}
-      aria-label={`${t("ui.supprimer_le_vehicule")} : \u2068${name}\u2069 · \u2066${vehicle.plate}\u2069`}
-      onClick={onDelete}>
-      <Trash2 aria-hidden="true" /> {t("common.delete")}
-    </Button>
-  );
-}
-
-/** Vue LISTE — miniature 16/9 à gauche, informations à droite (défaut). */
-function FleetVehicleRow({ vehicle, onClick, onDelete }: { vehicle: Vehicle; onClick: () => void; onDelete: () => void }) {
+function FleetVehicleRow({ vehicle, onClick, onDelete, onEdit, onReserve, onOpenReservation }: {
+  vehicle: Vehicle; onClick: () => void; onDelete: () => void; onEdit: () => void;
+  onReserve?: () => void; onOpenReservation?: (id: string) => void;
+}) {
   const { t: trUi, lang } = useI18n();
-  return (
-    <div className="overflow-hidden rounded-card border border-line bg-ck-surface">
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={vehicleLabel("fleet.open_detail", `${vehicle.brand} ${vehicle.model}`, vehicle.plate, lang)}
-        className="fleet-vehicle-row group flex w-full min-w-0 items-stretch gap-2.5 rounded-t-card p-2.5 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
-      >
-        <div className="fleet-vehicle-photo relative aspect-[4/3] w-[29%] max-w-32 shrink-0 self-start overflow-hidden rounded-lg bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
-          <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-contain" />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
-          <h2 className="min-w-0 break-words text-base font-bold text-ck-ink"><bdi>{vehicle.brand} {vehicle.model}</bdi></h2>
-          {/* Kilométrage discret sous le nom + plaque (jamais rognée). */}
-          <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <PlateBadge plate={vehicle.plate} compact className="shrink-0" />
-            <span className="h-meta tabular-nums">{formatNumber(vehicle.mileage)} {trUi("ui.km")}</span>
-          </p>
-          {/* UNE ligne de specs : carburant · boîte · places. */}
-          <p className="h-meta break-words">
-            <FleetSpecsLine vehicle={vehicle} />
-          </p>
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-            <FleetStatusBadge status={vehicle.status} className="shrink-0" />
-            <FleetMobilePrice vehicle={vehicle} />
-          </div>
-        </div>
-      </button>
-      <div className="flex justify-end border-t border-line px-2.5 py-1">
-        <FleetDeleteButton vehicle={vehicle} onDelete={onDelete} />
+  const [opening, setOpening] = useState(false);
+  const brand = /^(BMW|MG|BYD|GMC|DS|MINI)$/i.test(vehicle.brand) ? vehicle.brand.toUpperCase() :
+    vehicle.brand.toLocaleLowerCase("fr").replace(/(^|[\s-])\p{L}/gu, letter => letter.toLocaleUpperCase("fr"));
+  const name = `${brand} ${vehicle.model}`;
+  const end = vehicle.status === "rented" ? activeRentalEnd(vehicle) : undefined;
+  const late = end != null && Date.parse(end) < +todayWindow(new Date()).gte;
+  const openRental = async () => {
+    if (!onOpenReservation || opening) return;
+    setOpening(true);
+    try {
+      // The vehicle summary publishes only the return date. Resolve the
+      // reservation through its existing, permission-checked list endpoint.
+      const params = new URLSearchParams({ vehicleId: vehicle.id, status: "active", sort: "end_asc" });
+      const response = await fetch(`/api/reservations?${params}`);
+      if (!response.ok) throw new Error();
+      const rows: unknown = await response.json();
+      const rental = Array.isArray(rows) ? rows.find(row => row?.status === "active" && row.vehicleId === vehicle.id && typeof row.id === "string") : undefined;
+      if (!rental) throw new Error();
+      onOpenReservation(rental.id);
+    } catch {
+      toast.error(lang === "ar" ? "تعذّر فتح الإيجار الجاري." : "Impossible d’ouvrir la location en cours.");
+    } finally {
+      setOpening(false);
+    }
+  };
+  return <article className="fleet-mobile-card" data-status={vehicle.status}>
+    <button type="button" className="fleet-mobile-open" onClick={onClick}
+      aria-label={vehicleLabel("fleet.open_detail", name, vehicle.plate, lang)} />
+    <div className="fleet-vehicle-row">
+      <div className="fleet-vehicle-photo aspect-[4/3]">
+        <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-cover" />
       </div>
+      <div className="fleet-mobile-identity">
+        <h2><bdi>{name}</bdi></h2>
+        <PlateBadge plate={vehicle.plate} compact />
+        <p><FleetSpecsLine vehicle={vehicle} /></p>
+        <p>{formatNumber(vehicle.mileage)} {trUi("ui.km")}{late && <> · <strong className="fleet-mobile-late">{lang === "ar" ? "إرجاع متأخر" : "Retour en retard"}</strong></>}</p>
+      </div>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="ghost" size="icon" className="fleet-mobile-more"
+            aria-label={`${trUi("ui.actions")} : ${name}`}><MoreHorizontal /></Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={onEdit}><Pencil /> {trUi("common.edit")}</DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onSelect={onDelete}><Trash2 /> {trUi("common.delete")}</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
-  );
+    <div className="fleet-mobile-footer">
+      <FleetStatusBadge status={vehicle.status} />
+      <FleetMobilePrice vehicle={vehicle} />
+      {vehicle.status === "available" && onReserve && <Button variant="outline" type="button" onClick={onReserve}>{lang === "ar" ? "حجز" : "Réserver"}</Button>}
+      {end && onOpenReservation && <Button variant="outline" type="button" disabled={opening} onClick={() => void openRental()}>
+        {lang === "ar" ? "عرض الإيجار" : "Voir la location"}
+      </Button>}
+    </div>
+  </article>;
 }
 
 function FleetVehicleTable({
