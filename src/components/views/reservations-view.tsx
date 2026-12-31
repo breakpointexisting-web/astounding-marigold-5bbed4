@@ -760,11 +760,13 @@ export function ReservationsView({
   createFormIntent,
   onCreateFormIntentHandled,
   canCheckAvailability = false,
+  canDelete = false,
 }: {
   initialReservationId?: string;
   onOpenInvoice?: (id: string) => void;
   initialSearch?: { query: string; nonce: number };
   canCheckAvailability?: boolean;
+  canDelete?: boolean;
   createForVehicle?: { vehicleId: string; nonce: number; dates?: AvailabilityDates } | null;
   onCreateForVehicleHandled?: () => void;
   /**
@@ -1190,7 +1192,7 @@ export function ReservationsView({
           focusMovement={focusMovement}
           onClose={() => { setSelected(null); setFocusMovement(false); }}
           onEdit={() => { setEditing(selected); setSelected(null); setShowForm(true); }}
-          onDelete={() => handleDelete(selected.id)}
+          onDelete={canDelete && ["pending", "cancelled"].includes(selected.status) ? () => handleDelete(selected.id) : undefined}
           onStatusChange={(status) => handleStatusChange(selected, status)}
           onOpenInvoice={onOpenInvoice}
           onUpdated={() => {
@@ -1264,7 +1266,7 @@ function ReservationDetailDialog({
   reservation: Reservation;
   onClose: () => void;
   onEdit: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
   onStatusChange: (status: string) => void;
   onOpenInvoice?: (id: string) => void;
   onUpdated?: () => void;
@@ -1792,9 +1794,9 @@ function ReservationDetailDialog({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line pt-3">
-          <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
+          {onDelete && <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
             <AppIcon name="delete" size="sm" /> {trUi("common.delete")}
-          </Button>
+          </Button>}
           <Button variant="outline" size="sm" className="gap-1.5" onClick={onEdit}>
             <AppIcon name="edit" size="sm" /> {trUi("ui.modifier_la_reservation")}
           </Button>

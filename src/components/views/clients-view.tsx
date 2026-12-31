@@ -212,13 +212,24 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
 
   const handleDelete = async (id: string) => {
     if (!confirm(trUi("clients.confirm_delete"))) return;
-    const res = await fetch(`/api/clients/${id}`, { method: "DELETE" });
-    if (res.ok) {
+    try {
+      let res = await fetch(`/api/clients/${id}`, { method: "DELETE" });
+      let error = res.ok ? null : await res.json().catch(() => null);
+      if (res.status === 409 && error?.code === "LINKED_RECORDS") {
+        const warning = localizeApiError(error.error, lang) || trUi("clients.confirm_delete");
+        if (!confirm(warning)) return;
+        res = await fetch(`/api/clients/${id}?force=1`, { method: "DELETE" });
+        error = res.ok ? null : await res.json().catch(() => null);
+      }
+      if (!res.ok) {
+        toast.error(localizeApiError(error?.error, lang) || trUi("message.erreur_lors_de_la_suppression"));
+        return;
+      }
       toast.success(trUi("clients.deleted"));
       setSelected(null);
-      loadData();
-    } else {
-      toast.error(trUi("clients.delete_failed"));
+      void loadData();
+    } catch {
+      toast.error(trUi("message.erreur_lors_de_la_suppression"));
     }
   };
 
@@ -746,9 +757,9 @@ function ClientDetailDialog({
             « Modifier » en action forte neutre. */}
         </DialogBody>
         <DialogFooter className="gap-2 sm:justify-between">
-          <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
+          {role === "admin" && <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
             <AppIcon name="delete" size="sm" /> {trUi("common.delete")}
-          </Button>
+          </Button>}
           <div className="flex gap-2">
             <Button variant="ghost" size="sm" onClick={onClose}>{trUi("common.close")}</Button>
             <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>

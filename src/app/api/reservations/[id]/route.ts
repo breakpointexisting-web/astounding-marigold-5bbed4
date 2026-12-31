@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/api-auth";
+import { deletionConflict, protectedReservationHistory } from "@/lib/record-deletion";
 import { parseSecondDriverInput } from "@/lib/second-driver";
 
 // GET /api/reservations/[id]
@@ -152,7 +154,24 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const guard = await requireAdmin(req);
+  if (!guard.ok) return guard.response;
   const { id } = await params;
-  await db.reservation.delete({ where: { id } });
-  return NextResponse.json({ success: true });
+  try {
+    const { count } = await db.reservation.deleteMany({
+      where: { id, status: { in: ["pending", "cancelled"] }, NOT: protectedReservationHistory },
+    });
+    if (!count) {
+      const existing = await db.reservation.findUnique({ where: { id }, select: { id: true } });
+      return existing ? NextResponse.json({
+        error: "Seule une réservation en attente ou annulée, sans signature ni historique à conserver, peut être supprimée.",
+      }, { status: 409 }) : NextResponse.json({ error: "Réservation introuvable." }, { status: 404 });
+    }
+    await logAction({ action: "delete", entity: "reservation", entityId: id });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    const response = deletionConflict(error);
+    if (response) return response;
+    throw error;
+  }
 }

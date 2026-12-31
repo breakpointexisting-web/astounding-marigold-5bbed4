@@ -1,5 +1,7 @@
 "use client";
 
+import { DeleteDraftButton } from "@/components/shared/delete-draft-button";
+
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback } from "react";
@@ -701,6 +703,8 @@ export function InfractionDetailDialog({
                 ))}
               </div>
             )}
+            {role === "admin" && data.status === "NEW" && !data.amountPaid && !data.tasrihDeclaration && <DeleteDraftButton
+              endpoint={`/api/infractions/${data.id}`} onDeleted={() => { onClose(); onChanged(); }} />}
             <Button variant="ghost" size="sm" className="ms-auto" onClick={onClose}>
               {trUi("common.close")}
             </Button>
