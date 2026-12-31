@@ -45,6 +45,8 @@ export interface ActionItemData {
   inDays?: number;
   /** Échéance civile de la facture : négatif = dépassée, absent = non renseignée. */
   invoiceDueInDays?: number;
+  /** Plaque du véhicule lié, uniquement si son accès est autorisé. */
+  vehiclePlate?: string;
   /** ID du dossier exact, lorsque le module de destination sait l’ouvrir. */
   recordId?: string;
   /** Libellé de l'action proposée, traduit. */

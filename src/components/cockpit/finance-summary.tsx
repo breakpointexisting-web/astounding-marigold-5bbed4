@@ -274,7 +274,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
     <article className="finance-performance">
       <InstrumentPixels />
       <header className="finance-performance-head">
-        <h2 id="finance-mini-title">{fr ? "Performance financière" : "الأداء المالي"}</h2>
+        <h2 id="finance-mini-title"><span className="panel-heading-icon" aria-hidden="true"><ChartNoAxesCombined size={20} /></span><span>{fr ? "Performance financière" : "الأداء المالي"}</span></h2>
         {periodControl}
       </header>
       <div className="finance-definition">
@@ -372,7 +372,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
     <aside id={analysisId} className="finance-analysis" aria-labelledby="finance-analysis-title" hidden={mobile && !detailsOpen}>
       <InstrumentPixels />
       <header>
-        <h2 id="finance-analysis-title">{fr ? "Analyse de la période" : "تحليل الفترة"}</h2>
+        <h2 id="finance-analysis-title"><span className="panel-heading-icon" aria-hidden="true"><ChartNoAxesCombined size={20} /></span><span>{fr ? "Analyse de la période" : "تحليل الفترة"}</span></h2>
         <p>{fr ? "Écart sur la période comparable" : "الفرق عن الفترة المقارنة"}</p>
         <strong dir="ltr" data-trend={difference == null ? undefined : trend(difference)}>
           {difference == null ? "—" : signedMAD(difference)}

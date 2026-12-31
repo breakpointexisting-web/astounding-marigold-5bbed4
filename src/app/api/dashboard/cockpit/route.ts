@@ -160,7 +160,7 @@ export async function GET(req: NextRequest) {
     })),
     read(can("sinistres") && Boolean(agency?.trim()), ["actions.claim"], () => db.sinistre.findMany({
       where: { agencyId: agency, statut: { in: ["brouillon", "declare_assureur"] } },
-      select: { id: true, reference: true, statut: true, dateHeure: true, montantEstime: true, ...(canVehicles && { vehicle: { select: { brand: true, model: true } } }) },
+      select: { id: true, reference: true, statut: true, dateHeure: true, montantEstime: true, ...(canVehicles && { vehicle: { select: { brand: true, model: true, plate: true } } }) },
       orderBy: { dateHeure: "asc" }, take: 3,
     })),
     read(canVehicles, ["searchIndex"], () => db.vehicle.findMany({ select: { id: true, plate: true, brand: true, model: true, mileage: true }, take: 40 })),
@@ -360,6 +360,7 @@ export async function GET(req: NextRequest) {
     actions.push({
       id: `claim-${claim.id}`, kind: "claim", severity: "medium",
       title: claim.vehicle ? `${claim.reference} · ${claim.vehicle.brand} ${claim.vehicle.model}` : claim.reference,
+      ...(claim.vehicle?.plate ? { vehiclePlate: claim.vehicle.plate } : {}),
       detail: claim.statut === "brouillon" ? FR_AR("Dossier en brouillon", "مسودة ملف") : FR_AR("Déclaré à l’assureur", "تم التصريح لشركة التأمين"),
       amount: Number(claim.montantEstime) || 0, ageDays: ageOf(claim.dateHeure), actionLabel: FR_AR("Voir les sinistres", "عرض الحوادث"),
       action: "open", target: "sinistres",

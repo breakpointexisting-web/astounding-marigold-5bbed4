@@ -5,6 +5,12 @@ import type { ActionItemData, DashboardSnapshot, Locale, MovementRow } from "@/l
 import { PlateBadge } from "./ck-primitives";
 import { ACTION_PROBLEM, PRIORITY_LABEL, actionTiming, inboxIdentity } from "./dashboard-components";
 
+function SubjectWithPlate({ subject }: { subject: string }) {
+  const match = subject.match(/\b\d+\s*[-–]\s*[A-Za-zÀ-ÿ\u0600-\u06FF]{1,3}\s*[-–]\s*\d+\b/);
+  if (!match || match.index == null) return <bdi>{subject}</bdi>;
+  return <><bdi>{subject.slice(0, match.index)}</bdi><PlateBadge plate={match[0]} compact /><bdi>{subject.slice(match.index + match[0].length)}</bdi></>;
+}
+
 export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onLocateAction, onMovement }: {
   attention: NonNullable<ReturnType<typeof dashboardAttention>>;
   linkedReturn?: MovementRow;
@@ -52,10 +58,10 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
       {linkedReturn
         ? <p className="attention-vehicle"><bdi>{linkedReturn.vehicle}</bdi> <PlateBadge plate={linkedReturn.plate} compact /> {linkedReturn.reference && <bdi className="attention-reference" dir="ltr">{linkedReturn.reference}</bdi>}</p>
         : departureIdentity?.plate && departureIdentity.reference
-          ? <p className="attention-vehicle"><span className="attention-desktop-subject"><bdi>{subject}</bdi></span><span className="attention-mobile-subject"><bdi>{departureIdentity.name}</bdi> <PlateBadge plate={departureIdentity.plate} compact /> <bdi className="attention-reference" dir="ltr">{departureIdentity.reference}</bdi></span></p>
+          ? <p className="attention-vehicle"><bdi>{departureIdentity.name}</bdi> <PlateBadge plate={departureIdentity.plate} compact /> <bdi className="attention-reference" dir="ltr">{departureIdentity.reference}</bdi></p>
           : returnIdentity?.plate
             ? <p className="attention-vehicle"><bdi>{returnIdentity.name}</bdi> <PlateBadge plate={returnIdentity.plate} compact /></p>
-            : <p className="attention-vehicle"><bdi>{subject}</bdi></p>}
+            : <p className="attention-vehicle"><SubjectWithPlate subject={subject} /></p>}
     </div>
     {canNavigate(item.target) && <button type="button" onClick={() => onLocateAction(item)}><span className="attention-action-label">{fr ? "Voir le dossier" : "عرض الملف"}</span> <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>}
   </section>;

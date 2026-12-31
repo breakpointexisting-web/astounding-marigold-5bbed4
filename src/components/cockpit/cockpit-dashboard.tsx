@@ -4,7 +4,7 @@ import type { CockpitDestination } from "./cockpit-app";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
-import { CalendarDays, ChevronDown, ChevronRight, ClipboardCheck, MessageCircle, Phone, RotateCcw, Search, SlidersHorizontal, UserRound, X } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronRight, ClipboardCheck, MessageCircle, Phone, RotateCcw, Search, SlidersHorizontal, TriangleAlert, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -58,6 +58,27 @@ import {
   sortActions,
   splitClientName,
 } from "@/lib/cockpit/dashboard-cockpit";
+
+let lowerPanelsPresented = false;
+
+function useLowerPanelEntrance(ready: boolean) {
+  const [entering, setEntering] = React.useState(false);
+  React.useEffect(() => {
+    if (!ready || lowerPanelsPresented) return;
+    const frame = window.requestAnimationFrame(() => {
+      if (lowerPanelsPresented) return;
+      lowerPanelsPresented = true;
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setEntering(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [ready]);
+  React.useEffect(() => {
+    if (!entering) return;
+    const timer = window.setTimeout(() => setEntering(false), 460);
+    return () => window.clearTimeout(timer);
+  }, [entering]);
+  return entering && ready;
+}
 
 const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? record.fr;
 
@@ -177,6 +198,7 @@ export function CockpitDashboard({
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
   const [billing, setBilling] = React.useState(false);
+  const lowerEntry = useLowerPanelEntrance(!loading && !error && !financeDetail);
   const financialPresentation = React.useRef<ChartPresentation>(null);
   const billingReturnFocus = React.useRef<HTMLElement | null>(null);
   const collapseActionsRef = React.useRef<HTMLButtonElement | null>(null);
@@ -591,7 +613,7 @@ export function CockpitDashboard({
                 )}
   </>;
   return (
-    <div className="pilot-root" data-hierarchy={attention?.kind ?? "calm"} aria-busy={refreshing || undefined}>
+    <div className="pilot-root" data-hierarchy={attention?.kind ?? "calm"} data-lower-entry={lowerEntry || undefined} aria-busy={refreshing || undefined}>
       {hero}
       {billing && canNavigate("reservations") && canNavigate("invoices") && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
         setBilling(false);
@@ -823,7 +845,7 @@ export function CockpitDashboard({
         {(!isMobile || hasActionSources) && <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox">
           <InstrumentPixels />
           <header className="shift-section">
-            <h2 id="ck-actions-title" tabIndex={-1}>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</h2>
+            <h2 id="ck-actions-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><TriangleAlert size={20} /></span><span>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</span></h2>
             <strong role="status" dir="ltr">{formatCount(actions.length)}</strong>
           {actions.length > 0 && (isMobile ? (
               <DialogPrimitive.Root open={actionFiltersOpen} onOpenChange={setActionFiltersOpen}>
@@ -916,7 +938,8 @@ export function CockpitDashboard({
                   onAction={canNavigate(item.target) ? onAction : undefined}
                   movement={vehicle}
                   vehicle={vehicle ? { name: vehicle.vehicle, plate: vehicle.plate, photo: photosByPlate.get(vehicle.plate) }
-                    : documentVehicle ? { name: `${documentVehicle.brand} ${documentVehicle.model}`, plate: documentVehicle.plate, photo: documentVehicle } : undefined}
+                    : documentVehicle ? { name: `${documentVehicle.brand} ${documentVehicle.model}`, plate: documentVehicle.plate, photo: documentVehicle }
+                    : canNavigate("vehicles") && item.vehiclePlate ? { plate: item.vehiclePlate } : undefined}
                 />;
               })}
             </ul>
