@@ -41,6 +41,7 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
       : row?.kind === "return" ? tx("Retour en attente", "إرجاع قيد الانتظار")
       : tx("Départ à confirmer", "انطلاق يحتاج إلى تأكيد");
   const incomplete = partial || counts.some(count => count == null) || counts[0] !== 0 || counts[1] !== 0;
+  const clear = rows.length === 0 && !partial && counts.every(count => count === 0);
   const delays = counts[2] ?? 0;
   const delayHint = tx(delays === 1 ? "Un retour en retard reste à traiter." : `${formatCount(delays)} retours en retard restent à traiter.`,
     delays === 1 ? "هناك إرجاع متأخر يحتاج إلى المعالجة." : `إرجاعات متأخرة للمعالجة: ${formatCount(delays)}.`);
@@ -64,10 +65,10 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
   }
 
   return (
-    <div className="dispatch-ticket" data-late={current?.state === "late" || undefined} data-empty={!row} data-populated={!!row && !partial} onFocusCapture={() => { if (row) setSelected(keyOf(row)); }}>
+    <div className="dispatch-ticket" data-late={current?.state === "late" || undefined} data-empty={!row} data-clear={clear || undefined} data-populated={!!row && !partial} onFocusCapture={() => { if (row) setSelected(keyOf(row)); }}>
       <InstrumentPixels />
       <header className="dispatch-ticket-header">
-        <h2 id="ck-activity-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><ArrowLeftRight size={20} /></span><span>{heading}</span></h2>
+        <h2 id="ck-activity-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><ArrowLeftRight size={20} /></span><span className="dispatch-heading-standard">{heading}</span>{clear && <span className="dispatch-heading-clear">{tx("Aucun mouvement", "لا توجد حركة")}</span>}</h2>
         {movements.length > 1 && <div className="dispatch-ticket-pager">
           <button type="button" aria-label={tx("Mouvement précédent", "الحركة السابقة")}
             aria-disabled={index === 0} onClick={() => page(-1)}><ChevronLeft size={16} className="pilot-dir" /></button>

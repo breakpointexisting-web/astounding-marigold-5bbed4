@@ -617,6 +617,16 @@ export function CockpitDashboard({
                   </button>
                 )}
   </>;
+  const kpis = <PilotKpis snapshot={snapshot} lang={lang} mobileFinance={isMobile && revenue ? finances : undefined} mobilePeriodControl={isMobile && revenue ? mobilePeriodControl : undefined}
+        access={{ fleet: canNavigate("vehicles"), reservations: canNavigate("reservations"), invoices: canNavigate("invoices") }}
+        onInvoices={canNavigate("invoices") ? () => onNavigate("invoices") : undefined}
+        onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
+        onAvailabilitySearch={onAvailabilitySearch}
+        onCollections={canNavigate("invoices") ? scope => onNavigate("invoices", { kind: "collections", scope }) : undefined}
+        onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
+          billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          setBilling(true);
+        } : undefined} />;
   return (
     <div className="pilot-root" data-hierarchy={attention?.kind ?? "calm"} data-lower-entry={lowerEntry || undefined} aria-busy={refreshing || undefined}>
       {hero}
@@ -626,16 +636,7 @@ export function CockpitDashboard({
           if (billingReturnFocus.current?.isConnected) billingReturnFocus.current.focus();
         });
       }} onOpen={onOpenReservation} />}
-      <PilotKpis snapshot={snapshot} lang={lang} mobileFinance={isMobile && revenue ? finances : undefined} mobilePeriodControl={isMobile && revenue ? mobilePeriodControl : undefined}
-        access={{ fleet: canNavigate("vehicles"), reservations: canNavigate("reservations"), invoices: canNavigate("invoices") }}
-        onInvoices={canNavigate("invoices") ? () => onNavigate("invoices") : undefined}
-        onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
-        onAvailabilitySearch={onAvailabilitySearch}
-        onCollections={canNavigate("invoices") ? scope => onNavigate("invoices", { kind: "collections", scope }) : undefined}
-        onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
-          billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-          setBilling(true);
-        } : undefined} />
+      {!isMobile && kpis}
       {(!isMobile || hasActionSources || canSeeMovementDetails) && <div className="shift-grid-primary">
         {canSeeMovementDetails && (
           <section id="ck-activity" data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="dispatch-ticket-shell">
@@ -850,7 +851,7 @@ export function CockpitDashboard({
         {(!isMobile || hasActionSources) && <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox" data-status={actions.length ? "pending" : !loading && !error && !hasActionWarning && hasActionSources && !stale ? "clear" : "unknown"}>
           <InstrumentPixels />
           <header className="shift-section">
-            <h2 id="ck-actions-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><TriangleAlert className="pilot-status-default" size={20} /><CircleCheck className="pilot-status-check" size={20} /></span><span>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</span></h2>
+            <h2 id="ck-actions-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><TriangleAlert className="pilot-status-default" size={20} /><CircleCheck className="pilot-status-check" size={20} /></span><span className="action-heading-standard">{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</span><span className="action-heading-clear">{lang === "fr" ? "Aucune action prioritaire" : "لا يلزم أي إجراء"}</span></h2>
             <strong role="status" dir="ltr">{formatCount(actions.length)}</strong>
           {actions.length > 0 && (isMobile ? (
               <DialogPrimitive.Root open={actionFiltersOpen} onOpenChange={setActionFiltersOpen}>
@@ -978,6 +979,7 @@ export function CockpitDashboard({
         </section>}
 
       </div>}
+      {isMobile && kpis}
       {snapshot.notices.length > 0 && (
         <section aria-label={lang === "fr" ? "Pour information" : "للعلم"} className="shift-notices">
           <button
