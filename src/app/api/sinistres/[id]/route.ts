@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/api-auth";
+import { requireAdmin, requireUser } from "@/lib/api-auth";
+import { deleteDraft } from "@/lib/record-deletion";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireUser(req);
@@ -60,4 +61,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     }) as unknown as Array<Record<string, unknown>>;
   }
   return NextResponse.json({ ...sansConstat, reservationsImpactees });
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const guard = await requireAdmin(req);
+  if (!guard.ok) return guard.response;
+  const { id } = await params;
+  const scope = { id, agencyId: guard.user.agency };
+  return deleteDraft("sinistre", id,
+    () => db.sinistre.deleteMany({ where: {
+      ...scope, statut: "brouillon", dateDeclaration: null, numeroDossierAssureur: null, constatSigneLe: null,
+      immobilisationDebut: null, montantIndemnise: 0, montantChargeClient: 0, documents: { none: {} },
+    } }),
+    () => db.sinistre.findFirst({ where: scope, select: { id: true } }),
+  );
 }

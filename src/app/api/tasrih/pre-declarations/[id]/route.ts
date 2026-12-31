@@ -2,7 +2,8 @@ import { clientTasrihSelect } from "@/lib/tasrih/client-profile";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { logAction } from "@/lib/audit";
-import { requireUser } from "@/lib/api-auth";
+import { requireAdmin, requireUser } from "@/lib/api-auth";
+import { deleteDraft } from "@/lib/record-deletion";
 import {
   buildSnapshot,
   canPreDeclaration,
@@ -135,4 +136,18 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       ? periodNeedsPortalUpdate(updated, updated.reservation)
       : false,
   });
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const guard = await requireAdmin(req);
+  if (!guard.ok) return guard.response;
+  const { id } = await params;
+  const scope = { id };
+  return deleteDraft("tasrih_pre_declaration", id,
+    () => db.tasrihPreDeclaration.deleteMany({ where: {
+      ...scope, status: "A_DECLARER", externalRef: null, documents: { none: {} },
+      history: { none: { toStatus: { not: "A_DECLARER" } } },
+    } }),
+    () => db.tasrihPreDeclaration.findFirst({ where: scope, select: { id: true } }),
+  );
 }

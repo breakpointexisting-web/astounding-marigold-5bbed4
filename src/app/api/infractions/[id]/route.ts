@@ -2,7 +2,8 @@ import { clientTasrihSelect } from "@/lib/tasrih/client-profile";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { logAction } from "@/lib/audit";
-import { requireUser } from "@/lib/api-auth";
+import { requireAdmin, requireUser } from "@/lib/api-auth";
+import { deleteDraft } from "@/lib/record-deletion";
 import { canInfraction, isInfractionType } from "@/lib/infractions";
 
 const INFRACTION_INCLUDE = {
@@ -211,4 +212,18 @@ export async function PATCH(
   });
 
   return NextResponse.json({ infraction: updated });
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const guard = await requireAdmin(req);
+  if (!guard.ok) return guard.response;
+  const { id } = await params;
+  const scope = { id };
+  return deleteDraft("infraction", id,
+    () => db.infraction.deleteMany({ where: {
+      ...scope, status: "NEW", amountPaid: 0, paidAt: null, paymentReference: null,
+      tasrihDeclaration: { is: null }, documents: { none: {} }, tasrihDocuments: { none: {} },
+    } }),
+    () => db.infraction.findFirst({ where: scope, select: { id: true } }),
+  );
 }
