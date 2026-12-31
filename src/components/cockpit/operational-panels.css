@@ -1425,8 +1425,10 @@
 .pilot-root .pilot-kpis .pilot-billing-side h3 { justify-content:flex-start; text-align:start; }
 .pilot-root .pilot-kpis .pilot-billing-side h3 { flex-direction:row; }
 
-/* Dashboard color tokens: the shell outside this page keeps its own theme. */
-:root:has(.dispatch-shell[data-dashboard]) {
+/* Dashboard color tokens shared by the dashboard and mobile surfaces. */
+:root:has(.dispatch-shell[data-dashboard]),
+:is(.mobile-dock,.mobile-more-sheet),
+:root .dispatch-shell .dispatch-module:is([data-module="reservations"],[data-module="vehicles"],[data-module="clients"]) {
   --dashboard-background:#f9fafb;
   --dashboard-card:#fff;
   --dashboard-border:#e7e9ee;
@@ -1442,9 +1444,11 @@
   --dashboard-lime:var(--garage-lime,#b9f227);
   --dashboard-on-lime:#101828;
   --dashboard-on-critical:#fff;
-  background:var(--dashboard-background);
 }
-:root:is(.midnight,.dark):has(.dispatch-shell[data-dashboard]) {
+:root:has(.dispatch-shell[data-dashboard]) { background:var(--dashboard-background); }
+:root:is(.midnight,.dark):has(.dispatch-shell[data-dashboard]),
+:is(.midnight,.dark) :is(.mobile-dock,.mobile-more-sheet),
+:root:is(.midnight,.dark) .dispatch-shell .dispatch-module:is([data-module="reservations"],[data-module="vehicles"],[data-module="clients"]) {
   --dashboard-background:#0e0f11;
   --dashboard-card:#17181b;
   --dashboard-border:rgba(255,255,255,.08);
@@ -1648,7 +1652,8 @@
 :root .dispatch-shell[data-dashboard] .mobile-dock-create small { font-size:13px; }
 
 /* KPI depth and color roles. */
-:root:has(.dispatch-shell[data-dashboard]) {
+:root:has(.dispatch-shell[data-dashboard]),
+:root .dispatch-shell .dispatch-module:is([data-module="reservations"],[data-module="vehicles"],[data-module="clients"]) {
   --kpi-feature-surface:#101828;
   --kpi-feature-text:#fff;
   --kpi-feature-muted:#cbd5e1;
@@ -1661,7 +1666,8 @@
   --dashboard-kpi-shadow:0 1px 2px rgba(16,24,40,.06), 0 12px 32px -12px rgba(16,24,40,.18);
   --dashboard-kpi-hover-shadow:0 3px 8px rgba(16,24,40,.10), 0 18px 36px -12px rgba(16,24,40,.25);
 }
-:root:is(.midnight,.dark):has(.dispatch-shell[data-dashboard]) {
+:root:is(.midnight,.dark):has(.dispatch-shell[data-dashboard]),
+:root:is(.midnight,.dark) .dispatch-shell .dispatch-module:is([data-module="reservations"],[data-module="vehicles"],[data-module="clients"]) {
   --kpi-feature-surface:#202328;
   --kpi-feature-muted:#d1d5db;
   --kpi-amber:#ffd18a;

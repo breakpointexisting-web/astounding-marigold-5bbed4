@@ -18,16 +18,34 @@ export function mobileDockItems(groups: NavGroup[]): NavItem[] {
   return [home, fleet ?? alternatives.shift(), reservations ?? alternatives.shift()].filter((item): item is NavItem => Boolean(item));
 }
 
-/** Shortcuts are selected only from the already authorized navigation. */
-export function mobileQuickItems(groups: NavGroup[]): NavItem[] {
-  const items = groups.flatMap(group => group.items);
-  return ["clients", "calendar", "invoices"].map(id => items.find(item => item.id === id)).filter((item): item is NavItem => Boolean(item));
+const MENU_SECTIONS = [
+  { key: "management", fr: "Gestion", ar: "الإدارة اليومية", ids: ["clients", "calendar", "invoices", "blacklist"] },
+  { key: "risk", fr: "Véhicules et risques", ar: "المركبات والمخاطر", ids: ["maintenance", "sinistres", "infractions", "tasrih"] },
+  { key: "administration", fr: "Administration", ar: "الإدارة", ids: ["settings", "audit"] },
+];
+
+/** Reorder already authorized destinations without changing their labels or counts. */
+export function mobileMenuGroups(groups: NavGroup[], lang: Locale, slots = mobileDockItems(groups)): NavGroup[] {
+  const authorized = new Map(groups.flatMap(group => group.items).map(item => [item.id, item]));
+  const placedIds = new Set([...slots.map(item => item.id), ...MENU_SECTIONS.flatMap(section => section.ids), "reservations"]);
+  return [
+    ...MENU_SECTIONS.map(section => ({
+      key: section.key,
+      label: section[lang],
+      items: section.ids.flatMap(id => {
+        const item = authorized.get(id);
+        return item ? [item] : [];
+      }),
+    })),
+    ...groups.map(group => ({ ...group, items: group.items.filter(item => !placedIds.has(item.id)) })),
+  ].filter(group => group.items.length > 0);
 }
 
-export function mobileRemainingGroups(groups: NavGroup[], slots: NavItem[], quick: NavItem[]): NavGroup[] {
-  const quickIds = new Set(quick.map(item => item.id));
-  const dockIds = new Set(slots.map(item => item.id));
-  return groups.map(group => ({ ...group, items: group.items.filter(item => !quickIds.has(item.id) && (!dockIds.has(item.id) || Boolean(item.count))) })).filter(group => group.items.length);
+function MobileNavigationIcon({ icon, count }: { icon: NavItem["icon"]; count?: number }) {
+  return <span className="mobile-menu-icon">
+    <AppIcon name={icon} size="md" tone="current" />
+    {count ? <span className="mobile-menu-badge">{count}</span> : null}
+  </span>;
 }
 
 /** The same role-filtered groups used by the desktop rail drive the mobile menu. */
@@ -41,8 +59,7 @@ export function MobileNavigation({ groups, active, lang, onSelect, onCreateReser
   const moreTrigger = React.useRef<HTMLButtonElement>(null);
   const fr = lang === "fr";
   const slots = mobileDockItems(groups);
-  const quick = mobileQuickItems(groups);
-  const remainingGroups = mobileRemainingGroups(groups, slots, quick);
+  const menuGroups = mobileMenuGroups(groups, lang, slots);
   const canCreate = Boolean(onCreateReservation || onCreateVehicle);
   const hasDirect = slots.some(item => item.id === active);
 
@@ -85,8 +102,12 @@ export function MobileNavigation({ groups, active, lang, onSelect, onCreateReser
   }, []);
 
   const button = (item: NavItem) => <button key={item.id} type="button" className="mobile-dock-item" aria-label={item.id === "dashboard" ? (fr ? "Accueil" : "الرئيسية") : item.label}
-    aria-current={active === item.id ? "page" : undefined} onClick={() => onSelect(item.id)}>
-    <AppIcon name={item.icon} size="md" tone="current" />
+    aria-current={active === item.id ? "page" : undefined}
+    aria-describedby={item.id === "reservations" && item.count ? "mobile-reservation-count" : undefined}
+    onClick={() => onSelect(item.id)}>
+    {item.id === "reservations"
+      ? <><MobileNavigationIcon icon={item.icon} count={item.count} />{item.count ? <span id="mobile-reservation-count" className="sr-only">{fr ? `${item.count} à traiter` : `${item.count} للمعالجة`}</span> : null}</>
+      : <AppIcon name={item.icon} size="md" tone="current" />}
     {item.id === "reservations" && fr ? <><span className="mobile-label-full">{item.label}</span><span className="mobile-label-short" aria-hidden="true">Résa.</span></> : <span>{item.id === "dashboard" ? (fr ? "Accueil" : "الرئيسية") : item.label}</span>}
   </button>;
 
@@ -111,19 +132,21 @@ export function MobileNavigation({ groups, active, lang, onSelect, onCreateReser
       <Dialog.Trigger asChild><button ref={moreTrigger} type="button" className="mobile-dock-item" aria-current={!hasDirect ? "page" : undefined}>
         <MoreHorizontal size={21} aria-hidden="true" /><span>{fr ? "Plus" : "المزيد"}</span>
       </button></Dialog.Trigger>
-      <Dialog.Portal><Dialog.Overlay className="mobile-sheet-overlay" /><Dialog.Content dir={fr ? "ltr" : "rtl"} aria-modal="true" className="mobile-sheet" onCloseAutoFocus={event => restoreNavigationAfterResize(event, moreTrigger.current)}>
+      <Dialog.Portal><Dialog.Overlay className="mobile-sheet-overlay" /><Dialog.Content dir={fr ? "ltr" : "rtl"} aria-modal="true" className="mobile-sheet mobile-more-sheet" onCloseAutoFocus={event => restoreNavigationAfterResize(event, moreTrigger.current)}>
         <MobileSheetHandle onDismiss={() => setSheet(null)} />
-        <div className="mobile-sheet-heading"><Dialog.Title>{fr ? "Tous les modules" : "جميع الأقسام"}</Dialog.Title><Dialog.Close className="mobile-sheet-close" aria-label={fr ? "Fermer" : "إغلاق"}><X size={20} /></Dialog.Close></div>
+        <div className="mobile-sheet-heading"><Dialog.Title>{fr ? "Menu" : "القائمة"}</Dialog.Title><Dialog.Close className="mobile-sheet-close" aria-label={fr ? "Fermer" : "إغلاق"}><X size={20} /></Dialog.Close></div>
         <Dialog.Description className="sr-only">{fr ? "Choisissez une section de votre espace de travail." : "اختر قسمًا من مساحة عملك."}</Dialog.Description>
-        <div className="mobile-sheet-body">
-          {quick.length > 0 && <section className="mobile-quick"><h3>{fr ? "Accès rapide" : "وصول سريع"}</h3><div className="mobile-quick-grid">{quick.map(item => <button type="button" key={item.id} aria-current={active === item.id ? "page" : undefined} onClick={() => { setSheet(null); onSelect(item.id); }}>
-            <span className="mobile-quick-icon"><AppIcon name={item.icon} size="md" tone="current" />{Boolean(item.count) && <small>{item.count}</small>}</span><span>{item.label}</span>
-          </button>)}</div></section>}
-          <div className="mobile-sheet-groups">{remainingGroups.map(group => <section key={group.key}>
-            <h3>{group.label}</h3><div className="mobile-sheet-list">{group.items.map(item => <button type="button" key={item.id} aria-current={active === item.id ? "page" : undefined} onClick={() => { setSheet(null); onSelect(item.id); }}>
-              <AppIcon name={item.icon} size="md" tone="current" /><span>{item.label}</span>{Boolean(item.count) && <small className="mobile-count">{item.count}</small>}<ChevronRight className="mobile-row-arrow" size={16} aria-hidden="true" />
-            </button>)}</div>
-          </section>)}</div>
+        <div className="mobile-sheet-body mobile-menu-groups">
+          {menuGroups.map(group => <section key={group.key} data-menu-group={group.key}>
+            <h3>{group.label}</h3>
+            <div className="mobile-menu-grid">
+              {group.items.map(item => <button type="button" key={item.id} aria-current={active === item.id ? "page" : undefined}
+                onClick={() => { setSheet(null); onSelect(item.id); }}>
+                <MobileNavigationIcon icon={item.id === "tasrih" ? "tasrih-menu" : item.icon} count={item.count} />
+                <span>{item.label}</span>
+              </button>)}
+            </div>
+          </section>)}
         </div>
       </Dialog.Content></Dialog.Portal>
     </Dialog.Root>

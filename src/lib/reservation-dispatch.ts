@@ -55,3 +55,25 @@ export function matchesDispatchFilters(
   }
   return true;
 }
+
+export type MobileReservationGroup = "late" | "today" | "active" | "upcoming" | "history";
+
+/** Display groups are exclusive; the saved booking status is not rewritten. */
+export function mobileReservationGroup(rental: Rental, now: Date): MobileReservationGroup {
+  const { gte, lt } = todayWindow(now);
+  const planned = Date.parse(rental.startDate);
+  const actual = Date.parse(rental.actualStartDate ?? "");
+  const start = Number.isFinite(actual) ? actual : planned;
+  const end = Date.parse(rental.endDate);
+  const today = (time: number) => time >= +gte && time < +lt;
+  if (rental.status === "active" && start <= +now) {
+    if (isLateDispatchReturn(rental, now)) return "late";
+    return today(start) || today(end) ? "today" : "active";
+  }
+  if (rental.status === "pending" || rental.status === "confirmed" || rental.status === "active") {
+    if (!Number.isFinite(start)) return "history";
+    if (start < +now) return "late";
+    return today(start) ? "today" : "upcoming";
+  }
+  return "history";
+}
