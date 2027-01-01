@@ -107,6 +107,9 @@
     background: var(--aurora-card);
     box-shadow: none;
   }
+  /* Sans photo, le bandeau porte sa propre matière : un voile indigo. */
+  & .command-hero:not([data-photo]) { border-color: var(--tone-hero-line); }
+  & .command-hero:not([data-photo]) .shift-heading { background: var(--tone-hero); }
   & .shift-heading::before { content: none; }
   & .shift-console {
     grid-area: 1 / 1;
@@ -272,11 +275,21 @@
 
   /* Zéro : un état compréhensible à la place de « 0 MAD » (le montant reste lu à voix haute). */
   & .pilot-kpis .pilot-kpi-value[data-zero] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  & .pilot-kpis .pilot-billing-side[data-status="clear"] .pilot-kpi-icon { background: var(--status-success-soft); color: var(--status-success-ink); }
   & .pilot-kpis .pilot-billing-side[data-status="clear"] :is(.pilot-billing-status, .pilot-billing-clear) { color: var(--aurora-text); font-size: 14px; font-weight: 550; line-height: 20px; }
   & .pilot-kpis .pilot-billing-side[data-status="clear"] .pilot-billing-status svg { display: none; }
 
-  /* Carte « Encaissements » : le seul dégradé. */
+  /* Nuances : chaque carte a la sienne, du coin clair (texte) au coin teinté. */
+  & .pilot-kpis .pilot-kpi[data-kpi="available"] { --t-from: var(--tone-azure-from); --t-to: var(--tone-azure-to); --t-line: var(--tone-azure-line); --t-chip: var(--tone-azure-chip); --t-ink: var(--tone-azure-ink); }
+  & .pilot-kpis .pilot-billing-side { --t-from: var(--tone-lilac-from); --t-to: var(--tone-lilac-to); --t-line: var(--tone-lilac-line); --t-chip: var(--tone-lilac-chip); --t-ink: var(--tone-lilac-ink); }
+  & .pilot-kpis .pilot-billing-side[data-billing="unpaid"][data-status="clear"] { --t-from: var(--tone-mint-from); --t-to: var(--tone-mint-to); --t-line: var(--tone-mint-line); --t-chip: var(--tone-mint-chip); --t-ink: var(--tone-mint-ink); }
+  & .pilot-kpis .pilot-billing-side[data-billing="unpaid"][data-status="due"] { --t-from: var(--tone-sand-from); --t-to: var(--tone-sand-to); --t-line: var(--tone-sand-line); --t-chip: var(--tone-sand-chip); --t-ink: var(--tone-sand-ink); }
+  & .pilot-kpis .pilot-billing-side[data-billing="unpaid"][data-status="due"]:has(.pilot-overdue) { --t-from: var(--tone-rose-from); --t-to: var(--tone-rose-to); --t-line: var(--tone-rose-line); --t-chip: var(--tone-rose-chip); --t-ink: var(--tone-rose-ink); }
+  & .pilot-kpis :is(.pilot-kpi[data-kpi="available"], .pilot-billing-side).pilot-kpi-card.pilot-kpi-card { border-color: var(--t-line); background: linear-gradient(155deg, var(--t-from) 12%, var(--t-to) 100%); }
+  & .pilot-kpis :is(.pilot-kpi[data-kpi="available"], .pilot-billing-side).pilot-kpi-card.pilot-kpi-card:hover { border-color: color-mix(in srgb, var(--t-line) 72%, var(--t-ink)); }
+  & .pilot-kpis :is(.pilot-kpi[data-kpi="available"], .pilot-billing-side) .pilot-kpi-icon { background: var(--t-chip); color: var(--t-ink); }
+  & .pilot-kpis :is(.pilot-check, .pilot-billing-side > .pilot-billing-action) { border-block-start-color: color-mix(in srgb, var(--t-line) 88%, var(--t-ink)); }
+
+  /* Carte « Encaissements » : le seul dégradé plein. */
   & .pilot-kpis .pilot-kpi[data-kpi="revenue"]:not(.pilot-billing) {
     --kpi-text: #fff;
     --kpi-muted: #eceaff;

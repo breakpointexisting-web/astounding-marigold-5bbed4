@@ -339,7 +339,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
       </KpiCard>}
 
       {(showUnpaid || showUnbilled) && <article className="pilot-kpi pilot-billing" data-kpi="collect" aria-label={fr ? "Facturation" : "الفوترة"}>
-        {showUnbilled && <KpiCard as="section" className="pilot-billing-side" data-status={unbilled && (unbilled.count > 0 || unbilled.amount > 0) ? "pending" : !unbilledIncomplete && unbilled?.count === 0 && unbilled.amount === 0 ? "clear" : "unknown"} aria-labelledby="pilot-kpi-unbilled">
+        {showUnbilled && <KpiCard as="section" className="pilot-billing-side" data-billing="unbilled" data-status={unbilled && (unbilled.count > 0 || unbilled.amount > 0) ? "pending" : !unbilledIncomplete && unbilled?.count === 0 && unbilled.amount === 0 ? "clear" : "unknown"} aria-labelledby="pilot-kpi-unbilled">
           <h3 id="pilot-kpi-unbilled"><span className="pilot-kpi-icon" aria-hidden="true"><FileClock className="pilot-status-default" size={20} /><CircleCheck className="pilot-status-check" size={20} /></span><span className="pilot-kpi-title">{fr ? "À facturer" : "للفوترة"}</span></h3>
           <p className="pilot-kpi-value" data-zero={unbilled?.amount === 0 && unbilled.count === 0 && !unbilledIncomplete || undefined}>{unbilled ? <Money value={unbilled.amount} /> : "—"}</p>
           <div className="pilot-billing-status pilot-billing-count">{unbilledIncomplete ? (fr ? "Données incomplètes" : "بيانات غير مكتملة") : unbilled && <>{unbilled.count === 0 && unbilled.amount === 0 && <CircleCheck size={14} aria-hidden="true" />}{fr ? (unbilled.count === 0 && unbilled.amount === 0 ? "Aucun dossier à facturer" : `${formatCount(unbilled.count)} ${unbilled.count === 1 ? "dossier" : "dossiers"} à facturer`) : unbilled.count === 0 && unbilled.amount === 0 ? "لا توجد ملفات للفوترة" : arabicUnbilledCount(unbilled.count)}</>}</div>
@@ -349,7 +349,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
             <ArrowRight size={14} className="pilot-dir" aria-hidden="true" />
           </button>}
         </KpiCard>}
-        {showUnpaid && <KpiCard as="section" className="pilot-billing-side" data-status={unpaid && unpaid.value > 0 ? "due" : !unpaidIncomplete && unpaid?.unpaidCount === 0 && unpaid.value === 0 ? "clear" : "unknown"} data-due={unpaid != null && unpaid.value > 0 || undefined} aria-labelledby="pilot-kpi-unpaid">
+        {showUnpaid && <KpiCard as="section" className="pilot-billing-side" data-billing="unpaid" data-status={unpaid && unpaid.value > 0 ? "due" : !unpaidIncomplete && unpaid?.unpaidCount === 0 && unpaid.value === 0 ? "clear" : "unknown"} data-due={unpaid != null && unpaid.value > 0 || undefined} aria-labelledby="pilot-kpi-unpaid">
           <h3 id="pilot-kpi-unpaid"><span className="pilot-kpi-icon" aria-hidden="true"><ReceiptText className="pilot-status-default" size={20} /><CircleCheck className="pilot-status-check" size={20} /></span><span className="pilot-kpi-title"><span className="pilot-desktop-label">{fr ? "Factures impayées" : "فواتير غير مسددة"}</span><span className="pilot-mobile-label" aria-hidden="true">{fr ? "Impayées" : "فواتير غير مسددة"}</span></span></h3>
           <p className="pilot-kpi-value" data-zero={unpaid?.value === 0 && unpaidCount === 0 && !unpaidIncomplete || undefined}>{unpaid ? <Money value={unpaid.value} /> : "—"}</p>
           <div className="pilot-billing-status">
