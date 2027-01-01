@@ -286,7 +286,7 @@ it("distingue une période vide d'une réservation gratuite et d'une série indi
     const snapshot = { ...demo, kpis: demo.kpis.map(kpi => kpi.id === "revenue"
       ? { ...kpi, value: 0, reservationCount: count, spark: [0, 0] } : kpi) };
     const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
-    expect(html.includes("Aucune réservation")).toBe(expected);
+    expect(html.includes("Aucun paiement déclaré")).toBe(expected);
     expect(html.includes('data-empty="true"')).toBe(expected);
   }
 });

@@ -278,13 +278,13 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
         {periodControl}
       </header>
       <div className="finance-definition">
-        <span>{fr ? "Montant des réservations TTC" : "مبلغ الحجوزات شامل الضريبة"}</span>
+        <span>{fr ? "Montant encaissé des réservations" : "المبلغ المحصل من الحجوزات"}</span>
         <span className="finance-date">{rangeFormat.formatRange(from, rolling ? new Date(period.to) : last)}</span>
         {mobile && <Dialog.Root>
-          <Dialog.Trigger className="finance-info-trigger" aria-label={fr ? "Informations sur le montant des réservations" : "معلومات عن مبلغ الحجوزات"}><Info size={17} aria-hidden="true" /></Dialog.Trigger>
+          <Dialog.Trigger className="finance-info-trigger" aria-label={fr ? "Informations sur les montants encaissés" : "معلومات عن المبالغ المحصلة"}><Info size={17} aria-hidden="true" /></Dialog.Trigger>
           <Dialog.Portal><Dialog.Overlay className="mobile-sheet-overlay" /><Dialog.Content className="mobile-sheet finance-info-sheet" dir={fr ? "ltr" : "rtl"} aria-describedby={undefined}>
-            <div className="mobile-sheet-heading"><Dialog.Title>{fr ? "Montant des réservations TTC" : "مبلغ الحجوزات شامل الضريبة"}</Dialog.Title><Dialog.Close className="mobile-sheet-close" aria-label={fr ? "Fermer" : "إغلاق"}>×</Dialog.Close></div>
-            <div className="mobile-sheet-body"><p>{fr ? "Par date de départ, hors encaissements." : "حسب تاريخ المغادرة، باستثناء التحصيل."}</p>
+            <div className="mobile-sheet-heading"><Dialog.Title>{fr ? "Montant encaissé des réservations" : "المبلغ المحصل من الحجوزات"}</Dialog.Title><Dialog.Close className="mobile-sheet-close" aria-label={fr ? "Fermer" : "إغلاق"}>×</Dialog.Close></div>
+            <div className="mobile-sheet-body"><p>{fr ? "Par date de création, selon le statut de paiement actuel." : "حسب تاريخ الإنشاء، وفق حالة الدفع الحالية."}</p>
               <dl><div><dt>{fr ? "Période actuelle" : "الفترة الحالية"}</dt><dd><bdi>{amount}</bdi><small>{rangeFormat.formatRange(from, rolling ? new Date(period.to) : last)}</small></dd></div>
                 <div><dt>{fr ? "Période précédente" : "الفترة السابقة"}</dt><dd><bdi>{money(previousTotal)}</bdi>{referenceRange && <small>{referenceRange}</small>}</dd></div>
                 {variation != null && <div><dt>{fr ? "Variation" : "التغير"}</dt><dd><bdi>{formatSigned(variation, revenue.deltaUnit)}</bdi></dd></div>}
@@ -302,7 +302,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
         <dt>{fr ? "Période précédente" : "الفترة السابقة"}</dt><dd><bdi>{money(previousTotal)}</bdi></dd>
         {referenceRange && <dd>{referenceRange}</dd>}
       </dl>
-      <p className="finance-metric-note">{fr ? "Par date de départ · hors encaissements" : "حسب تاريخ المغادرة · باستثناء التحصيل"}</p>
+      <p className="finance-metric-note">{fr ? "Par date de création · selon le statut actuel" : "حسب تاريخ الإنشاء · وفق حالة الدفع الحالية"}</p>
       {mobile && <button type="button" className="finance-mobile-disclosure" aria-expanded={detailsOpen}
         aria-controls={`${detailsId} ${analysisId}`} onClick={() => setDetailsOpen(value => !value)}>
         {detailsOpen ? (fr ? "Réduire les détails" : "إخفاء التفاصيل") : (fr ? "Voir les détails financiers" : "عرض التفاصيل المالية")}
@@ -366,7 +366,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
           comparisonLoading={loadComparison && (reference?.scope !== scope || reference.now !== now)} />}
         {mobile && !completeDays && <p className="finance-incomplete-note">{fr ? "Série journalière incomplète pour cette période." : "البيانات اليومية لهذه الفترة غير مكتملة."}</p>}
       </>
-        : <p className="finance-empty">{mobile && revenue.reservationCount === 0 ? (fr ? "Aucune réservation" : "لا توجد حجوزات") : (fr ? "Aucune série journalière disponible pour cette période." : "لا تتوفر بيانات يومية لهذه الفترة.")}</p>}
+        : <p className="finance-empty">{mobile && revenue.reservationCount === 0 ? (fr ? "Aucun paiement déclaré" : "لا توجد دفعات مسجلة") : (fr ? "Aucune série journalière disponible pour cette période." : "لا تتوفر بيانات يومية لهذه الفترة.")}</p>}
       </div>
     </article>
     <aside id={analysisId} className="finance-analysis" aria-labelledby="finance-analysis-title" hidden={mobile && !detailsOpen}>

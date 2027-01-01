@@ -206,7 +206,7 @@ function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, emp
   return [
     {
       id: "revenue",
-      label: FR_AR("Montant des réservations TTC", "مبلغ الحجوزات شامل الضريبة"),
+      label: FR_AR("Montant encaissé des réservations", "المبلغ المحصل من الحجوزات"),
       value,
       format: "mad",
       prevTotal,
@@ -215,7 +215,7 @@ function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, emp
       compareLabel: windows.compareLabel,
       spark,
       prevSpark,
-      foot: FR_AR("Par date de départ · hors encaissements", "حسب تاريخ المغادرة، وليس المبالغ المحصّلة"),
+      foot: FR_AR("Par date de création · selon le statut actuel", "حسب تاريخ الإنشاء · وفق حالة الدفع الحالية"),
     },
     {
       id: "occupancy",

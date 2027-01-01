@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/api-auth";
 import { deletionConflict, protectedReservationHistory } from "@/lib/record-deletion";
 import { parseSecondDriverInput } from "@/lib/second-driver";
+import { paymentAmountError } from "@/lib/reservation-payment";
 
 // GET /api/reservations/[id]
 export async function GET(
@@ -43,11 +44,31 @@ export async function PUT(
   if (!existing) {
     return NextResponse.json({ error: "Réservation introuvable" }, { status: 404 });
   }
+  if (body.expectedUpdatedAt !== undefined) {
+    const expected = new Date(body.expectedUpdatedAt);
+    if (!Number.isFinite(expected.getTime())) return NextResponse.json({ error: "Version de la fiche invalide." }, { status: 400 });
+    if (expected.getTime() !== existing.updatedAt.getTime()) {
+      return NextResponse.json({ error: "La réservation a été modifiée. Actualisez la fiche avant d’enregistrer." }, { status: 409 });
+    }
+  }
+
+  const nextPaymentStatus = body.paymentStatus ?? existing.paymentStatus;
+  if (body.paymentStatus === "partial" || (body.paidAmount !== undefined && ["partial", "paid"].includes(nextPaymentStatus))) {
+    const error = paymentAmountError(nextPaymentStatus, body.paidAmount ?? existing.paidAmount, existing.totalTTC);
+    if (error) return NextResponse.json({ error }, { status: 400 });
+  }
 
   const updateData: any = {};
+  const confirmPayment = body.paidAmount === undefined && body.paymentStatus === "paid" && (existing.paymentStatus !== "paid" || body.confirmPayment === true);
+  const guardPayment = confirmPayment || body.paidAmount !== undefined || (body.paymentStatus && body.paymentStatus !== existing.paymentStatus);
   if (body.status) updateData.status = body.status;
   if (body.paymentStatus) updateData.paymentStatus = body.paymentStatus;
-  if (body.paidAmount !== undefined) updateData.paidAmount = parseInt(body.paidAmount) || 0;
+  if (body.paidAmount !== undefined) updateData.paidAmount = ["partial", "paid"].includes(nextPaymentStatus) ? Number(body.paidAmount) : parseInt(body.paidAmount) || 0;
+  else if (confirmPayment) {
+    // Une transition explicite vers « payé » confirme le règlement intégral.
+    // Une modification ultérieure d'une fiche déjà payée ne crée pas de paiement.
+    updateData.paidAmount = Math.max(existing.totalTTC, existing.paidAmount);
+  }
   if (body.paymentMethod !== undefined) updateData.paymentMethod = body.paymentMethod;
   if (body.startDate) updateData.startDate = new Date(body.startDate);
   if (body.endDate) updateData.endDate = new Date(body.endDate);
@@ -105,14 +126,27 @@ export async function PUT(
     }
   }
 
-  const reservation = await db.reservation.update({
-    where: { id },
-    data: updateData,
-    include: {
-      vehicle: { include: { category: true } },
-      client: true,
-    },
-  });
+  let reservation;
+  try {
+    reservation = await db.reservation.update({
+      // Éviter d'écraser un règlement ou un prix modifié simultanément.
+      where: {
+        id,
+        ...(body.expectedUpdatedAt !== undefined && { updatedAt: existing.updatedAt }),
+        ...(guardPayment && { paymentStatus: existing.paymentStatus, paidAmount: existing.paidAmount, totalTTC: existing.totalTTC }),
+      },
+      data: updateData,
+      include: {
+        vehicle: { include: { category: true } },
+        client: true,
+      },
+    });
+  } catch (error) {
+    if ((guardPayment || body.expectedUpdatedAt !== undefined) && error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      return NextResponse.json({ error: "La réservation a été modifiée. Actualisez la fiche avant d’enregistrer." }, { status: 409 });
+    }
+    throw error;
+  }
 
   // Synchroniser le statut du véhicule
   if (body.status === "active") {
