@@ -1,0 +1,372 @@
+/* =====================================================================
+   TABLEAU DE BORD — finition « premium »
+   ---------------------------------------------------------------------
+   Dernière couche de présentation du tableau de bord : elle est importée
+   APRÈS workspace.css, pilot.css et operational-panels.css et ne change
+   ni une donnée, ni un libellé, ni une règle métier.
+
+   Ce qu'elle fait :
+     1. Surfaces — graphite en deux tons, liseré interne, ombre portée
+        resserrée (au lieu du dégradé vertical teinté).
+     2. Cartes KPI — les palettes existantes sont conservées (lime pour
+        la flotte, lime sur graphite pour les réservations, ambre pour
+        « À facturer », vert pour « Impayées ») mais posées en halo
+        d'angle + filet d'accent + pastille d'icône cerclée.
+     3. Chiffres — chiffres proportionnels, corps plus grand, unité
+        « MAD » en petite capitale espacée.
+     4. Laptop et mobile — grille, hauteurs et rythme revus aux deux
+        largeurs (conteneur « agency » et media queries).
+
+   Les deux thèmes (sombre « midnight » et clair « signature ») sont
+   couverts ; le RTL reste porté par les propriétés logiques.
+   ===================================================================== */
+
+/* ---------- 1. Jetons de finition ---------- */
+#contenu-principal .pilot-root {
+  --px-card: #fff;
+  --px-card-hi: #fff;
+  --px-hairline: #e4e7ec;
+  --px-hairline-soft: #eef0f4;
+  --px-inner: inset 0 1px 0 #fff;
+  --px-shadow: 0 1px 2px rgb(16 24 40 / .05), 0 12px 28px -16px rgb(16 24 40 / .18);
+  --px-shadow-hover: 0 2px 6px rgb(16 24 40 / .07), 0 22px 40px -18px rgb(16 24 40 / .26);
+  --px-glow: 14%;
+  --px-chip: 15%;
+  --px-chip-ring: 30%;
+  --px-line: 80%;
+  --px-radius: 18px;
+  --px-radius-inner: 12px;
+  --px-muted: #5b6676;
+  --px-feature-hi: #182338;
+  --px-feature-lo: #0d1424;
+  --px-feature-edge: rgb(255 255 255 / .10);
+  --px-ease: cubic-bezier(.23, 1, .32, 1);
+}
+:is(.midnight, .dark) #contenu-principal .pilot-root {
+  --px-card: #141519;
+  --px-card-hi: #1a1c21;
+  --px-hairline: rgb(255 255 255 / .075);
+  --px-hairline-soft: rgb(255 255 255 / .055);
+  --px-inner: inset 0 1px 0 rgb(255 255 255 / .055);
+  --px-shadow: 0 1px 1px rgb(0 0 0 / .35), 0 14px 30px -16px rgb(0 0 0 / .65);
+  --px-shadow-hover: 0 2px 4px rgb(0 0 0 / .4), 0 24px 44px -18px rgb(0 0 0 / .8);
+  --px-glow: 17%;
+  --px-chip: 13%;
+  --px-chip-ring: 26%;
+  --px-line: 62%;
+  --px-muted: #a7abb4;
+  --px-feature-hi: #262a31;
+  --px-feature-lo: #1a1d22;
+  --px-feature-edge: rgb(255 255 255 / .11);
+}
+
+/* ---------- 2. Cartes KPI : surface, halo, filet ---------- */
+#contenu-principal .pilot-root.pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side) {
+  border: 1px solid var(--px-hairline);
+  border-radius: var(--px-radius);
+  background:
+    radial-gradient(135% 95% at 0% 0%, color-mix(in srgb, var(--kpi-wash-color) var(--px-glow), transparent) 0%, transparent 64%),
+    linear-gradient(180deg, var(--px-card-hi), var(--px-card));
+  box-shadow: var(--px-inner), var(--px-shadow);
+}
+/* Filet d'accent : la couleur du bloc, en une ligne fine au-dessus de l'icône. */
+#contenu-principal .pilot-root.pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline: 20px 30%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--kpi-icon-ink) var(--px-line), transparent), transparent);
+  pointer-events: none;
+}
+[dir="rtl"] #contenu-principal .pilot-root.pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side)::before {
+  background: linear-gradient(270deg, color-mix(in srgb, var(--kpi-icon-ink) var(--px-line), transparent), transparent);
+}
+
+/* Carte vedette « Réservations » : graphite plus clair (sombre) / bleu nuit (clair). */
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi[data-kpi="revenue"]:not(.pilot-billing) {
+  --kpi-paper: var(--px-feature-lo);
+  border-color: var(--px-feature-edge);
+  background:
+    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--dashboard-lime) 12%, transparent) 0%, transparent 62%),
+    linear-gradient(165deg, var(--px-feature-hi) 0%, var(--px-feature-lo) 78%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), var(--px-shadow);
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi[data-kpi="revenue"]:not(.pilot-billing)::before {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--dashboard-lime) 75%, transparent), transparent);
+}
+
+/* Pastille d'icône : teinte du bloc + cercle fin, un seul gabarit partout. */
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--kpi-wash-color) var(--px-chip), var(--px-card));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--kpi-wash-color) var(--px-chip-ring), transparent),
+    inset 0 1px 0 rgb(255 255 255 / .06);
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .pilot-kpi-icon {
+  background: color-mix(in srgb, var(--dashboard-lime) 13%, var(--px-feature-lo));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--dashboard-lime) 28%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / .06);
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi-card h3 {
+  gap: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* ---------- 3. Chiffres ---------- */
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi-value {
+  font-variant-numeric: lining-nums proportional-nums;
+  font-feature-settings: "ss01" 0;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi-value small {
+  margin-inline-start: .4em;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--kpi-muted);
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi-of {
+  margin-inline-start: .12em;
+  font-size: .5em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--kpi-muted);
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-delta[data-tone] {
+  gap: 3px;
+  padding: 4px 9px 4px 7px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .pilot-delta[data-tone] {
+  background: color-mix(in srgb, var(--dashboard-lime) 13%, transparent);
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .pilot-delta[data-tone="danger"] {
+  color: var(--kpi-feature-negative);
+  background: color-mix(in srgb, var(--kpi-feature-negative) 13%, transparent);
+}
+
+/* ---------- 4. Carte « Disponibilité de la flotte » ---------- */
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-fleet-visual {
+  height: 10px;
+  gap: 3px;
+  border-radius: 999px;
+  background: transparent;
+  overflow: visible;
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-fleet-visual > span[data-filled] {
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22);
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-fleet-visual > span[data-fleet="available"][data-filled] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 0 14px -2px color-mix(in srgb, var(--dashboard-lime) 55%, transparent);
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-fleet-caption {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--px-muted);
+}
+:root[lang="ar"] #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-fleet-caption { letter-spacing: 0; text-transform: none; font-size: 13px; }
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-fleet-summary b {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums proportional-nums;
+  letter-spacing: -0.02em;
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-fleet-summary i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-check {
+  border-top-color: var(--px-hairline);
+  border-radius: 0 0 10px 10px;
+  font-weight: 650;
+}
+
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-inline-occupancy { letter-spacing: -0.005em; }
+
+/* ---------- 5. Carte « Réservations » : courbe ---------- */
+#contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .revenue-trace svg path[fill^="url"] {
+  fill: revert-layer;
+  opacity: .85;
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .revenue-stroke {
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--dashboard-lime) 35%, transparent));
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .revenue-grid {
+  stroke: color-mix(in srgb, var(--kpi-feature-text) 16%, transparent);
+  stroke-dasharray: 2 4;
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .revenue-marker {
+  border-color: var(--px-feature-lo);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dashboard-lime) 22%, transparent);
+}
+#contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .revenue-trace-caption {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+/* ---------- 6. Cartes « À facturer » / « Impayées » ---------- */
+#contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing-status {
+  font-size: 13px;
+}
+
+/* ---------- 7. Survol : une seule élévation, brève ---------- */
+@media (hover: hover) and (pointer: fine) and (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi-card {
+    transition: transform 220ms var(--px-ease), box-shadow 220ms var(--px-ease), border-color 220ms var(--px-ease);
+  }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--kpi-icon-ink) 26%, var(--px-hairline));
+    box-shadow: var(--px-inner), var(--px-shadow-hover);
+  }
+}
+
+/* ---------- 8. Panneaux du bas : même grammaire de surface ---------- */
+#contenu-principal .pilot-root.pilot-root.pilot-root :is(.operational-inbox, .dispatch-ticket, .finance-mini:not(.finance-mini-mobile) > .finance-performance, .finance-mini:not(.finance-mini-mobile) > .finance-analysis, .gantt) {
+  border-color: var(--px-hairline);
+  border-radius: var(--px-radius);
+  background:
+    radial-gradient(70% 240px at 0% 0%, color-mix(in srgb, var(--lower-card-accent) var(--px-glow), transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--px-card-hi), var(--px-card) 320px);
+  box-shadow: var(--px-inner), var(--px-shadow);
+}
+#contenu-principal .pilot-root.pilot-root .panel-heading-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--lower-card-accent) var(--px-chip), var(--px-card));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--lower-card-accent) var(--px-chip-ring), transparent),
+    inset 0 1px 0 rgb(255 255 255 / .06);
+}
+
+/* ---------- 9. Bandeau d'accueil ---------- */
+#contenu-principal .pilot-root.pilot-root .command-hero {
+  border-color: var(--px-hairline);
+  border-radius: var(--px-radius);
+  box-shadow: var(--px-inner), var(--px-shadow);
+}
+#contenu-principal .pilot-root.pilot-root .command-hero h1 {
+  font-weight: 700;
+  letter-spacing: -0.032em;
+}
+#contenu-principal .pilot-root.pilot-root .shift-create {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--dashboard-lime) 88%, #fff) 0%, var(--dashboard-lime) 55%, color-mix(in srgb, var(--dashboard-lime) 92%, #000) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .5),
+    inset 0 -1px 0 rgb(0 0 0 / .08),
+    0 10px 22px -12px color-mix(in srgb, var(--dashboard-lime) 70%, transparent);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+/* ---------- 10. Laptop et grand écran (conteneur > 880 px) ---------- */
+@container agency (min-width: 880.02px) {
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.08fr) minmax(0, .84fr);
+    gap: 16px;
+  }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing[data-kpi="collect"] { gap: 16px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side) { padding: 22px; }
+
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-fleet-reading .pilot-kpi-value { font-size: 46px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .pilot-kpi-value { font-size: 40px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing-side .pilot-kpi-value { font-size: 30px; padding-block-start: 4px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi-reading { align-items: center; gap: 12px; margin-block: 10px 6px; }
+
+  /* La courbe occupe la hauteur libre de la carte au lieu de flotter en bas. */
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .revenue-trace {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 104px;
+    margin-block-start: 6px;
+  }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .revenue-plot {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 72px;
+  }
+
+  /* Pied de carte : l'action devient lisible, la carte entière reste cliquable. */
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing-side:has(> .pilot-billing-action) { padding-block-end: 64px; gap: 6px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing-side:has(> .pilot-billing-action)::after {
+    content: "";
+    position: absolute;
+    inset-inline: 22px;
+    inset-block-end: 47px;
+    height: 1px;
+    background: var(--px-hairline);
+    pointer-events: none;
+  }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing-side > .pilot-billing-action {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 22px 15px;
+    color: var(--kpi-icon-ink);
+    font-size: 13px;
+    font-weight: 650;
+  }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing-side > .pilot-billing-action > span {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    white-space: nowrap;
+  }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing-side > .pilot-billing-action > svg {
+    position: static;
+    inset: auto;
+    margin-block-end: 2px;
+    color: inherit;
+  }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing-side h3 { padding-inline-end: 0; }
+}
+
+/* ---------- 11. Chiffres d'affichage des panneaux du bas ---------- */
+#contenu-principal .pilot-root.pilot-root :is(.dispatch-ticket-schedule > time, .finance-headline > strong, .finance-analysis header > strong, .finance-analysis dd > bdi) {
+  font-variant-numeric: lining-nums proportional-nums;
+}
+
+/* ---------- 12. Mobile (conteneur ≤ 590 px) ---------- */
+@container agency (max-width: 590px) {
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis { gap: 12px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing[data-kpi="collect"] { gap: 12px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side) {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side)::before { inset-inline-start: 16px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi[data-kpi="available"] { gap: 8px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-fleet-reading .pilot-kpi-value { font-size: 42px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis [data-kpi="revenue"] .pilot-kpi-value { font-size: 34px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing-side .pilot-kpi-value { font-size: clamp(22px, 6.4vw, 26px); }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-billing-side .pilot-kpi-value small { font-size: 11px; }
+  #contenu-principal .pilot-root.pilot-root .pilot-kpis .pilot-kpi-reading { align-items: center; gap: 10px; }
+  #contenu-principal .pilot-root.pilot-root :is(.command-hero, .operational-inbox, .dispatch-ticket, .gantt) { border-radius: 16px; }
+}
