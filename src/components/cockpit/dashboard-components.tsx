@@ -561,7 +561,7 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
   item: ActionItemData;
   reveal?: boolean;
   vehicle?: { name?: string; plate: string; photo?: DashboardVehiclePhoto };
-  movement?: Pick<MovementRow, "at" | "client" | "reference">;
+  movement?: Pick<MovementRow, "at" | "client" | "reference"> & Partial<Pick<MovementRow, "kind" | "status" | "balance" | "flagged" | "lateLabel">>;
   lang: Locale;
   onAction?: (item: ActionItemData) => void;
 }) {
@@ -611,6 +611,7 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
           <div className="inbox-context">
             <span className="inbox-problem">{title}</span>
             {context && <> · <bdi>{context}</bdi></>}
+            {movement?.flagged && <> · {fr ? "Liste noire" : "القائمة السوداء"}</>}
             {reference && reference !== name && <span className="inbox-reference-inline"> · <bdi className="inbox-reference">{reference}</bdi></span>}
           </div>
           {timing && <span className="inbox-deadline">{timing}</span>}
@@ -621,7 +622,7 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
         </div>
         {(hasDetails || onAction) && <div className="inbox-actions">
         {hasDetails && <button type="button" className="inbox-summary" aria-expanded={expanded} aria-controls={disclosureId}
-          aria-label={`${fr ? "Détails" : "التفاصيل"} : ${subject}`} onClick={() => setExpanded(value => !value)}>
+          title={`${fr ? "Détails" : "التفاصيل"} : ${subject}`} aria-label={`${fr ? "Détails" : "التفاصيل"} : ${subject}`} onClick={() => setExpanded(value => !value)}>
           <span className="inbox-details-label">{fr ? "Détails" : "التفاصيل"}</span><ChevronDown size={14} aria-hidden="true" />
         </button>}
         {onAction && <button className="queue-open inbox-open" type="button" onClick={() => onAction(item)}
@@ -635,7 +636,9 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
           <dl className="inbox-disclosure">
             {vehicle?.photo && <div><dt>{fr ? "Photo du véhicule" : "صورة المركبة"}</dt><dd><span className="dashboard-vehicle-photo"><VehicleImage vehicle={vehicle.photo} alt="" fallback={<span />} /></span></dd></div>}
             {reference && <div><dt>{fr ? "Dossier" : "الملف"}</dt><dd><bdi dir="ltr" className="inbox-reference">{reference}</bdi></dd></div>}
-            {movement && <div><dt>{fr ? "Retour prévu" : "موعد الإرجاع"}</dt><dd><time dateTime={movement.at}>{dueAt}</time></dd></div>}
+            {movement && <div><dt>{movement.kind === "departure" ? (fr ? "Départ prévu" : "موعد المغادرة") : (fr ? "Retour prévu" : "موعد الإرجاع")}</dt><dd><time dateTime={movement.at}>{dueAt}</time></dd></div>}
+            {movement?.status && <div><dt>{fr ? "Statut du dossier" : "حالة الملف"}</dt><dd>{movement.status.label[lang]}{movement.lateLabel ? ` · ${movement.lateLabel}` : ""}</dd></div>}
+            {movement?.balance != null && !(amountLabel && item.amount != null && item.amount > 0) && <div><dt>{fr ? "Solde de la réservation" : "رصيد الحجز"}</dt><dd><bdi dir="ltr">{formatMAD(movement.balance)}</bdi></dd></div>}
             {amountLabel && item.amount != null && item.amount > 0 && <div><dt>{amountLabel}</dt><dd><bdi dir="ltr">{formatMAD(item.amount)}</bdi></dd></div>}
             {detail && <div className="inbox-description"><dt>{fr ? "À traiter" : "للمعالجة"}</dt><dd><bdi>{detail}</bdi></dd></div>}
           </dl>

@@ -272,12 +272,14 @@ it("distingue les soldes à traiter, vides et inconnus pour la couleur mobile", 
   expect(html).toContain('data-status="unknown" aria-labelledby="pilot-kpi-unpaid"');
 });
 
-it("affiche zéro pour une comparaison live réussie sans réservations antérieures", () => {
+it("signale une nouvelle activité quand la période précédente ne contient aucune réservation", () => {
   const demo = buildDemoSnapshot();
   const snapshot = { ...demo, source: "live" as const, kpis: demo.kpis.map(kpi => kpi.id === "revenue"
     ? { ...kpi, prevTotal: undefined, compareLabel: { fr: "vs le mois dernier", ar: "مقارنة بالشهر السابق" } } : kpi) };
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
-  expect(html).toMatch(/pilot-mobile-prev[^>]*><bdi[^>]*>0\sMAD/);
+  expect(html).toContain('class="pilot-new-badge">Nouveau');
+  expect(html).not.toContain("pilot-mobile-prev");
+  expect(html).not.toContain('class="pilot-delta"');
 });
 
 it("distingue une période vide d'une réservation gratuite et d'une série indisponible", () => {

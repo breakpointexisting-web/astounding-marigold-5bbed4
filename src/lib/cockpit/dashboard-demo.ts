@@ -189,18 +189,21 @@ function dailyTTC(dayKey: string, extreme: boolean): number {
   return extreme ? amount * 20 : amount;
 }
 
-function daySeries(window: { gte: Date; lt: Date }, extreme: boolean): number[] {
+function daySeries(window: { gte: Date; lt: Date }, extreme: boolean, week = false): number[] {
   const first = jourCivilMaroc(window.gte);
-  const span = Math.max(1, daysDiff(window.gte, new Date(window.lt.getTime() - 1)) + 1);
-  return Array.from({ length: Math.min(span, 40) }, (_, i) => dailyTTC(cleJour(ajouterJours(first, i)), extreme));
+  const span = week ? 7 : Math.max(1, daysDiff(window.gte, new Date(window.lt.getTime() - 1)) + 1);
+  return Array.from({ length: Math.min(span, 40) }, (_, i) => {
+    const day = ajouterJours(first, i);
+    return instantEnMaroc(day) >= window.lt ? 0 : dailyTTC(cleJour(day), extreme);
+  });
 }
 
 /* ------------------------------------------------------------------ */
 /*  KPI                                                               */
 /* ------------------------------------------------------------------ */
 function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, empty = false): KpiData[] {
-  const spark = daySeries(windows.current, extreme);
-  const prevSpark = daySeries(windows.reference, extreme);
+  const spark = daySeries(windows.current, extreme, windows.period.key === "week");
+  const prevSpark = daySeries(windows.reference, extreme, windows.period.key === "week");
   const value = spark.reduce((s, v) => s + v, 0);
   const prevTotal = prevSpark.reduce((s, v) => s + v, 0);
   return [

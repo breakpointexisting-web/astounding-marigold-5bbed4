@@ -121,7 +121,7 @@ function KpiCard({ as: Tag = "article", className = "", ...props }: React.Compon
 
 function KpiInformation({ label, lang, children }: { label: string; lang: Locale; children: React.ReactNode }) {
   return <Popover>
-    <PopoverTrigger asChild><button type="button" className="pilot-kpi-info" aria-label={label}>
+    <PopoverTrigger asChild><button type="button" className="pilot-kpi-info" title={label} aria-label={label}>
       <Info size={16} aria-hidden="true" />
     </button></PopoverTrigger>
     <PopoverContent className="pilot-kpi-info-content" align="end" collisionPadding={12} dir={lang === "fr" ? "ltr" : "rtl"}>
@@ -205,8 +205,9 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
   // Delta neutre tant que le mois a moins de 10 jours : trop peu de jours
   // pour qu'une variation soit un signal (règle produit).
   const delta = revenue?.delta;
-  const showDelta = delta != null && Number.isFinite(delta) && revenue?.prevTotal !== 0;
-  const deltaTone = delta == null || delta === 0 || dayOfMonth < 10 ? "neutral" : delta > 0 ? "success" : "danger";
+  const showDelta = delta != null && Number.isFinite(delta) && revenue?.prevTotal !== 0
+    && !(revenue?.prevTotal == null && snapshot.source === "live" && revenue?.compareLabel);
+  const deltaTone = delta == null || delta === 0 || snapshot.period.key === "month" && dayOfMonth < 10 ? "neutral" : delta > 0 ? "success" : "danger";
   const TrendIcon = !delta ? Minus : delta > 0 ? ArrowUpRight : ArrowDownRight;
   const unbilled = snapshot.unbilledReservations;
   const showUnbilled = showReservations && (!!unbilled || !showInvoices || !!snapshot.warnings?.includes("kpis.unbilledReservations"));
@@ -267,7 +268,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
           <span><span id="pilot-kpi-occupancy">{fr ? "Occupation" : "الإشغال"}</span> <bdi dir="ltr">{formatPct(fleetKnown && occupancy?.usableVehicles != null ? occupancy.value : undefined)}</bdi>{fleetKnown && occupancy?.occupiedCount != null && occupancy.usableVehicles != null && <> · </>}
           {fleetKnown && occupancy?.occupiedCount != null && occupancy.usableVehicles != null
             ? occupancy.usableVehicles === 0 ? (fr ? "Aucun véhicule utilisable" : "لا توجد مركبات قابلة للاستعمال")
-              : (fr ? `${formatCount(occupancy.occupiedCount)} loués sur ${formatCount(occupancy.usableVehicles)} utilisables`
+              : (fr ? `${formatCount(occupancy.occupiedCount)} ${occupancy.occupiedCount === 1 ? "loué" : "loués"} sur ${formatCount(occupancy.usableVehicles)} utilisables`
                 : `${formatCount(occupancy.occupiedCount)} مكتراة من ${formatCount(occupancy.usableVehicles)} قابلة للاستعمال`)
             : fleetKnown && occupancy?.compareLabel ? t(occupancy.compareLabel, lang) : undefined}
           </span>
@@ -297,12 +298,12 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
       {showReservations && <KpiCard className="pilot-kpi" data-kpi="revenue" data-wide-comparison={revenue?.prevTotal != null && Math.abs(Math.round(revenue.prevTotal)) >= 10_000_000 || undefined} aria-labelledby="pilot-kpi-revenue">
         <header>
           <div className="pilot-kpi-heading">
-            <h3 id="pilot-kpi-revenue"><span className="pilot-kpi-icon" aria-hidden="true"><ArrowUpRight size={20} /></span><span className="pilot-desktop-label">{snapshot.period.key && snapshot.period.key !== "month" ? t(snapshot.period.label, lang) : fr ? "Réservations du mois (TTC)" : "حجوزات الشهر (شاملة الضريبة)"}</span><span className="pilot-mobile-label">{fr ? "Réservations" : "الحجوزات"}<small>{snapshot.period.key && snapshot.period.key !== "month" ? `${t(snapshot.period.label, lang)} · ${fr ? "TTC" : "شامل الضريبة"}` : fr ? "Ce mois · TTC" : "هذا الشهر · شامل الضريبة"}</small></span></h3>
+            <h3 id="pilot-kpi-revenue"><span className="pilot-kpi-icon" aria-hidden="true"><ArrowUpRight size={20} /></span><span className="pilot-desktop-label">{snapshot.period.key === "week" ? (fr ? "Encaissements · 7 derniers jours" : "المبالغ المحصلة · آخر 7 أيام") : snapshot.period.key && snapshot.period.key !== "month" ? t(snapshot.period.label, lang) : fr ? "Réservations du mois (TTC)" : "حجوزات الشهر (شاملة الضريبة)"}</span><span className="pilot-mobile-label">{snapshot.period.key === "week" ? (fr ? "Encaissements" : "المبالغ المحصلة") : (fr ? "Réservations" : "الحجوزات")}<small>{snapshot.period.key && snapshot.period.key !== "month" ? `${t(snapshot.period.label, lang)} · ${fr ? "TTC" : "شامل الضريبة"}` : fr ? "Ce mois · TTC" : "هذا الشهر · شامل الضريبة"}</small></span></h3>
             <KpiInformation lang={lang} label={fr ? "Comprendre les réservations TTC" : "فهم الحجوزات شاملة الضريبة"}>
               <p>{fr ? "Montant encaissé des réservations" : "المبلغ المحصل من الحجوزات"} : {revenue ? <bdi dir="ltr">{formatMAD(revenue.value)}</bdi> : "—"}</p>
-              <p>{t(snapshot.period.label, lang)} : <bdi dir="ltr">{new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Casablanca" }).format(new Date(snapshot.period.from))} – {new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Casablanca" }).format(new Date(snapshot.period.to))}</bdi> {fr ? "(fin exclue)" : "(النهاية مستثناة)"}</p>
+              <p>{t(snapshot.period.label, lang)} : <bdi dir="ltr">{new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", { dateStyle: "short", timeZone: "Africa/Casablanca" }).format(new Date(snapshot.period.from))} – {new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", { dateStyle: "short", timeZone: "Africa/Casablanca" }).format(new Date(snapshot.period.to))}</bdi> {fr ? "(fin exclue)" : "(النهاية مستثناة)"}</p>
               {revenue?.compareLabel && <p>{t(revenue.compareLabel, lang)}{revenue.prevTotal != null && <> : <bdi dir="ltr">{formatMAD(revenue.prevTotal)}</bdi></>}{showDelta && <> · <bdi dir="ltr">{formatSigned(delta, revenue.deltaUnit ?? "pct")}</bdi></>}</p>}
-              {showDelta && dayOfMonth < 10 && <p>{fr ? "Mois trop récent pour conclure" : "الشهر حديث جدًا للحكم"}</p>}
+              {showDelta && snapshot.period.key === "month" && dayOfMonth < 10 && <p>{fr ? "Mois trop récent pour conclure" : "الشهر حديث جدًا للحكم"}</p>}
               <p>{fr ? "Par date de création · selon le statut actuel" : "حسب تاريخ الإنشاء · وفق حالة الدفع الحالية"}</p>
             </KpiInformation>
           </div>
@@ -314,13 +315,14 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
               {formatSigned(delta, revenue?.deltaUnit ?? "pct")}
             </span>}
           </div>
-          {revenue?.compareLabel && <p className="pilot-revenue-comparison">
+          {revenue?.compareLabel && (revenue.prevTotal === 0 || (revenue.prevTotal == null && snapshot.source === "live")) && revenue.value > 0 && <span className="pilot-new-badge">{fr ? "Nouveau" : "جديد"}</span>}
+          {revenue?.compareLabel && revenue.prevTotal !== 0 && !(revenue.prevTotal == null && snapshot.source === "live") && <p className="pilot-revenue-comparison">
             {fr && t(revenue.compareLabel, lang).startsWith("vs ") && <span>vs</span>}
             {revenue.prevTotal != null && <strong><bdi dir="ltr">{formatMAD(revenue.prevTotal)}</bdi></strong>}
             {revenue.prevTotal == null && snapshot.source === "live" && <strong className="pilot-mobile-prev"><bdi dir="ltr">{formatMAD(0)}</bdi></strong>}
             {fr ? t(revenue.compareLabel, lang).replace(/^vs /, "") : t(revenue.compareLabel, lang)}
           </p>}
-          {showDelta && dayOfMonth < 10 && <p className="pilot-kpi-note">{fr ? "Mois trop récent pour conclure" : "الشهر حديث جدًا للحكم"}</p>}
+          {showDelta && snapshot.period.key === "month" && dayOfMonth < 10 && <p className="pilot-kpi-note">{fr ? "Mois trop récent pour conclure" : "الشهر حديث جدًا للحكم"}</p>}
         </header>
         {revenue?.reservationCount === 0 && <p className="pilot-revenue-empty">{fr ? "Aucun paiement déclaré" : "لا توجد دفعات مسجلة"}</p>}
         {revenue?.spark && <RevenueTrace scope={financialScope} points={revenue.spark} from={snapshot.period.from} lang={lang} empty={revenue.reservationCount === 0} />}

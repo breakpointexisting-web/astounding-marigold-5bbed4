@@ -5,7 +5,7 @@ export function parseDashboardPeriod(key: string | null): DashboardPeriodKey {
   return key === "previous" || key === "week" ? key : "month";
 }
 
-/** Toutes les fenêtres sont semi-ouvertes : deux périodes adjacentes ne se chevauchent pas. */
+/** Les fenêtres sont semi-ouvertes et ne se chevauchent pas. */
 type Window = { gte: Date; lt: Date };
 
 function atSameLocalTime(day: JourCivil, now: Date): Date {
@@ -20,9 +20,9 @@ export function dashboardPeriod(now: Date, key: DashboardPeriodKey = "month") {
   let label: DashboardSnapshot["period"]["label"];
   let compareLabel: typeof label;
   if (key === "week") {
-    const split = atSameLocalTime(ajouterJours(today, -7), now);
-    current = { gte: split, lt: now };
-    reference = { gte: atSameLocalTime(ajouterJours(today, -14), now), lt: split };
+    // Sept dates civiles marocaines, avec une journée partielle comparable.
+    current = { gte: instantEnMaroc(ajouterJours(today, -6)), lt: now };
+    reference = { gte: instantEnMaroc(ajouterJours(today, -13)), lt: atSameLocalTime(ajouterJours(today, -7), now) };
     label = { fr: "7 derniers jours", ar: "آخر 7 أيام" };
     compareLabel = { fr: "vs les 7 jours précédents", ar: "مقابل الأيام السبعة السابقة" };
   } else {

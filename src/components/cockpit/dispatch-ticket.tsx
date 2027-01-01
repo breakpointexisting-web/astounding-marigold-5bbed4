@@ -7,11 +7,11 @@ import { InstrumentPixels } from "./instrument-pixels";
 import { formatCount, formatMAD } from "@/lib/cockpit/dashboard-cockpit";
 import { whatsappLink } from "@/lib/cockpit/contact-links";
 import { rankDispatchMovements } from "@/lib/cockpit/dispatch-movements";
-import type { Locale, MovementRow } from "@/lib/cockpit/dashboard-types";
+import type { ActionItemData, Locale, MovementRow } from "@/lib/cockpit/dashboard-types";
 
 const keyOf = (row: MovementRow) => `${row.kind}:${row.id}`;
 
-export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agenda }: {
+export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agenda, visibleActions = [], onLocateAction }: {
   rows: readonly MovementRow[];
   now: string;
   lang: Locale;
@@ -19,6 +19,8 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
   partial: boolean;
   onOpen: (row: MovementRow) => void;
   agenda: React.ReactNode;
+  visibleActions?: readonly ActionItemData[];
+  onLocateAction?: (action: ActionItemData) => void;
 }) {
   const [selected, setSelected] = useState<string>();
   const [pageMotion, setPageMotion] = useState<{ key: string; direction: "next" | "previous" }>();
@@ -33,11 +35,18 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
   const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA",
     { timeZone: "Africa/Casablanca", numberingSystem: "latn", ...options });
   const departure = row?.kind === "departure";
+  const duplicateAction = row && onLocateAction ? visibleActions.find(action =>
+    action.kind === (departure ? "late_departure" : "late_return") &&
+    (action.recordId === row.id || action.id === `${departure ? "dep" : "ret"}-${row.id}`)) : undefined;
+  const overdueDeparture = departure && current != null && current.state !== "upcoming" && Number.isFinite(Date.parse(now));
+  const minutesLate = overdueDeparture && current ? Math.max(0, Math.floor((Date.parse(now) - current.time) / 60_000)) : 0;
+  const overdueDuration = `${Math.floor(minutesLate / 60)} h ${String(minutesLate % 60).padStart(2, "0")}`;
+  const overdueDurationAr = `${Math.floor(minutesLate / 60)} س ${String(minutesLate % 60).padStart(2, "0")} د`;
   const Direction = departure ? ArrowUpRight : ArrowDownLeft;
   const heading = !current ? tx("Mouvements du jour", "حركات اليوم")
     : current.state === "upcoming"
       ? tx(index === 0 ? "Prochain mouvement" : "Mouvement à venir", index === 0 ? "الحركة القادمة" : "حركة قادمة")
-      : current.state === "late" ? tx("Retour en retard", "إرجاع متأخر")
+      : current.state === "late" && !departure ? tx("Retour en retard", "إرجاع متأخر")
       : row?.kind === "return" ? tx("Retour en attente", "إرجاع قيد الانتظار")
       : tx("Départ à confirmer", "انطلاق يحتاج إلى تأكيد");
   const incomplete = partial || counts.some(count => count == null) || counts[0] !== 0 || counts[1] !== 0;
@@ -65,15 +74,15 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
   }
 
   return (
-    <div className="dispatch-ticket" data-late={current?.state === "late" || undefined} data-empty={!row} data-clear={clear || undefined} data-populated={!!row && !partial} onFocusCapture={() => { if (row) setSelected(keyOf(row)); }}>
+    <div className="dispatch-ticket" data-late={current?.state === "late" || overdueDeparture || undefined} data-empty={!row} data-clear={clear || undefined} data-populated={!!row && !partial} onFocusCapture={() => { if (row) setSelected(keyOf(row)); }}>
       <InstrumentPixels />
       <header className="dispatch-ticket-header">
         <h2 id="ck-activity-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><ArrowLeftRight size={20} /></span><span className="dispatch-heading-standard">{heading}</span>{clear && <span className="dispatch-heading-clear">{tx("Aucun mouvement", "لا توجد حركة")}</span>}</h2>
         {movements.length > 1 && <div className="dispatch-ticket-pager">
-          <button type="button" aria-label={tx("Mouvement précédent", "الحركة السابقة")}
+          <button type="button" title={tx("Mouvement précédent", "الحركة السابقة")} aria-label={tx("Mouvement précédent", "الحركة السابقة")}
             aria-disabled={index === 0} onClick={() => page(-1)}><ChevronLeft size={16} className="pilot-dir" /></button>
           <output dir="ltr" aria-label={tx(`Mouvement ${index + 1} sur ${movements.length}`, `الحركة ${index + 1} من ${movements.length}`)}>{String(index + 1).padStart(2,"0")} / {String(movements.length).padStart(2,"0")}</output>
-          <button type="button" aria-label={tx("Mouvement suivant", "الحركة التالية")}
+          <button type="button" title={tx("Mouvement suivant", "الحركة التالية")} aria-label={tx("Mouvement suivant", "الحركة التالية")}
             aria-disabled={index === movements.length - 1} onClick={() => page(1)}><ChevronRight size={16} className="pilot-dir" /></button>
         </div>}
       </header>
@@ -87,10 +96,15 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
                 <strong><Direction size={17} aria-hidden="true" />{departure ? tx("Départ", "مغادرة") : tx("Retour", "إرجاع")}</strong>
                 <span>{fmt({ weekday:"short", day:"numeric", month:"short" }).format(current.time)}</span>
               </div>
-              <time dateTime={row.at} dir="ltr">{fmt({hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(current.time)}</time>
-              {current.state === "past" && <small>{tx("Heure prévue dépassée", "انقضى الموعد المحدد")}</small>}
+              {overdueDeparture ? <p className="dispatch-overdue-departure">
+                {tx("Prévu à", "الموعد المحدد")} <time dateTime={row.at} dir="ltr">{fmt({hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(current.time)}</time>
+                {tx(` · en retard de ${overdueDuration}`, ` · متأخر بمقدار ${overdueDurationAr}`)}
+              </p> : <time dateTime={row.at} dir="ltr">{fmt({hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(current.time)}</time>}
+              {current.state === "past" && !overdueDeparture && <small>{tx("Heure prévue dépassée", "انقضى الموعد المحدد")}</small>}
             </div>
-            <div className="dispatch-ticket-manifest">
+            {duplicateAction ? <button type="button" className="dispatch-duplicate-link" onClick={() => onLocateAction?.(duplicateAction)}>
+              {tx("Détails dans les actions prioritaires", "التفاصيل في الإجراءات ذات الأولوية")}
+            </button> : <div className="dispatch-ticket-manifest">
               <div className="dispatch-ticket-identity">
                 <bdi>{row.vehicle}</bdi><PlateBadge plate={row.plate} compact />
               </div>
@@ -101,7 +115,7 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
                   {row.status.label[lang]}{row.lateLabel ? ` · ${row.lateLabel}` : ""}
                 </dd></div>
               </dl>
-            </div>
+            </div>}
           </> : (
             <div className="dispatch-ticket-empty">
               <svg viewBox="0 0 64 64" width="60" height="60" fill="none" aria-hidden="true">
@@ -117,8 +131,8 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
           )}
         </div>
         {row && <div className="dispatch-ticket-actions">
-          {phone && <a href={`tel:${phone.replace(/[\s()-]/g, "")}`} aria-label={`${tx("Appeler", "اتصال")} ${row.client}`}><Phone size={16} /></a>}
-          {message && <a href={message} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp · ${row.client}`}><MessageCircle size={17} /></a>}
+          {phone && <a href={`tel:${phone.replace(/[\s()-]/g, "")}`} title={`${tx("Appeler", "اتصال")} ${row.client}`} aria-label={`${tx("Appeler", "اتصال")} ${row.client}`}><Phone size={16} /></a>}
+          {message && <a href={message} target="_blank" rel="noopener noreferrer" title={`WhatsApp · ${row.client}`} aria-label={`WhatsApp · ${row.client}`}><MessageCircle size={17} /></a>}
           <button type="button" className="dispatch-reservation-action" onClick={() => onOpen(row)}>
             {tx("Ouvrir la réservation", "فتح الحجز")} <ChevronRight size={16} className="pilot-dir" />
           </button>
@@ -138,8 +152,8 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
           </div>
           <div>
             <p>{tx("Antérieurs", "سابقة")}</p>
-            <dl aria-label={tx("Retards antérieurs", "تأخيرات سابقة")}>
-              <div data-late={delays > 0}><dt>{tx("Retards", "تأخيرات")}</dt><dd>{counts[2] == null ? "—" : formatCount(counts[2])}</dd></div>
+            <dl aria-label={tx("Retours en retard antérieurs", "إرجاعات متأخرة سابقة")}>
+              <div data-late={delays > 0}><dt>{tx("Retours en retard", "إرجاعات متأخرة")}</dt><dd>{counts[2] == null ? "—" : formatCount(counts[2])}</dd></div>
             </dl>
           </div>
         </div>
