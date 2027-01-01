@@ -73,8 +73,8 @@ const KPI_ORDER: KpiData["id"][] = ["revenue", "occupancy", "available", "unpaid
    ------------------------------------------------------------------ */
 export const KPI_DEFINITION: Record<KpiData["id"], Record<Locale, string>> = {
   revenue: {
-    fr: "Somme TTC des réservations dont la date de départ appartient à la période sélectionnée (hors réservations annulées).",
-    ar: "مجموع الحجوزات شامل الضريبة التي يقع تاريخ انطلاقها ضمن الفترة المحددة (باستثناء الملغاة).",
+    fr: "Pour les réservations créées pendant la période : montant total si payées, montant versé si partiellement payées, zéro si impayées. Le statut actuel fait foi.",
+    ar: "للحجوزات المنشأة خلال الفترة: المبلغ الكامل عند الدفع، والمبلغ المدفوع عند الدفع الجزئي، وصفر عند عدم الدفع. تعتمد حالة الدفع الحالية.",
   },
   occupancy: {
     fr: "Véhicules loués ÷ flotte utilisable. Les véhicules en atelier ou hors service sont exclus du dénominateur.",

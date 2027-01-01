@@ -1904,6 +1904,8 @@ function ReservationFormDialog({
   const clientOptions = selectedClient && !matchingClients.some(c => c.id === clientId) ? [selectedClient, ...matchingClients] : matchingClients;
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
+  const [paymentStatus, setPaymentStatus] = useState(reservation?.paymentStatus || "unpaid");
+  const [partialPaidAmount, setPartialPaidAmount] = useState(reservation?.paidAmount ? String(reservation.paidAmount) : "");
   const [vehicleId, setVehicleId] = useState(reservation?.vehicleId || initialVehicleId || "");
   // Sans dates sélectionnées, les deux champs partent du MÊME relevé de l'horloge de Casablanca, effectué
   // une seule fois à l'ouverture du dialog (`useState` paresseux). Ce
@@ -1972,7 +1974,9 @@ function ReservationFormDialog({
     setSaving(true);
     try {
       const formData = new FormData(e.currentTarget);
-      const data = Object.fromEntries(formData.entries());
+      const data: Record<string, unknown> = Object.fromEntries(formData.entries());
+      if (data.confirmPayment === "true") data.confirmPayment = true;
+      if (reservation?.updatedAt) data.expectedUpdatedAt = reservation.updatedAt;
       const url = isEdit ? `/api/reservations/${reservation!.id}` : "/api/reservations";
       const method = isEdit ? "PUT" : "POST";
       const res = await fetch(url, {
@@ -2115,7 +2119,7 @@ function ReservationFormDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="paymentStatus">{trUi("ui.paiement")}</Label>
-              <Select name="paymentStatus" defaultValue={reservation?.paymentStatus || "unpaid"}>
+              <Select name="paymentStatus" value={paymentStatus} onValueChange={setPaymentStatus}>
                 <SelectTrigger id="paymentStatus" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.keys(PAYMENT_STATUS).map((k) => (
@@ -2136,6 +2140,21 @@ function ReservationFormDialog({
               </Select>
             </div>
           </div>
+
+          {paymentStatus === "partial" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="paidAmount">{lang === "fr" ? "Montant déjà encaissé (MAD)" : "المبلغ المحصل حتى الآن (درهم)"}</Label>
+              <Input id="paidAmount" name="paidAmount" type="number" inputMode="numeric" min={1} step={1}
+                max={Math.max(0, (reservation?.totalTTC ?? preview?.totalTTC ?? 1) - 1)}
+                value={partialPaidAmount} onChange={(event) => setPartialPaidAmount(event.target.value)} required />
+            </div>
+          )}
+          {reservation && paymentStatus === "paid" && reservation.paymentStatus === "paid" && reservation.paidAmount < reservation.totalTTC && (
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input type="checkbox" name="confirmPayment" value="true" className="h-5 w-5 shrink-0" />
+              <span>{lang === "fr" ? `Confirmer que le total de ${formatMAD(reservation.totalTTC)} a bien été encaissé.` : `تأكيد تحصيل المبلغ الكامل ${formatMAD(reservation.totalTTC)}.`}</span>
+            </label>
+          )}
 
           {/* Aperçu pricing */}
           {preview && (

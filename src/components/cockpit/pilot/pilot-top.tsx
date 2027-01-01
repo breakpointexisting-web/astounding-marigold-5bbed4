@@ -299,11 +299,11 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
           <div className="pilot-kpi-heading">
             <h3 id="pilot-kpi-revenue"><span className="pilot-kpi-icon" aria-hidden="true"><ArrowUpRight size={20} /></span><span className="pilot-desktop-label">{snapshot.period.key && snapshot.period.key !== "month" ? t(snapshot.period.label, lang) : fr ? "Réservations du mois (TTC)" : "حجوزات الشهر (شاملة الضريبة)"}</span><span className="pilot-mobile-label">{fr ? "Réservations" : "الحجوزات"}<small>{snapshot.period.key && snapshot.period.key !== "month" ? `${t(snapshot.period.label, lang)} · ${fr ? "TTC" : "شامل الضريبة"}` : fr ? "Ce mois · TTC" : "هذا الشهر · شامل الضريبة"}</small></span></h3>
             <KpiInformation lang={lang} label={fr ? "Comprendre les réservations TTC" : "فهم الحجوزات شاملة الضريبة"}>
-              <p>{fr ? "Montant des réservations TTC" : "مبلغ الحجوزات شامل الضريبة"} : {revenue ? <bdi dir="ltr">{formatMAD(revenue.value)}</bdi> : "—"}</p>
+              <p>{fr ? "Montant encaissé des réservations" : "المبلغ المحصل من الحجوزات"} : {revenue ? <bdi dir="ltr">{formatMAD(revenue.value)}</bdi> : "—"}</p>
               <p>{t(snapshot.period.label, lang)} : <bdi dir="ltr">{new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Casablanca" }).format(new Date(snapshot.period.from))} – {new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Casablanca" }).format(new Date(snapshot.period.to))}</bdi> {fr ? "(fin exclue)" : "(النهاية مستثناة)"}</p>
               {revenue?.compareLabel && <p>{t(revenue.compareLabel, lang)}{revenue.prevTotal != null && <> : <bdi dir="ltr">{formatMAD(revenue.prevTotal)}</bdi></>}{showDelta && <> · <bdi dir="ltr">{formatSigned(delta, revenue.deltaUnit ?? "pct")}</bdi></>}</p>}
               {showDelta && dayOfMonth < 10 && <p>{fr ? "Mois trop récent pour conclure" : "الشهر حديث جدًا للحكم"}</p>}
-              <p>{fr ? "Cumul par date de départ · hors encaissements" : "حسب تاريخ المغادرة · تراكمي دون التحصيلات"}</p>
+              <p>{fr ? "Par date de création · selon le statut actuel" : "حسب تاريخ الإنشاء · وفق حالة الدفع الحالية"}</p>
             </KpiInformation>
           </div>
           {mobilePeriodControl && <div className="pilot-mobile-period">{mobilePeriodControl}</div>}
@@ -322,9 +322,9 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
           </p>}
           {showDelta && dayOfMonth < 10 && <p className="pilot-kpi-note">{fr ? "Mois trop récent pour conclure" : "الشهر حديث جدًا للحكم"}</p>}
         </header>
-        {revenue?.reservationCount === 0 && <p className="pilot-revenue-empty">{fr ? "Aucune réservation" : "لا توجد حجوزات"}</p>}
+        {revenue?.reservationCount === 0 && <p className="pilot-revenue-empty">{fr ? "Aucun paiement déclaré" : "لا توجد دفعات مسجلة"}</p>}
         {revenue?.spark && <RevenueTrace scope={financialScope} points={revenue.spark} from={snapshot.period.from} lang={lang} empty={revenue.reservationCount === 0} />}
-        {revenue && <p className="pilot-kpi-note">{fr ? "Cumul par date de départ · hors encaissements" : "حسب تاريخ المغادرة · تراكمي دون التحصيلات"}</p>}
+        {revenue && <p className="pilot-kpi-note">{fr ? "Par date de création · selon le statut actuel" : "حسب تاريخ الإنشاء · وفق حالة الدفع الحالية"}</p>}
         {mobileFinance && <div className="pilot-revenue-finance">{mobileFinance}</div>}
       </KpiCard>}
 

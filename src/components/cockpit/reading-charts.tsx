@@ -29,7 +29,7 @@ export function PeriodComparison({ rows, lang }: { rows: {label: string; amount:
   return (
     <figure className="period-comparison">
       <div className="comparison-head">
-        <figcaption>{fr ? "Réservations TTC · comparaison des périodes" : "الحجوزات شاملة الضريبة · مقارنة الفترتين"}</figcaption>
+        <figcaption>{fr ? "Montants déclarés encaissés · comparaison des périodes" : "المبالغ المصرح بتحصيلها · مقارنة الفترتين"}</figcaption>
         {diffLabel && (
           <span className="comparison-delta" data-trend={diffTone}>
             <DiffIcon size={12} aria-hidden="true" />

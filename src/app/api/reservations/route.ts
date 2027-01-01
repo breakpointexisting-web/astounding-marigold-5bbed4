@@ -12,6 +12,7 @@ import { db } from "@/lib/db";
 import { periodesSeChevauchent } from "@/lib/sinistres/immobilisation";
 import { immobilisationOverlap, reservationOverlap } from "@/lib/rental-availability";
 import { parseSecondDriverInput } from "@/lib/second-driver";
+import { paymentAmountError } from "@/lib/reservation-payment";
 
 /**
  * Génère une référence de réservation unique : RES-AAAA-XXXXXX.
@@ -175,6 +176,10 @@ export async function POST(req: NextRequest) {
   const tvaAmount = 0;
   const subtotalHT = total;
   const totalTTC = total;
+  if (body.paymentStatus === "partial" || (body.paymentStatus === "paid" && body.paidAmount != null && body.paidAmount !== "")) {
+    const error = paymentAmountError(body.paymentStatus, body.paidAmount, totalTTC);
+    if (error) return NextResponse.json({ error }, { status: 400 });
+  }
   const depositAmount = body.depositAmount
     ? parseInt(body.depositAmount)
     : suggestedDeposit(dailyPriceHT);
@@ -201,7 +206,11 @@ export async function POST(req: NextRequest) {
           status: body.status || "confirmed",
           paymentMethod: body.paymentMethod || null,
           paymentStatus: body.paymentStatus || "unpaid",
-          paidAmount: body.paidAmount ? parseInt(body.paidAmount) : 0,
+          // Le formulaire ne transmet pas de montant : choisir « payé »
+          // confirme alors le règlement intégral du prix calculé côté serveur.
+          paidAmount: body.paidAmount != null && body.paidAmount !== ""
+            ? ["paid", "partial"].includes(body.paymentStatus) ? Number(body.paidAmount) : parseInt(body.paidAmount) || 0
+            : body.paymentStatus === "paid" ? totalTTC : 0,
           mileageLimit: body.mileageLimit ? parseInt(body.mileageLimit) : null,
           options: body.options || null,
           // JSONB : null/absent → colonne NULL (aucun changement de prix).

@@ -207,7 +207,7 @@ export interface DashboardSnapshot {
   /** Réservations sans facture émise, séparées des factures impayées. */
   overdueInvoices?: { amount: number; count: number };
   unbilledReservations?: { amount: number; count: number };
-  /** Fenêtre [from, to[ par date de départ, pour le montant des réservations TTC uniquement. */
+  /** Fenêtre [from, to[ par date de création, pour le montant encaissé déclaré des réservations. */
   period: { key?: DashboardPeriodKey; from: string; to: string; label: Record<Locale, string> };
 }
 
