@@ -37,7 +37,16 @@
   --aurora-line-strong: #cfd4df;
   --aurora-text: #111729;
   --aurora-muted: #545e74;
-  /* Un seul dégradé dans la page : la carte « Encaissements ». */
+  /* Nuances des cartes : une gamme voisine, azur → indigo → lavande ; la dernière suit le statut.
+     -from : coin clair, -to : coin teinté, -line : bordure, -chip : pastille d'icône, -ink : icône. */
+  --tone-hero: radial-gradient(46% 190% at 100% 0%, rgb(139 124 246 / .34), transparent 72%), radial-gradient(44% 200% at 66% 120%, rgb(96 150 246 / .22), transparent 72%), linear-gradient(100deg, #fdfdff 0%, #f5f4ff 45%, #e9e6fe 100%);
+  --tone-hero-line: #d9d5fa;
+  --tone-azure-from: #fbfdff; --tone-azure-to: #dbe7ff; --tone-azure-line: #ccdaf8; --tone-azure-chip: #cfdfff; --tone-azure-ink: #2b55b8;
+  --tone-lilac-from: #fefcff; --tone-lilac-to: #eadffe; --tone-lilac-line: #dccff6; --tone-lilac-chip: #e0d1fd; --tone-lilac-ink: #6a35c4;
+  --tone-mint-from: #fbfefc; --tone-mint-to: #d5f0e1; --tone-mint-line: #bfe3cf; --tone-mint-chip: #c5ead5; --tone-mint-ink: var(--status-success-ink);
+  --tone-sand-from: #fffdfa; --tone-sand-to: #fbe8c8; --tone-sand-line: #f0d9b2; --tone-sand-chip: #f8ddb0; --tone-sand-ink: var(--status-warning-ink);
+  --tone-rose-from: #fffcfc; --tone-rose-to: #fbdcdb; --tone-rose-line: #f2c8c7; --tone-rose-chip: #f8cdcc; --tone-rose-ink: var(--status-danger-ink);
+  /* Le seul dégradé plein de la page : la carte « Encaissements ». */
   --aurora-feature: linear-gradient(135deg, #5146dc 0%, #5b4ee6 45%, #7145e4 100%);
   --aurora-cta: var(--aurora-indigo);
   --aurora-cta-hover: var(--aurora-indigo-hover);
@@ -76,6 +85,13 @@
   --aurora-text: #f1f3f9;
   --aurora-muted: #a6aec1;
   --aurora-blue: #7d75d6;
+  --tone-hero: radial-gradient(46% 190% at 100% 0%, rgb(112 96 240 / .38), transparent 72%), radial-gradient(44% 200% at 66% 120%, rgb(56 104 200 / .22), transparent 72%), linear-gradient(100deg, #141722 0%, #191a30 50%, #211f45 100%);
+  --tone-hero-line: #34325c;
+  --tone-azure-from: #141824; --tone-azure-to: #1a2b50; --tone-azure-line: #2a3b62; --tone-azure-chip: #213a6e; --tone-azure-ink: #a5c3ff;
+  --tone-lilac-from: #161724; --tone-lilac-to: #2d2354; --tone-lilac-line: #40356a; --tone-lilac-chip: #3e3176; --tone-lilac-ink: #cbbcff;
+  --tone-mint-from: #131a1d; --tone-mint-to: #163a2b; --tone-mint-line: #25493a; --tone-mint-chip: #1c4a36; --tone-mint-ink: var(--status-success-ink);
+  --tone-sand-from: #1a181b; --tone-sand-to: #40301a; --tone-sand-line: #524026; --tone-sand-chip: #553f1e; --tone-sand-ink: var(--status-warning-ink);
+  --tone-rose-from: #1b161d; --tone-rose-to: #472228; --tone-rose-line: #5a3036; --tone-rose-chip: #5b2a30; --tone-rose-ink: var(--status-danger-ink);
   --aurora-feature: linear-gradient(135deg, #463bc4 0%, #5145d2 45%, #653dcd 100%);
   --aurora-shadow: 0 1px 2px rgb(0 0 0 / .4);
   --aurora-shadow-hover: 0 1px 2px rgb(0 0 0 / .4), 0 12px 28px -14px rgb(0 0 0 / .8);
