@@ -345,7 +345,7 @@
    le pas 500 ne porte jamais de texte (règle 6 de l'en-tête).
    ============================================================ */
 :root {
-  --ds-canvas: #F7F6F2; /* blanc alabaster */
+  --ds-canvas: #F2F3F4; /* fond clair */
   --ds-surface: #FFFFFF;
   --ds-raised: #FFFFFF;
   --ds-sunken: var(--ds-neutral-100);
@@ -361,7 +361,7 @@
   --ds-ink: #101828; /* 17,75:1 sur blanc */
   --ds-text: var(--ds-neutral-700); /* 10,12:1 sur blanc */
   --ds-muted: #475467; /* 7,69:1 sur blanc */
-  --ds-subtle: #667085; /* 4,97:1 sur blanc */
+  --ds-subtle: #636D82; /* contraste AA sur le fond clair */
   --ds-label: #475467;
   --ds-disabled: #6E6E6E;
   --ds-inverse: #FFFFFF;
@@ -1819,7 +1819,7 @@
   --ds-global-shadow-tab: 0 1px 2px 0 rgba(23, 25, 28, 0.06);
   --ds-global-shadow-card-hover: 0 6px 16px -6px rgba(23, 25, 28, 0.10), 0 2px 4px -2px rgba(23, 25, 28, 0.04);
   --ds-global-shadow-popover: 0 16px 40px -16px rgba(23, 25, 28, 0.18), 0 2px 6px -2px rgba(23, 25, 28, 0.05);
-  --ds-global-startup-light-bg: #F7F6F2;
+  --ds-global-startup-light-bg: #F2F3F4;
   --ds-global-startup-light-text: #101828;
   --ds-global-startup-dark-bg: #0C0E12;
   --ds-global-startup-dark-text: #F2F4F7;

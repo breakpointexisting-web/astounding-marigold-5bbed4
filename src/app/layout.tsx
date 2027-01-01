@@ -69,7 +69,7 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning className="midnight bg-ck-bg text-ck-ink">
       {/* Fond et couleur de texte du thème, définis UNE SEULE FOIS ici :
-          bg-ck-bg (clair #F7F8FA · sombre #06080B) et text-ck-ink.
+          bg-ck-bg (clair #F2F3F4 · sombre #06080B) et text-ck-ink.
           Aucune page ne doit redéfinir son propre fond de page. */}
       <body className="antialiased bg-ck-bg text-ck-ink font-sans">
         {/* Lien d'évitement — premier élément focusable du DOM, visible
