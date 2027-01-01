@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { CockpitDashboard } from "@/components/cockpit/cockpit-dashboard";
-import { FinanceSummary } from "@/components/cockpit/finance-summary";
+import { dateTickIndexes, FinanceSummary } from "@/components/cockpit/finance-summary";
 import { buildDemoSnapshot } from "@/lib/cockpit/dashboard-demo";
 import { comparableDelta, formatMAD } from "@/lib/cockpit/dashboard-cockpit";
 import type { KpiData } from "@/lib/cockpit/dashboard-types";
@@ -185,7 +185,23 @@ it("aligne les totaux, les dates et les graduations sur sept jours civils", () =
   expect(html).toContain("13 déc.");
   expect(html).toContain("19 déc.");
   expect(html).not.toMatch(/2026,? 1[0-9]:00/);
-  expect(html.match(/data-secondary=/g)).toHaveLength(4);
+  // Une graduation par date, à intervalles réguliers, la dernière étant le jour courant.
+  const ticks = [...html.matchAll(/data-tick="" style="left:([\d.]+)%/g)].map(match => Number(match[1]));
+  expect(ticks).toHaveLength(7);
+  const gaps = ticks.slice(1).map((value, i) => value - ticks[i]);
+  for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0], 3);
+  // Le repère final partage l'abscisse de la dernière graduation, donc de la courbe.
+  expect(Number(html.match(/data-kind="terminal"[^>]*left:([\d.]+)%/)![1])).toBeCloseTo(ticks[6], 3);
   expect(html).toContain('class="finance-canvas"');
   expect(html).toContain('data-kind="terminal"');
+});
+
+it("garde des graduations régulières finissant sur le dernier jour, quelle que soit la durée", () => {
+  for (const terminal of [1, 2, 6, 8, 18, 29, 30]) for (const max of [4, 7]) {
+    const ticks = dateTickIndexes(terminal, max);
+    expect(ticks.at(-1)).toBe(terminal);
+    expect(ticks.length).toBeLessThanOrEqual(max);
+    expect(new Set(ticks.slice(1).map((value, i) => value - ticks[i])).size).toBeLessThanOrEqual(1);
+  }
+  expect(dateTickIndexes(0, 7)).toEqual([0]);
 });

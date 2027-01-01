@@ -1,64 +1,84 @@
 /* =====================================================================
-   AURORA — couche de marque (toute l'application)
+   THÈME — couche de marque (toute l'application)
    ---------------------------------------------------------------------
-   Remplace l'accent citron par une palette indigo / violet / rose / cyan
-   posée sur des surfaces claires (ou bleu nuit). Importée en dernier dans
+   Une couleur de marque (indigo), des neutres et trois couleurs de statut,
+   en clair et en sombre. Importée en dernier dans
    layout.tsx : elle ne redéfinit que des JETONS et la coque (rail, barre
    haute, dock). Le détail du tableau de bord vit dans
    components/cockpit/aurora.css.
    Pour changer la marque : modifier uniquement les --aurora-*.
    ===================================================================== */
+/* Règles de couleur :
+     · une seule couleur de marque, l'indigo --aurora-indigo : actions, liens, états actifs ;
+     · vert, ambre, rouge : uniquement un statut (--status-*), jamais une décoration ;
+     · tout le reste est neutre ou une teinte légère de l'indigo. */
 :root {
-  /* Teintes franches : remplissages, icônes, séries (≥ 3:1 sur la carte) */
-  --aurora-indigo: #635bff;
-  --aurora-violet: #7b3ff0;
-  --aurora-blue: #0284c7;
-  --aurora-teal: #0d9488;
-  --aurora-pink: #db2777;
-  --aurora-amber: #d97706;
-  /* Encres : texte coloré (≥ 4,5:1 sur la carte) */
-  --aurora-link: #5147e5;
-  --aurora-teal-ink: #0f766e;
-  --aurora-blue-ink: #0369a1;
-  --aurora-pink-ink: #be185d;
-  --aurora-amber-ink: #a84a05;
+  --aurora-indigo: #5b4ee6;
+  --aurora-indigo-hover: #4c40d0;
+  --aurora-indigo-press: #4035b4;
+  --aurora-series: #5b4ee6; /* courbe : ≥ 3:1 sur la carte */
+  --aurora-link: #5043d6;
+  --aurora-selected: #eeecfd;
+  /* Statuts : remplissage (≥ 3:1) et encre de texte (≥ 4,5:1) */
+  --status-success: #1f9254;
+  --status-success-ink: #14713f;
+  --status-success-soft: #e8f6ee;
+  --status-warning: #c97a0a;
+  --status-warning-ink: #8f4f00;
+  --status-warning-soft: #fdf3e1;
+  --status-danger: #d63a3a;
+  --status-danger-ink: #b0242b;
+  --status-danger-soft: #fdecec;
   /* Surfaces */
-  --aurora-bg: #f2f3f4;
+  --aurora-bg: #f6f7f9;
   --aurora-card: #ffffff;
-  --aurora-inset: #f4f7fb;
-  --aurora-line: #e3e8ef;
-  --aurora-text: #0a2540;
-  --aurora-muted: #4a5b73;
-  --aurora-selected: #efeeff;
-  /* Dégradés : le blanc reste lisible (≥ 4,5:1) sur toute leur longueur */
-  --aurora-cta: linear-gradient(135deg, #5b50f5, #7b3ff0);
-  --aurora-cta-hover: linear-gradient(135deg, #4d42e0, #6a30db);
-  --aurora-feature:
-    radial-gradient(90% 120% at 100% 100%, #c02a8a 0%, rgb(192 42 138 / 0) 62%),
-    linear-gradient(135deg, #3f35d6 0%, #6a3df0 78%);
-  --aurora-shadow: 0 2px 5px -1px rgb(50 50 93 / .09), 0 1px 3px -1px rgb(0 0 0 / .06);
-  --aurora-shadow-hover: 0 14px 30px -8px rgb(50 50 93 / .20), 0 8px 16px -10px rgb(0 0 0 / .14);
-  --aurora-shadow-cta: 0 6px 16px -6px rgb(99 91 255 / .60), inset 0 1px 0 rgb(255 255 255 / .22);
+  --aurora-inset: #f6f7fa;
+  --aurora-line: #e5e7ee;
+  --aurora-line-strong: #cfd4df;
+  --aurora-text: #111729;
+  --aurora-muted: #545e74;
+  /* Un seul dégradé dans la page : la carte « Encaissements ». */
+  --aurora-feature: linear-gradient(135deg, #5146dc 0%, #5b4ee6 45%, #7145e4 100%);
+  --aurora-cta: var(--aurora-indigo);
+  --aurora-cta-hover: var(--aurora-indigo-hover);
+  --aurora-shadow: 0 1px 2px rgb(17 23 41 / .05);
+  --aurora-shadow-hover: 0 1px 2px rgb(17 23 41 / .05), 0 8px 24px -12px rgb(17 23 41 / .18);
+  --aurora-shadow-cta: 0 1px 2px rgb(17 23 41 / .12), inset 0 1px 0 rgb(255 255 255 / .14);
+  /* Anciens noms, lus par les formulaires : ramenés à la marque ou à un statut. */
+  --aurora-violet: var(--aurora-indigo);
+  --aurora-blue: #8f87ee;
+  --aurora-blue-ink: var(--aurora-link);
+  --aurora-pink: var(--status-danger);
+  --aurora-pink-ink: var(--aurora-link);
+  --aurora-teal: var(--status-success);
+  --aurora-teal-ink: var(--status-success-ink);
+  --aurora-amber: var(--status-warning);
+  --aurora-amber-ink: var(--status-warning-ink);
 }
 :root:is(.midnight, .dark) {
-  --aurora-blue: #2193d6;
-  --aurora-teal: #14a697;
-  --aurora-pink: #e0488a;
-  --aurora-amber: #d08313;
-  --aurora-link: #aaa5ff;
-  --aurora-teal-ink: #5eead4;
-  --aurora-blue-ink: #7dd3fc;
-  --aurora-pink-ink: #f9a8d4;
-  --aurora-amber-ink: #fdc07a;
-  --aurora-bg: #0a1020;
-  --aurora-card: #121a2f;
-  --aurora-inset: #0d1426;
-  --aurora-line: #243049;
-  --aurora-text: #f3f6fc;
-  --aurora-muted: #a9b6ce;
-  --aurora-selected: #232650;
-  --aurora-shadow: 0 1px 2px rgb(0 0 0 / .35), 0 12px 28px -16px rgb(0 0 0 / .6);
-  --aurora-shadow-hover: 0 2px 6px rgb(0 0 0 / .4), 0 24px 44px -18px rgb(0 0 0 / .8);
+  --aurora-series: #8a80f7;
+  --aurora-link: #b0aaff;
+  --aurora-selected: #262450;
+  --status-success: #34b273;
+  --status-success-ink: #6fdba2;
+  --status-success-soft: #14301f;
+  --status-warning: #d9962f;
+  --status-warning-ink: #f6c071;
+  --status-warning-soft: #352712;
+  --status-danger: #e5595a;
+  --status-danger-ink: #ffa29d;
+  --status-danger-soft: #3a1b1f;
+  --aurora-bg: #0b0d14;
+  --aurora-card: #131620;
+  --aurora-inset: #1a1e2a;
+  --aurora-line: #272c3a;
+  --aurora-line-strong: #3b4254;
+  --aurora-text: #f1f3f9;
+  --aurora-muted: #a6aec1;
+  --aurora-blue: #7d75d6;
+  --aurora-feature: linear-gradient(135deg, #463bc4 0%, #5145d2 45%, #653dcd 100%);
+  --aurora-shadow: 0 1px 2px rgb(0 0 0 / .4);
+  --aurora-shadow-hover: 0 1px 2px rgb(0 0 0 / .4), 0 12px 28px -14px rgb(0 0 0 / .8);
 }
 
 /* ---------- Rôles existants rebranchés sur la palette ---------- */
@@ -67,12 +87,12 @@
 :root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-module[data-module][data-module] {
   --garage-lime: var(--aurora-indigo);
   --ds-brand-solid: var(--aurora-indigo);
-  --ds-brand-hover: #4d42e0;
-  --ds-brand-press: #4338ca;
+  --ds-brand-hover: var(--aurora-indigo-hover);
+  --ds-brand-press: var(--aurora-indigo-press);
   --ds-on-brand: #fff;
   --brand-solid: var(--aurora-indigo);
-  --brand-solid-hover: #4d42e0;
-  --brand-solid-active: #4338ca;
+  --brand-solid-hover: var(--aurora-indigo-hover);
+  --brand-solid-active: var(--aurora-indigo-press);
   --primary: var(--aurora-indigo);
   --primary-foreground: #fff;
   --ring: var(--aurora-link);
@@ -84,7 +104,7 @@
   --mobile-focus: var(--aurora-link);
   --showroom-lime: var(--aurora-indigo);
   --signature-accent: var(--aurora-indigo);
-  --signature-accent-hover: #4d42e0;
+  --signature-accent-hover: var(--aurora-indigo-hover);
   --signature-accent-soft: var(--aurora-selected);
   --dashboard-background: var(--aurora-bg);
   --dashboard-card: var(--aurora-card);
@@ -122,7 +142,7 @@
   border-color: var(--aurora-line);
 }
 :root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-rail.arc-directory .passport-mark {
-  background: linear-gradient(135deg, #0284c7, #635bff 60%, #7b3ff0);
+  background: var(--aurora-indigo);
   color: #fff;
 }
 :root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-rail.arc-directory .dispatch-directory button {
@@ -133,7 +153,7 @@
   color: var(--aurora-link);
 }
 :root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-rail.arc-directory .dispatch-directory button[aria-current="page"]::before {
-  background: linear-gradient(180deg, #0ea5e9, #635bff 50%, #db2777);
+  background: var(--aurora-link);
 }
 :root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-rail.arc-directory .dispatch-nav-count {
   display: inline-grid;
@@ -163,10 +183,14 @@
 :root:root:is(.signature, .midnight, .dark) .mobile-create-list.mobile-create-list > button:first-child .mobile-create-icon,
 :root:root:is(.signature, .midnight, .dark) .mobile-dock.mobile-dock .mobile-dock-create > span { background: var(--aurora-indigo); color: #fff; }
 :root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-workspace .dispatch-module.dispatch-module button.bg-brand-solid:hover,
-:root:root:is(.signature, .midnight, .dark) .workspace-register.workspace-register .workspace-header-actions > [data-slot="button"]:hover { background: #4d42e0; color: #fff; }
+:root:root:is(.signature, .midnight, .dark) .workspace-register.workspace-register .workspace-header-actions > [data-slot="button"]:hover { background: var(--aurora-indigo-hover); color: #fff; }
 :root:root:is(.signature, .midnight, .dark) .mobile-dock.mobile-dock .mobile-dock-item[aria-current="page"]::after,
 :root:root:is(.signature, .midnight, .dark) .fleet-filter-sheet [data-slot="slider-range"] { background: var(--aurora-indigo); }
 :root:root:is(.signature, .midnight, .dark) .mobile-sheet-list.mobile-sheet-list > button[aria-current="page"] > svg:first-child { color: var(--aurora-link); }
 :root:root:is(.signature, .midnight, .dark) body:has(.dispatch-shell) :is([data-slot="dialog-content"], [data-slot="sheet-content"]) button.bg-brand-solid { background: var(--aurora-indigo); color: #fff; }
-:root:root:is(.signature, .midnight, .dark) body:has(.dispatch-shell) :is([data-slot="dialog-content"], [data-slot="sheet-content"]) button.bg-brand-solid:hover { background: #4d42e0; }
+:root:root:is(.signature, .midnight, .dark) body:has(.dispatch-shell) :is([data-slot="dialog-content"], [data-slot="sheet-content"]) button.bg-brand-solid:hover { background: var(--aurora-indigo-hover); }
 :root:root.signature body:has(.dispatch-shell) [data-slot="dialog-content"]:where(:not([data-fleet-detail])) > [data-slot="dialog-header"] { border-inline-start-color: var(--aurora-indigo); }
+/* Barre du bas sur tablette : même bouton d'ajout que partout ailleurs. */
+:root:root:is(.signature, .midnight, .dark) .dispatch-mobile-dock .dispatch-quick-action.dispatch-quick-action { background: var(--aurora-indigo); color: #fff; }
+:root:root:is(.signature, .midnight, .dark) .dispatch-mobile-dock button:hover .dispatch-quick-action.dispatch-quick-action { background: var(--aurora-indigo-hover); }
+:root:root:is(.signature, .midnight, .dark) .dispatch-mobile-dock button[aria-current="page"] { color: var(--aurora-link); }

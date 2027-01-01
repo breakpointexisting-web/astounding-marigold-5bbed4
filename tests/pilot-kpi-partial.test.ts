@@ -167,9 +167,9 @@ it("ne monte que les indicateurs permis et garde séparées les sources indispon
 it("préserve des informations accessibles sur l’occupation et les réservations", () => {
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot: buildDemoSnapshot(), lang: "fr" }));
   expect(html).toContain("Comprendre le taux d’occupation");
-  expect(html).toContain("Comprendre les réservations TTC");
+  expect(html).toContain("Comprendre les encaissements");
   expect(html).toContain("Occupation");
-  expect(html).toContain("Réservations du mois (TTC)");
+  expect(html).toContain("Encaissements · mois en cours");
 });
 
 it("ne crée pas d’action de navigation de facturation sans permission", () => {
@@ -289,6 +289,6 @@ it("distingue une période vide d'une réservation gratuite et d'une série indi
       ? { ...kpi, value: 0, reservationCount: count, spark: [0, 0] } : kpi) };
     const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
     expect(html.includes("Aucun paiement déclaré")).toBe(expected);
-    expect(html.includes('data-empty="true"')).toBe(expected);
+    expect(html.includes('class="revenue-trace"')).toBe(!expected);
   }
 });
