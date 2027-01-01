@@ -20,10 +20,10 @@ function StudioPhoto() {
   return <div ref={stage} className="shift-vehicle" aria-hidden="true" />;
 }
 
-export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, canViewFleet = true, onMovement, attention}: {
+export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, canViewFleet = true, onMovement, attention, mobileReturn}: {
   snapshot: DashboardSnapshot; lang: Locale; onNew?: () => void; onRefresh?: () => void; pending?: boolean; stale?: boolean;
   loading?: boolean; error?: boolean; showMovements?: boolean; canViewFleet?: boolean; onMovement?: (movement: Movement) => void;
-  attention?: ReactNode;
+  attention?: ReactNode; mobileReturn?: ReactNode;
 }) {
   const now = new Date(snapshot.now), fr = lang === "fr";
   const availability = canViewFleet && !loading && !error && !stale && !snapshot.warnings?.includes("fleet")
@@ -45,7 +45,7 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
         <div className="shift-controls">
           {(onNew || onRefresh) && <div className="shift-primary-actions">
             {onNew && <button type="button" className="shift-create" onClick={onNew}><Plus size={18} aria-hidden="true"/>{fr ? "Nouvelle réservation" : "حجز جديد"}</button>}
-            {onRefresh && <button type="button" className="shift-refresh" disabled={pending} onClick={onRefresh} aria-label={pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : (fr ? "Actualiser" : "تحديث")}><RefreshCw size={16} className={pending ? "shift-refreshing" : undefined} aria-hidden="true" /></button>}
+            {onRefresh && <button type="button" className="shift-refresh" disabled={pending} onClick={onRefresh} title={pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : (fr ? "Actualiser" : "تحديث")} aria-label={pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : (fr ? "Actualiser" : "تحديث")}><RefreshCw size={16} className={pending ? "shift-refreshing" : undefined} aria-hidden="true" /></button>}
           </div>}
           {showMovements && <div className="shift-movements" role="group" aria-label={fr ? "Mouvements du jour" : "حركات اليوم"}>
             {(["departures", "returns"] as const).map((movement) => {
@@ -67,6 +67,7 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
         </div>
       </div>
       <StudioPhoto />
+      {mobileReturn}
     </div>
     {attention}
   </header>;

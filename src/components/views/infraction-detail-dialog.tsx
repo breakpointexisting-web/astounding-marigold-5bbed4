@@ -1,5 +1,7 @@
 "use client";
 
+import { TrashDossierButton } from "@/components/shared/dossier-trash";
+
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback } from "react";
@@ -9,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { FormSection } from "@/components/ui/form-section";
+import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatDate, formatDateTime, daysUntil, urgencyClass } from "@/lib/format";
 import {
@@ -54,6 +57,7 @@ interface InfractionDetail {
   id: string;
   reference: string;
   status: string;
+  deletedAt?: string | null;
   type: string;
   description?: string | null;
   offenseDate: string;
@@ -701,11 +705,14 @@ export function InfractionDetailDialog({
                 ))}
               </div>
             )}
-            <Button variant="ghost" size="sm" className="ms-auto" onClick={onClose}>
-              {trUi("common.close")}
-            </Button>
           </div>
         )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
+          {role === "admin" && !data.deletedAt && <TrashDossierButton module="infractions" id={data.id}
+            onMoved={() => { onClose(); onChanged(); }} />}
+          <Button variant="ghost" size="sm" className="ms-auto" onClick={onClose}>{trUi("common.close")}</Button>
+        </div>
 
         {/* Sous-dialogues */}
         {showDeclare && (
@@ -799,14 +806,15 @@ function TasrihDeclareDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onDone(false)}>
-      <DialogContent className="max-w-md w-[95vw] sm:w-auto">
+      <DialogContent layout="sections" className="max-w-md w-[95vw] sm:w-auto">
         <DialogHeader>
           <DialogTitle>{trUi("ui.marquer_comme_declare")}</DialogTitle>
           <DialogDescription>
             {trUi("ui.confirmez_la_declaration_effectuee_sur_le_portail_tasrih_sae")}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
+        <DialogBody className="space-y-3">
+          <FormSection icon="tasrih" title={{ fr: "Déclaration", ar: "التصريح" }}>
           <div className="space-y-1.5">
             <Label htmlFor="tasrih-declare-reference">{trUi("ui.reference_de_la_declaration")}</Label>
             <Input id="tasrih-declare-reference" value={reference} onChange={(e) => setReference(e.target.value)} placeholder={trUi("ui.n_recu_du_portail_facultatif")} />
@@ -822,7 +830,8 @@ function TasrihDeclareDialog({
           <p className="h-meta text-muted-foreground">
             {trUi("ui.preuve_de_declaration_televersez_la_ensuite_dans_la_section_")}
           </p>
-        </div>
+          </FormSection>
+        </DialogBody>
         <DialogFooter>
           <Button variant="outline" onClick={() => onDone(false)}>{trUi("common.cancel")}</Button>
           <Button onClick={submit} disabled={saving} aria-busy={saving}>
@@ -876,14 +885,15 @@ function PaymentDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onDone(false)}>
-      <DialogContent className="max-w-md w-[95vw] sm:w-auto">
+      <DialogContent layout="sections" className="max-w-md w-[95vw] sm:w-auto">
         <DialogHeader>
           <DialogTitle>{trUi("ui.enregistrer_un_paiement")}</DialogTitle>
           <DialogDescription>
             {trUi("ui.reste_a_encaisser")} {formatMAD(remaining)}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
+        <DialogBody className="space-y-3">
+          <FormSection icon="payment" title={{ fr: "Paiement", ar: "الدفع" }}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="payment-amount">{trUi("ui.montant_mad")}</Label>
@@ -906,7 +916,8 @@ function PaymentDialog({
             <Label htmlFor="payment-reference">{trUi("ui.reference_preuve")}</Label>
             <Input id="payment-reference" value={reference} onChange={(e) => setReference(e.target.value)} placeholder={trUi("ui.n_de_recu_reference_de_paiement")} />
           </div>
-        </div>
+          </FormSection>
+        </DialogBody>
         <DialogFooter>
           <Button variant="outline" onClick={() => onDone(false)}>{trUi("common.cancel")}</Button>
           <Button onClick={submit} disabled={saving} aria-busy={saving}>
@@ -966,52 +977,58 @@ function EditDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onDone(false)}>
-      <DialogContent className="max-w-lg max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+      <DialogContent layout="sections" className="max-w-lg max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
         <DialogHeader>
           <DialogTitle>{trUi("ui.modifier_le_dossier")}</DialogTitle>
           <DialogDescription>{i.reference}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="infraction-edit-type">{trUi("ui.type")}</Label>
-              <Select value={type} onValueChange={setType}>
-                <SelectTrigger id="infraction-edit-type"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {INFRACTION_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>{infractionTypeLabel(t, lang)}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+        <DialogBody className="space-y-3">
+          <FormSection icon="infraction" title={{ fr: "Infraction", ar: "المخالفة" }}>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="infraction-edit-type">{trUi("ui.type")}</Label>
+                <Select value={type} onValueChange={setType}>
+                  <SelectTrigger id="infraction-edit-type"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {INFRACTION_TYPES.map((t) => (
+                      <SelectItem key={t} value={t}>{infractionTypeLabel(t, lang)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="infraction-edit-offenseDate">{trUi("ui.date_heure")}</Label>
+                <Input type="datetime-local" id="infraction-edit-offenseDate" value={offenseDate} onChange={(e) => setOffenseDate(e.target.value)} />
+              </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="infraction-edit-amount">{trUi("ui.montant_mad")}</Label>
-              <Input type="number" inputMode="decimal" min="0" id="infraction-edit-amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Label htmlFor="infraction-edit-location">{trUi("ui.lieu")}</Label>
+              <Input id="infraction-edit-location" value={offenseLocation} onChange={(e) => setOffenseLocation(e.target.value)} />
             </div>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          </FormSection>
+          <FormSection icon="wallet" title={{ fr: "Montant et échéance", ar: "المبلغ والأجل" }}>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="infraction-edit-amount">{trUi("ui.montant_mad")}</Label>
+                <Input type="number" inputMode="decimal" min="0" id="infraction-edit-amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="infraction-edit-dueDate">{trUi("ui.echeance")}</Label>
+                <Input type="date" id="infraction-edit-dueDate" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+              </div>
+            </div>
+          </FormSection>
+          <FormSection icon="document" title={{ fr: "Notes", ar: "ملاحظات" }}>
             <div className="space-y-1.5">
-              <Label htmlFor="infraction-edit-offenseDate">{trUi("ui.date_heure")}</Label>
-              <Input type="datetime-local" id="infraction-edit-offenseDate" value={offenseDate} onChange={(e) => setOffenseDate(e.target.value)} />
+              <Label htmlFor="infraction-edit-description">{trUi("ui.description")}</Label>
+              <Textarea id="infraction-edit-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="infraction-edit-dueDate">{trUi("ui.echeance")}</Label>
-              <Input type="date" id="infraction-edit-dueDate" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+              <Label htmlFor="infraction-edit-notes">{trUi("ui.notes_internes")}</Label>
+              <Textarea id="infraction-edit-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
             </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="infraction-edit-location">{trUi("ui.lieu")}</Label>
-            <Input id="infraction-edit-location" value={offenseLocation} onChange={(e) => setOffenseLocation(e.target.value)} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="infraction-edit-description">{trUi("ui.description")}</Label>
-            <Textarea id="infraction-edit-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="infraction-edit-notes">{trUi("ui.notes_internes")}</Label>
-            <Textarea id="infraction-edit-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
-          </div>
-        </div>
+          </FormSection>
+        </DialogBody>
         <DialogFooter>
           <Button variant="outline" onClick={() => onDone(false)}>{trUi("common.cancel")}</Button>
           <Button onClick={submit} disabled={saving} aria-busy={saving}>

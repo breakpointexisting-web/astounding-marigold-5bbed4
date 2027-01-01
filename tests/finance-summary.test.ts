@@ -11,6 +11,8 @@ import type { KpiData } from "@/lib/cockpit/dashboard-types";
 vi.mock("@/components/cockpit/workspace.css", () => ({}));
 vi.mock("@/components/cockpit/pilot/pilot.css", () => ({}));
 vi.mock("@/components/cockpit/operational-panels.css", () => ({}));
+vi.mock("@/components/cockpit/premium.css", () => ({}));
+vi.mock("@/components/cockpit/aurora.css", () => ({}));
 
 function render(overrides: Partial<KpiData>, source: "demo" | "live" = "demo", mobile = false) {
   const snapshot = buildDemoSnapshot({}, "month", new Date("2026-12-03T14:00:00Z"));
@@ -41,7 +43,7 @@ describe("dashboard financial analysis", () => {
     expect(html).toContain("2 déc.");
     expect(html).toContain(`+${formatMAD(300)}`);
     expect(html).toContain("+25\u00a0%");
-    expect(html).toContain("hors encaissements");
+    expect(html).toContain("selon le statut actuel");
   });
 
   it("shows a negative change with a real reference and no percentage when the reference is zero", () => {
@@ -170,4 +172,20 @@ describe("présentation selon les droits", () => {
     expect(html).not.toContain("pilot-kpi-unbilled");
     expect(html).not.toContain("véhicules disponibles");
   });
+});
+
+
+it("aligne les totaux, les dates et les graduations sur sept jours civils", () => {
+  const snapshot = buildDemoSnapshot({}, "week", new Date("2026-12-19T14:00:00Z"));
+  const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue")!;
+  Object.assign(revenue, { value: 700, spark: [100, 0, 100, 100, 0, 200, 200], prevTotal: 0 });
+  const html = renderToStaticMarkup(createElement(FinanceSummary, { snapshot, lang: "fr" }));
+  expect(html).toContain("5 / 7");
+  expect(html).toContain(formatMAD(100));
+  expect(html).toContain("13 déc.");
+  expect(html).toContain("19 déc.");
+  expect(html).not.toMatch(/2026,? 1[0-9]:00/);
+  expect(html.match(/data-secondary=/g)).toHaveLength(4);
+  expect(html).toContain('class="finance-canvas"');
+  expect(html).toContain('data-kind="terminal"');
 });

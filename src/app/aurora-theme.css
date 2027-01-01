@@ -1,0 +1,172 @@
+/* =====================================================================
+   AURORA — couche de marque (toute l'application)
+   ---------------------------------------------------------------------
+   Remplace l'accent citron par une palette indigo / violet / rose / cyan
+   posée sur des surfaces claires (ou bleu nuit). Importée en dernier dans
+   layout.tsx : elle ne redéfinit que des JETONS et la coque (rail, barre
+   haute, dock). Le détail du tableau de bord vit dans
+   components/cockpit/aurora.css.
+   Pour changer la marque : modifier uniquement les --aurora-*.
+   ===================================================================== */
+:root {
+  /* Teintes franches : remplissages, icônes, séries (≥ 3:1 sur la carte) */
+  --aurora-indigo: #635bff;
+  --aurora-violet: #7b3ff0;
+  --aurora-blue: #0284c7;
+  --aurora-teal: #0d9488;
+  --aurora-pink: #db2777;
+  --aurora-amber: #d97706;
+  /* Encres : texte coloré (≥ 4,5:1 sur la carte) */
+  --aurora-link: #5147e5;
+  --aurora-teal-ink: #0f766e;
+  --aurora-blue-ink: #0369a1;
+  --aurora-pink-ink: #be185d;
+  --aurora-amber-ink: #a84a05;
+  /* Surfaces */
+  --aurora-bg: #f2f3f4;
+  --aurora-card: #ffffff;
+  --aurora-inset: #f4f7fb;
+  --aurora-line: #e3e8ef;
+  --aurora-text: #0a2540;
+  --aurora-muted: #4a5b73;
+  --aurora-selected: #efeeff;
+  /* Dégradés : le blanc reste lisible (≥ 4,5:1) sur toute leur longueur */
+  --aurora-cta: linear-gradient(135deg, #5b50f5, #7b3ff0);
+  --aurora-cta-hover: linear-gradient(135deg, #4d42e0, #6a30db);
+  --aurora-feature:
+    radial-gradient(90% 120% at 100% 100%, #c02a8a 0%, rgb(192 42 138 / 0) 62%),
+    linear-gradient(135deg, #3f35d6 0%, #6a3df0 78%);
+  --aurora-shadow: 0 2px 5px -1px rgb(50 50 93 / .09), 0 1px 3px -1px rgb(0 0 0 / .06);
+  --aurora-shadow-hover: 0 14px 30px -8px rgb(50 50 93 / .20), 0 8px 16px -10px rgb(0 0 0 / .14);
+  --aurora-shadow-cta: 0 6px 16px -6px rgb(99 91 255 / .60), inset 0 1px 0 rgb(255 255 255 / .22);
+}
+:root:is(.midnight, .dark) {
+  --aurora-blue: #2193d6;
+  --aurora-teal: #14a697;
+  --aurora-pink: #e0488a;
+  --aurora-amber: #d08313;
+  --aurora-link: #aaa5ff;
+  --aurora-teal-ink: #5eead4;
+  --aurora-blue-ink: #7dd3fc;
+  --aurora-pink-ink: #f9a8d4;
+  --aurora-amber-ink: #fdc07a;
+  --aurora-bg: #0a1020;
+  --aurora-card: #121a2f;
+  --aurora-inset: #0d1426;
+  --aurora-line: #243049;
+  --aurora-text: #f3f6fc;
+  --aurora-muted: #a9b6ce;
+  --aurora-selected: #232650;
+  --aurora-shadow: 0 1px 2px rgb(0 0 0 / .35), 0 12px 28px -16px rgb(0 0 0 / .6);
+  --aurora-shadow-hover: 0 2px 6px rgb(0 0 0 / .4), 0 24px 44px -18px rgb(0 0 0 / .8);
+}
+
+/* ---------- Rôles existants rebranchés sur la palette ---------- */
+:root:root:is(.signature, .midnight, .dark):has(.dispatch-shell),
+:root:root:is(.signature, .midnight, .dark) :is(.dispatch-shell, .mobile-dock, .mobile-more-sheet),
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-module[data-module][data-module] {
+  --garage-lime: var(--aurora-indigo);
+  --ds-brand-solid: var(--aurora-indigo);
+  --ds-brand-hover: #4d42e0;
+  --ds-brand-press: #4338ca;
+  --ds-on-brand: #fff;
+  --brand-solid: var(--aurora-indigo);
+  --brand-solid-hover: #4d42e0;
+  --brand-solid-active: #4338ca;
+  --primary: var(--aurora-indigo);
+  --primary-foreground: #fff;
+  --ring: var(--aurora-link);
+  --ds-brand: var(--aurora-link);
+  --ds-brand-ink: var(--aurora-link);
+  --ds-selected: var(--aurora-selected);
+  --ds-focus: var(--aurora-link);
+  --calendar-accent: var(--aurora-indigo);
+  --mobile-focus: var(--aurora-link);
+  --showroom-lime: var(--aurora-indigo);
+  --signature-accent: var(--aurora-indigo);
+  --signature-accent-hover: #4d42e0;
+  --signature-accent-soft: var(--aurora-selected);
+  --dashboard-background: var(--aurora-bg);
+  --dashboard-card: var(--aurora-card);
+  --dashboard-border: var(--aurora-line);
+  --dashboard-shadow: var(--aurora-shadow);
+  --dashboard-text: var(--aurora-text);
+  --dashboard-muted: var(--aurora-muted);
+  --dashboard-link: var(--aurora-link);
+  --dashboard-rented: var(--aurora-indigo);
+  --dashboard-lime: var(--aurora-indigo);
+  --dashboard-on-lime: #fff;
+  --kpi-fleet-ink: var(--aurora-link);
+  --dashboard-kpi-shadow: var(--aurora-shadow);
+  --dashboard-kpi-hover-shadow: var(--aurora-shadow-hover);
+}
+
+/* ---------- Coque : rail, barre haute, dock ---------- */
+/* Le fond sous le rail suit le thème : plus de colonne noire en bas de page. */
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-body { background: var(--aurora-card); }
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-rail.arc-directory {
+  --arc-rail: var(--aurora-card);
+  --arc-rail-raised: var(--aurora-inset);
+  --arc-rail-ink: var(--aurora-text);
+  --arc-rail-muted: var(--aurora-muted);
+  --arc-rail-line: var(--aurora-line);
+  --arc-nav-selected: var(--aurora-selected);
+  --arc-selected-ink: var(--aurora-link);
+  --arc-identity-accent: var(--aurora-link);
+  background: var(--aurora-card);
+  border-color: var(--aurora-line);
+  color: var(--aurora-text);
+}
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-rail.arc-directory .rail-passport {
+  background: var(--aurora-inset);
+  border-color: var(--aurora-line);
+}
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-rail.arc-directory .passport-mark {
+  background: linear-gradient(135deg, #0284c7, #635bff 60%, #7b3ff0);
+  color: #fff;
+}
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-rail.arc-directory .dispatch-directory button {
+  transition: background-color 160ms ease, color 160ms ease;
+}
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-rail.arc-directory .dispatch-directory button[aria-current="page"] {
+  background: var(--aurora-selected);
+  color: var(--aurora-link);
+}
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-rail.arc-directory .dispatch-directory button[aria-current="page"]::before {
+  background: linear-gradient(180deg, #0ea5e9, #635bff 50%, #db2777);
+}
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-rail.arc-directory .dispatch-nav-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background: var(--aurora-selected);
+  color: var(--aurora-link);
+  font-size: 12px;
+  font-weight: 700;
+}
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-header.arc-mast {
+  --header-paper: var(--aurora-card);
+  --header-field: var(--aurora-inset);
+  --header-line: var(--aurora-line);
+  --header-ink: var(--aurora-text);
+  --header-muted: var(--aurora-muted);
+  --header-focus: var(--aurora-link);
+}
+
+/* ---------- Actions principales des autres modules ---------- */
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-workspace .dispatch-module.dispatch-module button.bg-brand-solid,
+:root:root:is(.signature, .midnight, .dark) .workspace-register.workspace-register .workspace-header-actions > [data-slot="button"],
+:root:root:is(.signature, .midnight, .dark) .calendar-selected-date.calendar-selected-date[aria-current="date"],
+:root:root:is(.signature, .midnight, .dark) .mobile-create-list.mobile-create-list > button:first-child .mobile-create-icon,
+:root:root:is(.signature, .midnight, .dark) .mobile-dock.mobile-dock .mobile-dock-create > span { background: var(--aurora-indigo); color: #fff; }
+:root:root:is(.signature, .midnight, .dark) .dispatch-shell .dispatch-workspace .dispatch-module.dispatch-module button.bg-brand-solid:hover,
+:root:root:is(.signature, .midnight, .dark) .workspace-register.workspace-register .workspace-header-actions > [data-slot="button"]:hover { background: #4d42e0; color: #fff; }
+:root:root:is(.signature, .midnight, .dark) .mobile-dock.mobile-dock .mobile-dock-item[aria-current="page"]::after,
+:root:root:is(.signature, .midnight, .dark) .fleet-filter-sheet [data-slot="slider-range"] { background: var(--aurora-indigo); }
+:root:root:is(.signature, .midnight, .dark) .mobile-sheet-list.mobile-sheet-list > button[aria-current="page"] > svg:first-child { color: var(--aurora-link); }
+:root:root:is(.signature, .midnight, .dark) body:has(.dispatch-shell) :is([data-slot="dialog-content"], [data-slot="sheet-content"]) button.bg-brand-solid { background: var(--aurora-indigo); color: #fff; }
+:root:root:is(.signature, .midnight, .dark) body:has(.dispatch-shell) :is([data-slot="dialog-content"], [data-slot="sheet-content"]) button.bg-brand-solid:hover { background: #4d42e0; }
+:root:root.signature body:has(.dispatch-shell) [data-slot="dialog-content"]:where(:not([data-fleet-detail])) > [data-slot="dialog-header"] { border-inline-start-color: var(--aurora-indigo); }

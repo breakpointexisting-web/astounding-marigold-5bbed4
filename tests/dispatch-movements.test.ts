@@ -54,11 +54,19 @@ describe("dispatch ticket presentation", () => {
     expect(unavailable).not.toContain("Aucun mouvement aujourd’hui");
   });
 
+  it("n’active la présentation compacte que si tous les mouvements sont connus et absents", () => {
+    expect(render([], [0, 0, 0])).toContain('data-clear="true"');
+    expect(render([], [0, 0, 1])).not.toContain('data-clear="true"');
+    expect(render([], [null, 0, 0], true)).not.toContain('data-clear="true"');
+    expect(render([], [0, 0, 0], true)).not.toContain('data-clear="true"');
+    expect(render([row("unknown-time", "")], [0, 0, 0])).not.toContain('data-clear="true"');
+  });
+
   it("labels future dates without equating the featured movement to today’s totals", () => {
     const html = render([row("tomorrow", "2026-12-20T14:00:00Z", 1)], [0, 0, 1]);
     expect(html).toContain("Prochain mouvement");
     expect(html).toContain('aria-label="Aujourd’hui"');
-    expect(html).toContain('aria-label="Retards antérieurs"');
+    expect(html).toContain('aria-label="Retours en retard antérieurs"');
     expect(html).not.toContain("Heure prévue dépassée");
   });
 
@@ -100,4 +108,34 @@ it("ne fabrique pas une heure lorsque la date d’un mouvement est invalide", ()
   expect(html).toContain("Aperçu incomplet");
   expect(html).not.toContain("00:00");
   expect(html).not.toContain("Aucun mouvement aujourd’hui");
+});
+
+
+it("affiche les initiales du client et distingue un solde nul d’un solde inconnu", () => {
+  const movement = { ...row("known", now), client: "Omar Fassi", balance: 0 };
+  const html = renderToStaticMarkup(createElement(DispatchTicket, { rows: [movement], now, lang: "fr", counts: [0, 1, 0], partial: false, onOpen: () => {}, agenda: null }));
+  expect(html).toContain("Omar Fassi");
+  expect(html).toContain(">OF</span>");
+  expect(html).toContain('class="dispatch-ticket-balance" data-clear="true"');
+  expect(html).toContain("0 MAD");
+});
+
+
+it("affiche le retard d’un départ et garde distincts les retours en retard", () => {
+  const departure = { ...row("departure", "2026-12-19T09:39:00Z"), kind: "departure" as const };
+  const html = renderToStaticMarkup(createElement(DispatchTicket, { rows: [departure], now, lang: "fr", counts: [1, 0, 0], partial: false, onOpen: () => {}, agenda: null }));
+  expect(html).toContain("Prévu à");
+  expect(html).toContain("09:39</time> · en retard de 2 h 21");
+  expect(html).toContain('data-late="true"');
+  expect(html).toContain("Retours en retard");
+});
+
+it("évite de répéter les détails d’un mouvement déjà visible parmi les actions et garde les contacts", () => {
+  const movement = { ...row("123", "2026-12-19T09:39:00Z"), kind: "departure" as const, client: "Client Test", phone: "0612345678" };
+  const action = { id: "dep-123", recordId: "123", kind: "late_departure" as const, severity: "high" as const, title: "Clio", detail: { fr: "Départ", ar: "مغادرة" }, action: "open" as const, actionLabel: { fr: "Ouvrir", ar: "فتح" }, target: "reservations" };
+  const html = renderToStaticMarkup(createElement(DispatchTicket, { rows: [movement], now, lang: "fr", counts: [1, 0, 0], partial: false, onOpen: () => {}, onLocateAction: () => {}, visibleActions: [action], agenda: null }));
+  expect(html).toContain("Détails dans les actions prioritaires");
+  expect(html).not.toContain('class="dispatch-ticket-manifest"');
+  expect(html).toContain('href="tel:0612345678"');
+  expect(html).toContain("Ouvrir la réservation");
 });

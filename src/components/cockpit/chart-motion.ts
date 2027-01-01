@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
-import { animateInstrument } from "./pilot/instrument-motion";
+import { animateInstrument, kpiEase } from "./pilot/instrument-motion";
 
 const FINANCE_MOTION = { spark: 620, cumulative: 820, daily: 480, replace: 220, comparison: 190 };
 export type ChartPresentation = { scope: string; period: string } | null;
@@ -87,7 +87,7 @@ export function useChartMotion({
         progressed ||= fraction > 0;
         if (reveal) drawClip(fraction);
         else node?.style.setProperty("opacity", String(.68 + .32 * fraction));
-      });
+      }, mode === "spark" ? kpiEase : undefined);
     }
     if (preference.matches || document.hidden || !sameScope) settle();
     else if (first && mode !== "spark" && typeof IntersectionObserver !== "undefined") {

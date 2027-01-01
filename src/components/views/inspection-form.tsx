@@ -5,6 +5,7 @@ import { useI18n , localizeApiError } from "@/lib/i18n";
 import { useState, useRef } from "react";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -141,7 +142,7 @@ export function InspectionFormDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-3xl max-h-[92vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+      <DialogContent layout="sections" data-inspection-form="" className="max-w-3xl max-h-[92vh] w-[95vw] sm:w-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             État des lieux de {type === "checkout" ? "départ" : "retour"}
@@ -151,6 +152,7 @@ export function InspectionFormDialog({
           </DialogDescription>
         </DialogHeader>
 
+        <DialogBody className="space-y-5">
         {type === "checkout" && departureNotice}
         <div className="space-y-5">
           {/* Relevés principaux */}
@@ -352,6 +354,7 @@ export function InspectionFormDialog({
           </section>
         </div>
 
+        </DialogBody>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>{trUi("common.cancel")}</Button>
           {/* État des lieux = action opérationnelle neutre (noir), pas une

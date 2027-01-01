@@ -1,5 +1,7 @@
 "use client";
 
+import { DeleteDraftButton } from "@/components/shared/delete-draft-button";
+
 
 /** Prépare la saisie manuelle sur le portail et le PDF justificatif.
  * Les modifications des champs de préparation restent locales au navigateur ;
@@ -70,6 +72,7 @@ interface PrefillData {
   declarations: Declaration[];
   settings: { portalUrl: string; contactEmail: string; attentionWindowHours: number; preDeclarationDocNote?: string | null };
   canCreate: boolean;
+  canDeleteDraft?: boolean;
   canEdit: boolean;
   canChangeStatus: boolean;
   hasSignedContract?: boolean;
@@ -340,6 +343,8 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
       {!declaration && <p className="text-sm">{tx("Créez le suivi local ci-dessus pour enregistrer la confirmation.", "أنشئ المتابعة المحلية أعلاه لتسجيل التأكيد.")}</p>}
       {declaration && (
         <div className="space-y-3 rounded-xl p-3 bg-surface-card">
+          {data.canDeleteDraft && declaration.status === "A_DECLARER" && !declaration.externalRef && <DeleteDraftButton
+            endpoint={`/api/tasrih/pre-declarations/${declaration.id}`} onDeleted={() => { setGeneratedDocId(null); void load(); }} />}
           {data.canChangeStatus && PRE_DECLARATION_TRANSITIONS[declaration.status].includes("ACTIVE") && (
             <Button type="button" disabled={busy} onClick={() => setPendingStatus({ declarationId: declaration.id, to: "ACTIVE" })}>
               {tx("Confirmer Active après vérification sur NARSA", "تأكيد الحالة النشطة بعد التحقق في البوابة")}

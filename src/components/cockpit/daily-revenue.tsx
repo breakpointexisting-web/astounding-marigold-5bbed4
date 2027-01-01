@@ -9,11 +9,11 @@ export function DailyRevenue({ values, start, lang }: { values: number[]; start:
   if (values.length === 0 || maxValue === 0) {
     return (
       <figure className="daily-reading daily-reading-empty">
-        <figcaption>{fr ? "Montant des réservations TTC par jour" : "مبلغ الحجوزات اليومي شامل الضريبة"}</figcaption>
+        <figcaption>{fr ? "Montants déclarés encaissés par date de création" : "المبالغ المصرح بتحصيلها حسب تاريخ الإنشاء"}</figcaption>
         <p role="status" className="daily-empty-note">
           {fr
-            ? "Aucune réservation facturable enregistrée sur cette période."
-            : "لا توجد حجوزات مسجلة خلال هذه الفترة."}
+            ? "Aucun paiement déclaré pour les réservations de cette période."
+            : "لا توجد دفعات مصرح بها لحجوزات هذه الفترة."}
         </p>
       </figure>
     );
@@ -34,7 +34,7 @@ export function DailyRevenue({ values, start, lang }: { values: number[]; start:
   return (
     <figure className="daily-reading">
       <div className="daily-head">
-        <figcaption>{fr ? "Montant des réservations TTC par jour" : "مبلغ الحجوزات اليومي شامل الضريبة"}</figcaption>
+        <figcaption>{fr ? "Montants déclarés encaissés par date de création" : "المبالغ المصرح بتحصيلها حسب تاريخ الإنشاء"}</figcaption>
       </div>
 
       <dl className="daily-summary">

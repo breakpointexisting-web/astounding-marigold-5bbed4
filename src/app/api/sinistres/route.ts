@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
 
   const records = await db.sinistre.findMany({
     where: {
-      agencyId: guard.user.agency,
+      agencyId: guard.user.agency, deletedAt: null,
       ...(statut && statut !== "all" ? { statut } : {}),
       ...(vehicleId && vehicleId !== "all" ? { vehicleId } : {}),
       ...(assureurId && assureurId !== "all" ? { assureurId } : {}),

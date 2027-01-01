@@ -189,24 +189,27 @@ function dailyTTC(dayKey: string, extreme: boolean): number {
   return extreme ? amount * 20 : amount;
 }
 
-function daySeries(window: { gte: Date; lt: Date }, extreme: boolean): number[] {
+function daySeries(window: { gte: Date; lt: Date }, extreme: boolean, week = false): number[] {
   const first = jourCivilMaroc(window.gte);
-  const span = Math.max(1, daysDiff(window.gte, new Date(window.lt.getTime() - 1)) + 1);
-  return Array.from({ length: Math.min(span, 40) }, (_, i) => dailyTTC(cleJour(ajouterJours(first, i)), extreme));
+  const span = week ? 7 : Math.max(1, daysDiff(window.gte, new Date(window.lt.getTime() - 1)) + 1);
+  return Array.from({ length: Math.min(span, 40) }, (_, i) => {
+    const day = ajouterJours(first, i);
+    return instantEnMaroc(day) >= window.lt ? 0 : dailyTTC(cleJour(day), extreme);
+  });
 }
 
 /* ------------------------------------------------------------------ */
 /*  KPI                                                               */
 /* ------------------------------------------------------------------ */
 function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, empty = false): KpiData[] {
-  const spark = daySeries(windows.current, extreme);
-  const prevSpark = daySeries(windows.reference, extreme);
+  const spark = daySeries(windows.current, extreme, windows.period.key === "week");
+  const prevSpark = daySeries(windows.reference, extreme, windows.period.key === "week");
   const value = spark.reduce((s, v) => s + v, 0);
   const prevTotal = prevSpark.reduce((s, v) => s + v, 0);
   return [
     {
       id: "revenue",
-      label: FR_AR("Montant des réservations TTC", "مبلغ الحجوزات شامل الضريبة"),
+      label: FR_AR("Montant encaissé des réservations", "المبلغ المحصل من الحجوزات"),
       value,
       format: "mad",
       prevTotal,
@@ -215,7 +218,7 @@ function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, emp
       compareLabel: windows.compareLabel,
       spark,
       prevSpark,
-      foot: FR_AR("Par date de départ · hors encaissements", "حسب تاريخ المغادرة، وليس المبالغ المحصّلة"),
+      foot: FR_AR("Par date de création · selon le statut actuel", "حسب تاريخ الإنشاء · وفق حالة الدفع الحالية"),
     },
     {
       id: "occupancy",
@@ -299,7 +302,8 @@ function actions(): ActionItemData[] {
       id: "claim-sin-0003",
       kind: "claim",
       severity: "high",
-      title: "SIN-2026-0003 · Hyundai i10",
+      title: `SIN-2026-0003 · ${name(vehicleById("v04"))}`,
+      vehiclePlate: vehicleById("v04").plate,
       detail: FR_AR("Dossier en brouillon", "مسودة ملف"),
       amount: 6_500,
       ageDays: 6,

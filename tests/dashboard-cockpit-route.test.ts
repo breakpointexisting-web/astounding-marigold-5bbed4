@@ -20,7 +20,7 @@ const gte = new Date("2025-11-23T23:00:00Z"), lt = new Date("2025-11-24T23:00:00
 const reads = [db.vehicle.findMany, db.client.findMany, db.reservation.findMany, db.invoice.findMany,
   db.maintenanceRecord.findMany, db.infraction.findMany, db.sinistre.findMany];
 const secret = new Error("private connection diagnostics");
-const sum = (n: number | null) => ({ _sum: { totalTTC: n } });
+const paid = (totalTTC: number, createdAt = gte) => ({ createdAt, paymentStatus: "paid", paidAmount: totalTTC, totalTTC });
 const row = { id: "r", totalTTC: 100, paidAmount: 80, startDate: gte, endDate: gte, signedAt: null,
   vehicle: { plate: "1-A-1", brand: "Test", model: "A" }, client: { firstName: "Test", lastName: "Client", phone: "", companyName: null, blacklisted: false } };
 const signIn = (role: "admin" | "agent" | "comptable", agency = "Casa") =>
@@ -34,7 +34,7 @@ describe("Snapshot live du cockpit", () => {
     signIn("admin");
     for (const read of reads) read.mockResolvedValue([]);
     db.reservation.count.mockResolvedValue(0);
-    db.reservation.aggregate.mockImplementation(async q => q._count ? { _count: 0, _sum: { totalTTC: null, paidAmount: null } } : sum(null));
+    db.reservation.aggregate.mockResolvedValue({ _count: 0, _sum: { totalTTC: null, paidAmount: null } });
     db.invoice.aggregate.mockResolvedValue({ _count: 0, _sum: { totalTTC: null, paidAmount: null } });
   });
   afterEach(() => vi.useRealTimers());
@@ -79,14 +79,27 @@ describe("Snapshot live du cockpit", () => {
     expect(claimQuery.select).not.toHaveProperty("vehicle");
     expect(data.actions.find(a => a.kind === "unpaid")?.title).toBe("F-1");
     expect(db.invoice.aggregate).toHaveBeenCalledWith({
-      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
+      where: { deletedAt: null, paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
       _sum: { totalTTC: true, paidAmount: true }, _count: true,
     });
     expect(data.kpis.find(k => k.id === "unpaid")).toMatchObject({ value: 100, label: { fr: "Factures à encaisser" }, unpaidCount: 1 });
     expect(data.unbilledReservations).toBeUndefined();
     expect(data.actions.find(a => a.kind === "infraction")).toMatchObject({ title: "PV-1", amount: 0, detail: { fr: "Dossier ouvert · infraction du 24/11/2025" } });
     expect(data.actions.find(a => a.kind === "claim")).toMatchObject({ title: "S-1", detail: { fr: "Dossier en brouillon" } });
+    expect(data.actions.find(a => a.kind === "claim")).not.toHaveProperty("vehiclePlate");
     expect(data.warnings).toEqual([]);
+  });
+
+  it("transmet la plaque du véhicule lié au sinistre uniquement avec le droit véhicule", async () => {
+    db.sinistre.findMany.mockResolvedValue([
+      { id: "s", reference: "S-1", statut: "brouillon", montantEstime: 250, dateHeure: now,
+        vehicle: { brand: "Hyundai", model: "i10", plate: "45678-ه-9" } },
+      { id: "t", reference: "S-2", statut: "brouillon", montantEstime: 0, dateHeure: now, vehicle: null },
+    ]);
+    const data = await body();
+    expect(db.sinistre.findMany.mock.calls[0][0].select.vehicle.select.plate).toBe(true);
+    expect(data.actions.find(a => a.id === "claim-s")).toMatchObject({ title: "S-1 · Hyundai i10", vehiclePlate: "45678-ه-9" });
+    expect(data.actions.find(a => a.id === "claim-t")).not.toHaveProperty("vehiclePlate");
   });
 
   it("préserve le total exact lorsque seule la liste des factures échoue", async () => {
@@ -115,31 +128,79 @@ describe("Snapshot live du cockpit", () => {
     expect(data).toMatchObject({ source: "live", warnings: [], period: { key: "month" }, todayCounts: { departures: 0, returns: 0 } });
     expect(data.kpis.map(k => k.value)).toEqual([0, 0, 0, 0, 0]);
     expect(data.kpis.find(k => k.id === "revenue")).not.toHaveProperty("delta");
+    expect(data.kpis.find(k => k.id === "revenue")?.reservationCount).toBe(0);
   });
 
   it("borne la série au mois complet et distingue une lecture indisponible de zéro", async () => {
     const previous = await body("?period=previous");
     expect(previous.kpis.find(k => k.id === "revenue")?.spark).toHaveLength(31); // octobre
     db.reservation.findMany.mockImplementation(async q => {
-      if (q.select?.startDate && q.select?.totalTTC && !q.select?.id) throw secret;
+      if (q.select?.createdAt && q.select?.totalTTC) throw secret;
       return [];
     });
     const unavailable = await body();
-    expect(unavailable.kpis.find(k => k.id === "revenue")).toMatchObject({ value: 0, spark: null });
+    expect(unavailable.kpis.find(k => k.id === "revenue")).toBeUndefined();
+    expect(unavailable.warnings).toContain("kpis.revenue");
   });
 
-  it("interroge les bonnes fenêtres TTC pour chaque période, sans déplacer le jour opérationnel", async () => {
-    const starts = { month: "2025-10-31T23:00:00Z", previous: "2025-09-30T23:00:00Z", week: "2025-11-16T23:30:00Z" };
-    const refs = { month: ["2025-09-30T23:00:00Z", "2025-10-23T23:30:00Z"], previous: ["2025-08-31T23:00:00Z", starts.previous], week: ["2025-11-09T23:30:00Z", starts.week] };
+  it("charge le prochain retour actif futur sans changer les mouvements du jour", async () => {
+    const tomorrow = new Date("2025-11-26T12:00:00Z");
+    db.reservation.findMany.mockImplementation(async q => q.where?.status === "active" && q.where?.endDate?.gte?.getTime() === lt.getTime()
+      ? [{ ...row, endDate: tomorrow, reference: "R-NEXT" }] : []);
+    const data = await body();
+    expect(data.nextReturn).toMatchObject({ id: "r", kind: "return", reference: "R-NEXT", offsetDays: 2 });
+    expect(data.movements.returns).toEqual([]);
+    expect(data.todayCounts?.returns).toBe(0);
+    expect(db.reservation.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { status: "active", endDate: { gte: lt } }, take: 1,
+      orderBy: [{ endDate: "asc" }, { id: "asc" }],
+    }));
+  });
+
+  it("compte une réservation gratuite sans la confondre avec une période vide", async () => {
+    db.reservation.findMany.mockImplementation(async q =>
+      q.select?.createdAt && q.select?.totalTTC ? [paid(0, now)] : []);
+    const data = await body();
+    expect(data.kpis.find(k => k.id === "revenue")).toMatchObject({ value: 0, reservationCount: 1 });
+  });
+
+  it("compte le total payé, le montant partiel et rien pour l’impayé selon la date de création", async () => {
+    const createdAt = new Date("2025-11-10T12:00:00Z");
+    const entries = [
+      { createdAt, paymentStatus: "paid", totalTTC: 5000, paidAmount: 0, status: "confirmed" },
+      { createdAt, paymentStatus: "partial", totalTTC: 5000, paidAmount: 3000, status: "pending" },
+      { createdAt, paymentStatus: "unpaid", totalTTC: 5000, paidAmount: 0, status: "active" },
+      { createdAt, paymentStatus: "paid", totalTTC: 1500, paidAmount: 1500, status: "cancelled" },
+      { createdAt: new Date("2025-10-15T12:00:00Z"), paymentStatus: "paid", totalTTC: 900, paidAmount: 900, status: "completed" },
+    ];
+    db.reservation.findMany.mockImplementation(async q => {
+      if (!q.select?.createdAt || !q.select?.totalTTC) return [];
+      return entries.filter(e => q.where.paymentStatus.in.includes(e.paymentStatus)
+        && e.createdAt >= q.where.createdAt.gte && e.createdAt < q.where.createdAt.lt);
+    });
+    const initial = (await body()).kpis.find(k => k.id === "revenue")!;
+    expect(initial).toMatchObject({ value: 9500, reservationCount: 3, prevTotal: 900 });
+    expect(initial.spark?.reduce((a, b) => a + b, 0)).toBe(initial.value);
+    entries[2].paymentStatus = "paid";
+    entries[1].paymentStatus = "paid";
+    const changed = (await body()).kpis.find(k => k.id === "revenue")!;
+    expect(changed).toMatchObject({ value: 16500, reservationCount: 4 });
+    expect(changed.spark?.reduce((a, b) => a + b, 0)).toBe(changed.value);
+  });
+
+  it("interroge les bonnes fenêtres de création pour chaque période, sans déplacer le jour opérationnel", async () => {
+    const starts = { month: "2025-10-31T23:00:00Z", previous: "2025-09-30T23:00:00Z", week: "2025-11-17T23:00:00Z" };
+    const refs = { month: ["2025-09-30T23:00:00Z", "2025-10-23T23:30:00Z"], previous: ["2025-08-31T23:00:00Z", starts.previous], week: ["2025-11-10T23:00:00Z", "2025-11-16T23:30:00Z"] };
     for (const key of ["month", "previous", "week"] as const) {
       db.reservation.count.mockClear();
-      db.reservation.aggregate.mockClear().mockResolvedValueOnce(sum(120)).mockResolvedValueOnce(sum(100));
+      db.reservation.findMany.mockClear().mockImplementation(async q => q.select?.createdAt && q.select?.totalTTC
+        ? [paid(q.where.createdAt.lt.getTime() === (key === "previous" ? new Date(starts.month) : now).getTime() ? 120 : 100)] : []);
       const data = await body(`?period=${key}`);
       const to = key === "previous" ? new Date(starts.month) : now;
       const [refStart, refEnd] = refs[key];
-      const ttcQuery = (gte: Date, lt: Date) => ({ where: { status: { in: ["completed", "active", "confirmed"] }, startDate: { gte, lt } }, _sum: { totalTTC: true } });
-      expect(db.reservation.aggregate).toHaveBeenNthCalledWith(1, ttcQuery(new Date(starts[key]), to));
-      expect(db.reservation.aggregate).toHaveBeenNthCalledWith(2, ttcQuery(new Date(refStart), new Date(refEnd)));
+      const revenueQuery = (gte: Date, lt: Date) => ({ where: { paymentStatus: { in: ["paid", "partial"] }, createdAt: { gte, lt } }, select: { createdAt: true, paymentStatus: true, paidAmount: true, totalTTC: true } });
+      expect(db.reservation.findMany).toHaveBeenCalledWith(revenueQuery(new Date(starts[key]), to));
+      expect(db.reservation.findMany).toHaveBeenCalledWith(revenueQuery(new Date(refStart), new Date(refEnd)));
       expect(data.period).toMatchObject({ key, from: new Date(starts[key]).toISOString(), to: to.toISOString() });
       expect(data.kpis.find(k => k.id === "revenue")).toMatchObject({ value: 120, delta: 20 });
       expect(data.planning.days[0].key).toBe("2025-11-24");
@@ -176,8 +237,8 @@ describe("Snapshot live du cockpit", () => {
 
   it("distingue TTC des réservations, solde à encaisser et parc loué ou en atelier", async () => {
     db.vehicle.findMany.mockResolvedValueOnce(["rented", "maintenance", "reserved", "available"].map((status, i) => ({ ...row.vehicle, id: String(i), status, reservations: [] })));
-    db.reservation.aggregate.mockResolvedValueOnce(sum(800)).mockResolvedValueOnce(sum(0))
-      .mockResolvedValueOnce({ _sum: { totalTTC: 500, paidAmount: 350 }, _count: 2 });
+    db.reservation.aggregate.mockResolvedValueOnce({ _sum: { totalTTC: 500, paidAmount: 350 }, _count: 2 });
+    db.reservation.findMany.mockImplementation(async q => q.select?.createdAt && q.where.createdAt.lt.getTime() === now.getTime() ? [paid(800)] : []);
     db.invoice.aggregate.mockResolvedValueOnce({ _sum: { totalTTC: 500, paidAmount: 350 }, _count: 2 });
     const data = await body();
     expect(db.reservation.aggregate).toHaveBeenCalledWith({
@@ -188,7 +249,7 @@ describe("Snapshot live du cockpit", () => {
       _sum: { totalTTC: true, paidAmount: true }, _count: true,
     });
     expect(db.invoice.aggregate).toHaveBeenCalledWith({
-      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
+      where: { deletedAt: null, paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
       _sum: { totalTTC: true, paidAmount: true }, _count: true,
     });
     expect(data.kpis.find(k => k.id === "unpaid")).toMatchObject({ value: 150, label: { fr: "Factures à encaisser" }, compareLabel: { fr: "2 factures impayées" }, unpaidCount: 2 });
@@ -196,7 +257,7 @@ describe("Snapshot live du cockpit", () => {
     expect(data.kpis.find(k => k.id === "occupancy")).toMatchObject({ value: 33, label: { fr: "Taux d’occupation" }, occupiedCount: 1, usableVehicles: 3 });
     expect(data.kpis.find(k => k.id === "available")).toMatchObject({ value: 1, availabilityRate: 25 });
     const ttc = data.kpis.find(k => k.id === "revenue");
-    expect(ttc).toMatchObject({ value: 800, label: { fr: "Montant des réservations TTC" }, foot: { fr: "Par date de départ · hors encaissements" } });
+    expect(ttc).toMatchObject({ value: 800, label: { fr: "Montant encaissé des réservations" }, foot: { fr: "Par date de création · selon le statut actuel" } });
     expect(ttc).not.toHaveProperty("delta");
     expect(data.warnings).toEqual([]);
   });
@@ -210,7 +271,7 @@ describe("Snapshot live du cockpit", () => {
     ].map(({ id, dueDate }) => ({ id, dueDate, number: `F-${id}`, issueDate: new Date("2025-10-01T00:00Z"), totalTTC: 100, paidAmount: 25 })));
     const data = await body();
     expect(db.invoice.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: "invoice-paidAmount" } },
+      where: { deletedAt: null, paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: "invoice-paidAmount" } },
     }));
     const byId = (id: string) => data.actions.find(a => a.recordId === id);
     expect(byId("late")).toMatchObject({ invoiceDueInDays: -1, amount: 75, target: "invoices" });
@@ -231,9 +292,15 @@ describe("Snapshot live du cockpit", () => {
   });
 
   it("conserve le montant courant, les aperçus et le compteur frère si la comparaison et un count échouent", async () => {
-    db.reservation.aggregate.mockResolvedValueOnce(sum(123)).mockRejectedValueOnce(secret);
     db.reservation.count.mockResolvedValueOnce(42).mockResolvedValueOnce(1).mockRejectedValueOnce(secret);
-    db.reservation.findMany.mockResolvedValueOnce([row]).mockResolvedValueOnce([row]);
+    db.reservation.findMany.mockImplementation(async q => {
+      if (q.select?.createdAt && q.select?.totalTTC) {
+        if (q.where.createdAt.lt.getTime() !== now.getTime()) throw secret;
+        return [paid(123)];
+      }
+      if (q.select?.signedAt || q.where?.endDate?.gte) return [row];
+      return [];
+    });
     const data = await body();
     expect(data.warnings).toEqual(["kpis.revenue.delta", "todayCounts.returns"]);
     expect(data.todayCounts).toEqual({ departures: 1, returns: null });
@@ -285,7 +352,7 @@ describe("Snapshot live du cockpit", () => {
       : { _sum: { totalTTC: 400, paidAmount: 50 }, _count: 3 });
     const data = await body();
     expect(db.invoice.aggregate).toHaveBeenCalledWith(expect.objectContaining({
-      where: { status: { not: "cancelled" }, dueDate: { lt: gte }, paymentStatus: { in: ["unpaid", "partial"] }, totalTTC: { gt: db.invoice.fields.paidAmount } },
+      where: { deletedAt: null, status: { not: "cancelled" }, dueDate: { lt: gte }, paymentStatus: { in: ["unpaid", "partial"] }, totalTTC: { gt: db.invoice.fields.paidAmount } },
     }));
     expect(data.overdueInvoices).toEqual({ amount: 75, count: 1 });
     expect(data.kpis.find(k => k.id === "unpaid")?.value).toBe(350);

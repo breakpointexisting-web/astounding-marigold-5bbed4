@@ -412,8 +412,10 @@ model Invoice {
   // Métadonnées
   issueDate       DateTime @default(now())
   dueDate         DateTime?
+  deletedAt       DateTime? // retrait réversible du registre
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+  @@index([deletedAt])
 }
 
 
@@ -471,12 +473,14 @@ model Infraction {
   // virtuelle : la clé étrangère est portée par TasrihDocument.
   tasrihDocuments TasrihDocument[]
 
+  deletedAt       DateTime? // retrait réversible du registre
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   @@index([status])
   @@index([vehicleId])
   @@index([offenseDate])
+  @@index([deletedAt])
 }
 
 // =================== Déclaration Tasrih Saeq ===================
@@ -745,6 +749,7 @@ model Sinistre {
   immobilisationFinReelle  DateTime? @map("immobilisation_fin_reelle") @db.Timestamptz(6)
   // -----------------------------------------------------------------------
   createdBy                String?  @map("created_by")
+  deletedAt                DateTime? @map("deleted_at") @db.Timestamptz(6)
   createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
   vehicle                  Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
@@ -760,6 +765,7 @@ model Sinistre {
   @@index([dateHeure])
   @@index([agencyId, dateDeclaration, dateHeure])
   @@index([vehicleId, immobilisationDebut, immobilisationFinPrevue])
+  @@index([agencyId, deletedAt])
   @@map("sinistres")
 }
 

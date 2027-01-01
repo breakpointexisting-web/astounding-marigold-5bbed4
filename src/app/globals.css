@@ -19,15 +19,14 @@
    Une interface CLAIRE, précise et calme, construite sur quatre
    principes :
 
-   1. DES SURFACES BLANCHES, PAS D'OMBRES
-      · canevas de l'application  #FFFFFF  (`--surface-canvas`)
+   1. DES SURFACES CLAIRES
+      · canevas de l'application  #F2F3F4  (`--surface-canvas`)
       · surfaces et cartes        #FFFFFF  (`--surface-card`)
       · surfaces secondaires      #F1F3F6  (`--surface-secondary`)
       · pistes en creux           #F7F8FA  (`--ds-tint`)
       · barre latérale            #FFFFFF
-      Les cartes se détachent par le FILET 1 px (#E8EAED) — jamais
-      par un fond assombri ni une ombre appuyée. L'ombre n'existe
-      qu'au survol (`--ds-shadow-hover`).
+      Les cartes blanches se détachent du canevas gris par un
+      filet discret et une ombre légère.
 
    2. UNE TYPOGRAPHIE À DEUX FAMILLES
       Titres Plus Jakarta Sans + UI Inter, une échelle unique
@@ -453,8 +452,7 @@
 
   /* ── SURFACES — modèle « feuille » ──
      canvas (page) < sheet (feuille) < card (blanc) ; field et subtle
-     sont des paliers creusés. « Plein Jour » : canevas BLANC PUR
-     (#FFFFFF), la structure vient des filets, pas du ton. */
+     sont des paliers creusés. Le canevas clair est gris #F2F3F4. */
   --background:       var(--ds-canvas);
   --foreground:       var(--ds-ink);
   --surface-canvas:   var(--ds-canvas);  /* fond de l'application */

@@ -17,7 +17,7 @@ import { FleetMap } from "./fleet-map";
 import { AvailabilityRangeForm } from "@/components/shared/availability-range-form";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, Info, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, Clock3, FileText, Info, Minus, ReceiptText, ShieldAlert, TrendingDown, TrendingUp, Wrench } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "@/components/shared/app-icon";
@@ -73,8 +73,8 @@ const KPI_ORDER: KpiData["id"][] = ["revenue", "occupancy", "available", "unpaid
    ------------------------------------------------------------------ */
 export const KPI_DEFINITION: Record<KpiData["id"], Record<Locale, string>> = {
   revenue: {
-    fr: "Somme TTC des réservations dont la date de départ appartient à la période sélectionnée (hors réservations annulées).",
-    ar: "مجموع الحجوزات شامل الضريبة التي يقع تاريخ انطلاقها ضمن الفترة المحددة (باستثناء الملغاة).",
+    fr: "Pour les réservations créées pendant la période : montant total si payées, montant versé si partiellement payées, zéro si impayées. Le statut actuel fait foi.",
+    ar: "للحجوزات المنشأة خلال الفترة: المبلغ الكامل عند الدفع، والمبلغ المدفوع عند الدفع الجزئي، وصفر عند عدم الدفع. تعتمد حالة الدفع الحالية.",
   },
   occupancy: {
     fr: "Véhicules loués ÷ flotte utilisable. Les véhicules en atelier ou hors service sont exclus du dénominateur.",
@@ -560,8 +560,8 @@ function inboxTiming(item: ActionItemData, lang: Locale) {
 export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: {
   item: ActionItemData;
   reveal?: boolean;
-  vehicle?: { name: string; plate: string; photo?: DashboardVehiclePhoto };
-  movement?: Pick<MovementRow, "at" | "client" | "reference">;
+  vehicle?: { name?: string; plate: string; photo?: DashboardVehiclePhoto };
+  movement?: Pick<MovementRow, "at" | "client" | "reference"> & Partial<Pick<MovementRow, "kind" | "status" | "balance" | "flagged" | "lateLabel">>;
   lang: Locale;
   onAction?: (item: ActionItemData) => void;
 }) {
@@ -578,6 +578,8 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
   const timing = inboxTiming(item, lang);
   const action = actionVerb(item, lang);
   const title = ACTION_PROBLEM[item.kind][lang];
+  const KindIcon = item.kind === "claim" ? ShieldAlert : item.kind === "infraction" || item.kind === "document" ? FileText
+    : item.kind === "maintenance" ? Wrench : item.kind === "unpaid" ? ReceiptText : Clock3;
   const severity = PRIORITY_LABEL[item.severity][lang];
   const amountLabels = {
     late_return: fr ? "Solde de la réservation" : "رصيد الحجز",
@@ -600,6 +602,7 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
   return (
     <li className="inbox-row" data-kind={item.kind} data-severity={item.severity} data-action-id={item.id} data-extra-action={reveal || undefined}>
       <div className="inbox-entry">
+        <span className="inbox-kind-icon" aria-hidden="true"><KindIcon size={18} /></span>
         <div className="inbox-main">
           <div className="inbox-identity">
             <strong><bdi>{name || title}</bdi></strong>
@@ -608,6 +611,7 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
           <div className="inbox-context">
             <span className="inbox-problem">{title}</span>
             {context && <> · <bdi>{context}</bdi></>}
+            {movement?.flagged && <> · {fr ? "Liste noire" : "القائمة السوداء"}</>}
             {reference && reference !== name && <span className="inbox-reference-inline"> · <bdi className="inbox-reference">{reference}</bdi></span>}
           </div>
           {timing && <span className="inbox-deadline">{timing}</span>}
@@ -616,21 +620,25 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
           {item.amount != null && item.amount > 0 && <div className="inbox-financial"><bdi className="inbox-amount" dir="ltr">{formatMAD(item.amount)}</bdi>{compactAmountLabel && <span className="inbox-amount-label">{compactAmountLabel}</span>}</div>}
           <span className="inbox-priority">{severity}</span>
         </div>
+        {(hasDetails || onAction) && <div className="inbox-actions">
         {hasDetails && <button type="button" className="inbox-summary" aria-expanded={expanded} aria-controls={disclosureId}
-          aria-label={`${fr ? "Détails" : "التفاصيل"} : ${subject}`} onClick={() => setExpanded(value => !value)}>
+          title={`${fr ? "Détails" : "التفاصيل"} : ${subject}`} aria-label={`${fr ? "Détails" : "التفاصيل"} : ${subject}`} onClick={() => setExpanded(value => !value)}>
           <span className="inbox-details-label">{fr ? "Détails" : "التفاصيل"}</span><ChevronDown size={14} aria-hidden="true" />
         </button>}
         {onAction && <button className="queue-open inbox-open" type="button" onClick={() => onAction(item)}
           title={action} aria-label={`${action} : ${subject}`}>
           <span className="inbox-open-label">{fr ? "Voir le dossier" : "عرض الملف"}</span><ArrowRight size={17} className="pilot-dir" aria-hidden="true" />
         </button>}
+        </div>}
       </div>
       {hasDetails && <div id={disclosureId} className="inbox-details" data-expanded={expanded} inert={!expanded} aria-hidden={!expanded}>
         <div className="inbox-details-clip">
           <dl className="inbox-disclosure">
             {vehicle?.photo && <div><dt>{fr ? "Photo du véhicule" : "صورة المركبة"}</dt><dd><span className="dashboard-vehicle-photo"><VehicleImage vehicle={vehicle.photo} alt="" fallback={<span />} /></span></dd></div>}
             {reference && <div><dt>{fr ? "Dossier" : "الملف"}</dt><dd><bdi dir="ltr" className="inbox-reference">{reference}</bdi></dd></div>}
-            {movement && <div><dt>{fr ? "Retour prévu" : "موعد الإرجاع"}</dt><dd><time dateTime={movement.at}>{dueAt}</time></dd></div>}
+            {movement && <div><dt>{movement.kind === "departure" ? (fr ? "Départ prévu" : "موعد المغادرة") : (fr ? "Retour prévu" : "موعد الإرجاع")}</dt><dd><time dateTime={movement.at}>{dueAt}</time></dd></div>}
+            {movement?.status && <div><dt>{fr ? "Statut du dossier" : "حالة الملف"}</dt><dd>{movement.status.label[lang]}{movement.lateLabel ? ` · ${movement.lateLabel}` : ""}</dd></div>}
+            {movement?.balance != null && !(amountLabel && item.amount != null && item.amount > 0) && <div><dt>{fr ? "Solde de la réservation" : "رصيد الحجز"}</dt><dd><bdi dir="ltr">{formatMAD(movement.balance)}</bdi></dd></div>}
             {amountLabel && item.amount != null && item.amount > 0 && <div><dt>{amountLabel}</dt><dd><bdi dir="ltr">{formatMAD(item.amount)}</bdi></dd></div>}
             {detail && <div className="inbox-description"><dt>{fr ? "À traiter" : "للمعالجة"}</dt><dd><bdi>{detail}</bdi></dd></div>}
           </dl>

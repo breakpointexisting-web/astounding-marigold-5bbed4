@@ -90,8 +90,8 @@ export function MobileFleetPlanning(p: Props) {
 
   return <div className="mobile-planning" dir={fr ? "ltr" : "rtl"}>
     <header className="mobile-planning-head">
-      <div><h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte", "تخطيط الأسطول")}</h2>
-        {!p.loading && !p.failed && !p.restricted && <p>{tx(`${formatCount(rows.length)} véhicules chargés`, `${formatCount(rows.length)} مركبة محمّلة`)}</p>}</div>
+      <div><h2 id="fleet-planning-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><CalendarDays size={20} /></span><span>{tx("Planning de la flotte", "تخطيط الأسطول")}</span></h2>
+        {!p.loading && !p.failed && !p.restricted && <p>{tx(`${formatCount(rows.length)} véhicules`, `${formatCount(rows.length)} مركبة محمّلة`)}</p>}</div>
       <button type="button" className="mobile-planning-icon" onClick={p.onOpen} aria-label={tx("Ouvrir le calendrier", "فتح التقويم")}><CalendarDays size={18} aria-hidden="true" /></button>
       <details className="mobile-planning-more"><summary aria-label={tx("Autres actions du planning", "إجراءات التخطيط الأخرى")}>···</summary>
         <div><button type="button" onClick={p.onGrid}>{tx("Grille hebdomadaire", "الجدول الأسبوعي")}</button>
@@ -101,19 +101,19 @@ export function MobileFleetPlanning(p: Props) {
     {p.revalidating && <p className="gantt-refreshing" role="status">{tx("Actualisation du planning : disponibilités à confirmer.", "جارٍ تحديث التخطيط: يجب تأكيد التوفر.")}</p>}
     {canPreview && !detailsOpen && <div className="mobile-planning-preview">
       <p>{tx("Aperçu", "نظرة عامة")} · <bdi>{p.period}</bdi></p>
+      <span className="mobile-timeline-days" aria-hidden="true">{keys.map((key, index) => <bdi key={key} data-selected={index === selectedDay || undefined} data-today={key === today || undefined}>{fmt.day.format(civilDate(key))}</bdi>)}</span>
       {previewRows.slice(0, 2).map(row => {
         const segments = row.segments.filter(segment => segment.tone !== "free");
         const statuses = [...new Set(segments.filter(segment => segment.start <= selectedDay && segment.end >= selectedDay).map(segment => p.segmentStatus(row, segment)))];
         return <div className="mobile-planning-preview-row" key={row.id}>
           <span className="mobile-vehicle-title"><strong><bdi>{row.vehicle}</bdi></strong><MoroccanPlate plate={row.plate} size="sm" /></span>
           <span className="mobile-vehicle-timeline" role="img" aria-label={segments.length ? segments.map(segment => `${p.segmentStatus(row, segment)} : ${p.range(segment)}`).join(" ; ") : tx("Aucune période affichée", "لا توجد فترة معروضة")}>
-            <span className="mobile-timeline-days" aria-hidden="true">{keys.map((key, index) => <bdi key={key} data-selected={index === selectedDay || undefined} data-today={key === today || undefined}>{fmt.day.format(civilDate(key))}</bdi>)}</span>
             <span className="mobile-timeline-lanes" aria-hidden="true" style={{ gridTemplateRows: `repeat(${row.lanes}, 8px)` }}>
               {segments.map(segment => <span key={segment.id} className="mobile-timeline-bar" data-legend={ganttLegendKey(segment.tone)} data-start={segment.clippedStart || undefined} data-end={segment.clippedEnd || undefined}
                 style={{ gridColumn: `${segment.start + 1} / ${segment.end + 2}`, gridRow: segment.lane + 1 }} />)}
             </span>
           </span>
-          <small>{statuses.length ? statuses.join(" · ") : tx("Aucune période pour ce jour", "لا توجد فترة لهذا اليوم")}</small>
+          <small>{statuses.length ? statuses.join(" · ") : tx("Libre", "متاحة")}</small>
         </div>;
       })}
       {!previewRows.length && <p>{tx("Aucun véhicule ne correspond aux filtres actifs.", "لا توجد مركبة مطابقة للفلاتر النشطة.")}</p>}
@@ -132,9 +132,9 @@ export function MobileFleetPlanning(p: Props) {
       <button type="button" aria-pressed={mode === "vehicle"} onClick={() => p.onMode("vehicle")}>{tx("Par véhicule", "حسب المركبة")}</button>
     </div>
     <div className="mobile-week-heading">
-      <button type="button" onClick={() => p.onWeek(p.week - 1)} aria-label={tx("Semaine précédente", "الأسبوع السابق")}><ChevronLeft className="pilot-dir" size={17} /></button>
+      <button type="button" onClick={() => p.onWeek(p.week - 1)} title={tx("Semaine précédente", "الأسبوع السابق")} aria-label={tx("Semaine précédente", "الأسبوع السابق")}><ChevronLeft className="pilot-dir" size={17} /></button>
       <strong aria-live="polite">{p.period}</strong>
-      <button type="button" onClick={() => p.onWeek(p.week + 1)} aria-label={tx("Semaine suivante", "الأسبوع التالي")}><ChevronRight className="pilot-dir" size={17} /></button>
+      <button type="button" onClick={() => p.onWeek(p.week + 1)} title={tx("Semaine suivante", "الأسبوع التالي")} aria-label={tx("Semaine suivante", "الأسبوع التالي")}><ChevronRight className="pilot-dir" size={17} /></button>
       <button type="button" onClick={() => p.onWeek(0)} disabled={p.week === 0 && selectedDay === 0}>{tx("Aujourd’hui", "اليوم")}</button>
     </div>
     <div className="mobile-week-days" role="group" aria-label={tx("Choisir un jour", "اختيار يوم")}>
@@ -209,8 +209,7 @@ export function MobileFleetPlanning(p: Props) {
               <button type="button" className="mobile-vehicle-summary" aria-label={`${row.vehicle} · ${row.plate} · ${accessiblePeriods}`} aria-expanded={openVehicle === row.id} onClick={() => setOpenVehicle(openVehicle === row.id ? undefined : row.id)}>
                 <span className="mobile-vehicle-title"><strong><bdi>{row.vehicle}</bdi></strong><MoroccanPlate plate={row.plate} size="sm" /></span>
                 <span className="mobile-vehicle-timeline" aria-label={segments.length ? segments.map(segment => `${p.segmentStatus(row, segment)} : ${p.range(segment)}`).join(" ; ") : tx("Aucune période affichée", "لا توجد فترة معروضة")}>
-                  <span className="mobile-timeline-days" aria-hidden="true">{keys.map((key, index) => <bdi key={key} data-selected={index === selectedDay || undefined} data-today={key === today || undefined}>{fmt.day.format(civilDate(key))}</bdi>)}</span>
-                  <span className="mobile-timeline-lanes" aria-hidden="true" style={{ gridTemplateRows: `repeat(${row.lanes}, 8px)` }}>
+                        <span className="mobile-timeline-lanes" aria-hidden="true" style={{ gridTemplateRows: `repeat(${row.lanes}, 8px)` }}>
                     {segments.map(segment => <span key={segment.id} className="mobile-timeline-bar" data-legend={ganttLegendKey(segment.tone)} data-start={segment.clippedStart || undefined} data-end={segment.clippedEnd || undefined}
                       style={{ gridColumn: `${segment.start + 1} / ${segment.end + 2}`, gridRow: segment.lane + 1 }} />)}
                   </span>

@@ -1,6 +1,6 @@
 /* Signature: a light workspace using the agency’s lime, ink and white palette. */
 html.signature:not(.dark) {
-  --signature-canvas: #f5f6f8;
+  --signature-canvas: var(--aurora-bg);
   --signature-paper: #fff;
   --signature-ink: #111318;
   --signature-muted: #626773;
@@ -134,7 +134,7 @@ html.signature:not(.dark) .dispatch-shell {
   --ds-selected: #eff7d9;
 }
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace {
-  --ds-canvas: #f5f6f8;
+  --ds-canvas: var(--signature-canvas);
   --ds-surface: #fff;
   --ds-raised: #fff;
   --ds-sunken: #f5f6f8;
@@ -145,15 +145,15 @@ html.signature:not(.dark) .dispatch-shell .dispatch-workspace {
   --ds-line-strong: #cbd0d8;
   --dispatch-line: #e1e4e9;
   --dispatch-tint: #f5f6f8;
-  --surface-canvas: #f5f6f8;
+  --surface-canvas: var(--signature-canvas);
   --surface-card: #fff;
   --surface-subtle: #f5f6f8;
-  background: #f5f6f8;
+  background: var(--signature-canvas);
 }
 
 /* Operational modules inherit the workspace palette, including mounted subviews. */
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace[data-active-tab]:not([data-active-tab="dashboard"]) {
-  --arc-tarmac: #f1f3f7;
+  --arc-tarmac: var(--signature-canvas);
   --signature-accent: #b9f227;
   --signature-accent-hover: #a8df1e;
   --dispatch-canvas: var(--arc-tarmac);
@@ -182,7 +182,7 @@ html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content]:w
 
 /* Canonical aliases also reach portaled sheets and shared primitives. */
 html.signature:not(.dark) {
-  --ds-canvas: #f5f6f8;
+  --ds-canvas: var(--signature-canvas);
   --ds-surface: #fff;
   --ds-raised: #fff;
   --ds-sunken: #f5f6f8;
@@ -215,8 +215,8 @@ html.signature:not(.dark) {
   --ring: #405600;
 }
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-filter,.dispatch-register-filters,.dispatch-register-controls,.register-result[data-slot=card],.reservation-record-card[data-slot=card],.tasrih-vehicle-card[data-slot=card],[data-sinistre-card],.module-record-card,.fleet-client-card[data-slot=card],.fleet-client-row,.fleet-vehicle-card[data-slot=card],.infraction-result[data-slot=card]) { background: var(--section-card-surface, #fff); border-color: #e1e4e9; }
-html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=dialog-footer] button.bg-ink { background: #c3ff2e; color: #111318; }
-html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=dialog-footer] button.bg-ink:hover { background: #b3e927; }
+html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=dialog-footer] button.bg-ink { background: var(--aurora-cta); color: #fff; }
+html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=dialog-footer] button.bg-ink:hover { background: var(--aurora-cta-hover); }
 
 /* Les surfaces de registre restent claires ; les couleurs de statut sont conservées. */
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is([data-slot=card]:not(.dispatch-metrics > [data-slot=card], .workspace-stats > [data-slot=card]),.module-record-card,[data-sinistre-card],.dispatch-register-controls) {

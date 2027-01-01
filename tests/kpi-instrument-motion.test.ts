@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { animateInstrument, interpolate, KPI_MOTION } from "@/components/cockpit/pilot/instrument-motion";
+import { animateInstrument, interpolate, kpiEase, KPI_MOTION } from "@/components/cockpit/pilot/instrument-motion";
 
 function clock(reduced = false) {
   const preference = Object.assign(new EventTarget(), { matches: reduced });
@@ -80,4 +80,26 @@ it("starts at the final state for reduced motion and preserves coordinated segme
     expect(values.every(value => value >= 0)).toBe(true);
     expect(values.reduce((sum, value) => sum + value)).toBeCloseTo(1);
   }
+});
+
+
+it("uses the requested easing without changing the final value", () => {
+  const c = clock();
+  const draw = vi.fn();
+  animateInstrument(680, 0, draw, kpiEase);
+  expect(draw).toHaveBeenLastCalledWith(0);
+  c.step(340);
+  expect(draw.mock.lastCall?.[0]).toBeGreaterThan(.8);
+  expect(draw.mock.lastCall?.[0]).toBeLessThan(1);
+  c.step(340);
+  expect(draw).toHaveBeenLastCalledWith(1);
+  expect(c.pending.size).toBe(0);
+});
+
+it("shows the final number immediately with reduced motion", () => {
+  const c = clock(true);
+  const draw = vi.fn();
+  animateInstrument(680, 0, draw, kpiEase);
+  expect(draw.mock.calls).toEqual([[1]]);
+  expect(c.pending.size).toBe(0);
 });
