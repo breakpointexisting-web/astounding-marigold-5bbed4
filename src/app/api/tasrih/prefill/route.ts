@@ -92,6 +92,7 @@ export async function GET(req: NextRequest) {
     })),
     settings,
     canEdit: canPreDeclaration(guard.user.role, "edit"),
+    canDeleteDraft: guard.user.role === "admin",
     canCreate: canPreDeclaration(guard.user.role, "create"),
     canChangeStatus: canPreDeclaration(guard.user.role, "changeStatus"),
   }, { headers: { "Cache-Control": "no-store" } });

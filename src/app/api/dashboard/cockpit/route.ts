@@ -10,6 +10,7 @@ import type {
 } from "@/lib/cockpit/dashboard-types";
 import { comparableDelta, formatMAD, lateLabel, occupancyRate, availabilityRate, returnSeverity } from "@/lib/cockpit/dashboard-cockpit";
 import { dashboardPeriod, daysDiff, parseDashboardPeriod, planningDays, todayWindow } from "@/lib/cockpit/dashboard-period";
+import { reservationRevenue } from "@/lib/cockpit/reservation-revenue";
 
 /* ============================================================
    GET /api/dashboard/cockpit?period=month|previous|week
@@ -94,17 +95,16 @@ export async function GET(req: NextRequest) {
       return null;
     }
   }
-  const sumTTC = (startDate: typeof current) => db.reservation.aggregate({
-    where: { status: { in: ["completed", "active", "confirmed"] }, startDate }, _sum: { totalTTC: true },
+  const paidReservations = (createdAt: typeof current) => db.reservation.findMany({
+    where: { paymentStatus: { in: ["paid", "partial"] }, createdAt },
+    select: { createdAt: true, paymentStatus: true, paidAmount: true, totalTTC: true },
   });
 
-  /* Les lectures « décoratives » (sparkline des revenus, ancienneté du
-     plus vieil impayé) sont placées en fin de `Promise.all` : leur échec
-     laisse simplement la ligne masquée, sans clé d'avertissement — elles
-     ne portent aucune valeur principale. */
+  /* Les montants et leur courbe utilisent les mêmes réservations. Les
+     lectures décoratives indépendantes sont placées en fin de Promise.all. */
   const [vehicles, planningVehicles, amount, comparison, activeCount, departureCount, returnCount, overdueCount,
     departureRows, returnRows, overdueRows, invoiceBalance, invoices, unbilledBalance, maintenance, infractions, claims,
-    searchVehicles, searchClients, searchReservations, revenueRows, overdueInvoices, missedRows] = await Promise.all([
+    searchVehicles, searchClients, searchReservations, overdueInvoices, missedRows, futureReturnRows] = await Promise.all([
     read(canVehicles, ["fleet", "kpis.occupancy", "kpis.available", "actions.document"], () => db.vehicle.findMany({
       select: { id: true, plate: true, brand: true, model: true, status: true, insuranceExpiry: true, technicalInspection: true, vignetteExpiry: true },
       orderBy: { plate: "asc" },
@@ -119,8 +119,8 @@ export async function GET(req: NextRequest) {
         },
       }, orderBy: { plate: "asc" },
     })),
-    read(canReservations, ["kpis.revenue"], () => sumTTC(current)),
-    read(canReservations, ["kpis.revenue.delta"], () => sumTTC(reference)),
+    read(canReservations, ["kpis.revenue"], () => paidReservations(current)),
+    read(canReservations, ["kpis.revenue.delta"], () => paidReservations(reference)),
     read(canReservations, ["kpis.active"], () => db.reservation.count({ where: { status: "active" } })),
     read(canReservations, ["todayCounts.departures"], () => db.reservation.count({ where: departuresDue })),
     read(canReservations, ["todayCounts.returns"], () => db.reservation.count({ where: returnsDue })),
@@ -154,23 +154,18 @@ export async function GET(req: NextRequest) {
       orderBy: { scheduledDate: "asc" }, take: 4,
     })),
     read(can("infractions"), ["actions.infraction"], () => db.infraction.findMany({
-      where: { status: { notIn: ["CLOSED", "CANCELLED", "PAID"] } },
+      where: { deletedAt: null, status: { notIn: ["CLOSED", "CANCELLED", "PAID"] } },
       select: { id: true, reference: true, amount: true, amountPaid: true, offenseDate: true, ...(canVehicles && { vehicle: { select: { plate: true } } }) },
       orderBy: { offenseDate: "asc" }, take: 4,
     })),
     read(can("sinistres") && Boolean(agency?.trim()), ["actions.claim"], () => db.sinistre.findMany({
-      where: { agencyId: agency, statut: { in: ["brouillon", "declare_assureur"] } },
-      select: { id: true, reference: true, statut: true, dateHeure: true, montantEstime: true, ...(canVehicles && { vehicle: { select: { brand: true, model: true } } }) },
+      where: { agencyId: agency, deletedAt: null, statut: { in: ["brouillon", "declare_assureur"] } },
+      select: { id: true, reference: true, statut: true, dateHeure: true, montantEstime: true, ...(canVehicles && { vehicle: { select: { brand: true, model: true, plate: true } } }) },
       orderBy: { dateHeure: "asc" }, take: 3,
     })),
     read(canVehicles, ["searchIndex"], () => db.vehicle.findMany({ select: { id: true, plate: true, brand: true, model: true, mileage: true }, take: 40 })),
     read(canClients, ["searchIndex"], () => db.client.findMany({ select: { id: true, firstName: true, lastName: true, companyName: true, phone: true }, take: 40 })),
     read(canReservations, ["searchIndex"], () => db.reservation.findMany({ select: { id: true, reference: true, startDate: true, endDate: true }, orderBy: { createdAt: "desc" }, take: 20 })),
-    read(canReservations, [], () => db.reservation.findMany({
-      // Même filtre que le montant TTC : un point par jour de la fenêtre.
-      where: { status: { in: ["completed", "active", "confirmed"] }, startDate: current },
-      select: { startDate: true, totalTTC: true },
-    })),
     read(canInvoices, ["kpis.overdueInvoices"], () => db.invoice.aggregate({
       where: overdueInvoicesDue, _sum: { totalTTC: true, paidAmount: true }, _count: true,
     })),
@@ -180,6 +175,11 @@ export async function GET(req: NextRequest) {
         ...(canVehicles && { vehicle: { select: { brand: true, model: true, plate: true } } }),
       },
       orderBy: [{ startDate: "asc" }, { id: "asc" }], take: 8,
+    })),
+    read(canMovements, [], () => db.reservation.findMany({
+      where: { status: "active", endDate: { gte: today.lt } },
+      select: { ...movementSelect, endDate: true, reference: true },
+      orderBy: [{ endDate: "asc" }, { id: "asc" }], take: 1,
     })),
   ]);
 
@@ -195,22 +195,22 @@ export async function GET(req: NextRequest) {
 
   /* ---------------- Revenus — fenêtre pilotée par `?period=` ---------------- */
   if (amount !== null) {
-    const value = amount._sum.totalTTC ?? 0;
-    // Série journalière du montant TTC sur la fenêtre courante (zéros
-    // inclus) : elle somme exactement au KPI affiché.
+    const value = amount.reduce((sum, row) => sum + reservationRevenue(row), 0);
+    const previous = comparison?.reduce((sum, row) => sum + reservationRevenue(row), 0);
+    // Le total et la série proviennent du même ensemble de dossiers.
     const span = daysDiff(current.gte, new Date(current.lt.getTime() - 1)) + 1;
-    const days = revenueRows !== null && span >= 2 ? Array.from({ length: Math.min(span, 40) }, () => 0) : null;
-    for (const row of revenueRows ?? []) {
-      const index = daysDiff(current.gte, row.startDate);
-      if (days && index >= 0 && index < days.length) days[index] += row.totalTTC;
+    const days = span >= 2 ? Array.from({ length: Math.min(span, 40) }, () => 0) : null;
+    for (const row of amount) {
+      const index = daysDiff(current.gte, row.createdAt);
+      if (days && index >= 0 && index < days.length) days[index] += reservationRevenue(row);
     }
     kpis.push({
-      id: "revenue", label: FR_AR("Montant des réservations TTC", "مبلغ الحجوزات شامل الضريبة"), value, format: "mad",
-      delta: comparison ? comparableDelta(value, comparison._sum.totalTTC ?? 0) ?? undefined : undefined,
+      id: "revenue", label: FR_AR("Montant encaissé des réservations", "المبلغ المحصل من الحجوزات"), value, format: "mad",
+      delta: previous != null ? comparableDelta(value, previous) ?? undefined : undefined,
       deltaUnit: "pct", compareLabel: comparison ? compareLabel : undefined,
-      spark: days, foot: FR_AR("Par date de départ · hors encaissements", "حسب تاريخ المغادرة · لا يمثل التحصيل"),
-      prevTotal: comparison?._sum.totalTTC ?? undefined,
-      shortLabel: FR_AR("Réservations TTC", "الحجوزات شاملة الضريبة"),
+      spark: days, reservationCount: amount.length, foot: FR_AR("Par date de création · selon le statut actuel", "حسب تاريخ الإنشاء · وفق حالة الدفع الحالية"),
+      prevTotal: previous,
+      shortLabel: FR_AR("Réservations encaissées", "الحجوزات المحصلة"),
     });
   }
 
@@ -312,7 +312,7 @@ export async function GET(req: NextRequest) {
         : balance > 0 ? { tone: "warning", label: FR_AR("À encaisser", "للتحصيل") } : { tone: "info", label: FR_AR("À signer", "للتوقيع") },
     };
   });
-  const returns: MovementRow[] = [...(returnRows ?? []), ...(overdueRows ?? [])].map((r) => {
+  const returnRow = (r: (NonNullable<typeof returnRows>)[number]): MovementRow => {
     const offsetDays = daysDiff(now, r.endDate);
     return {
       id: r.id, reference: r.reference, kind: "return", at: r.endDate.toISOString(), plate: r.vehicle.plate, vehicle: `${r.vehicle.brand} ${r.vehicle.model}`,
@@ -320,7 +320,9 @@ export async function GET(req: NextRequest) {
       offsetDays, lateLabel: lateLabel(-offsetDays), status: offsetDays < 0
         ? { tone: "danger", label: FR_AR("En retard", "متأخر") } : { tone: "warning", label: FR_AR("Retour attendu", "عودة منتظرة") },
     };
-  });
+  };
+  const returns: MovementRow[] = [...(returnRows ?? []), ...(overdueRows ?? [])].map(returnRow);
+  const nextReturn = futureReturnRows?.[0] ? returnRow(futureReturnRows[0]) : undefined;
 
   /* ---------------- Centre d'action ---------------- */
   const actions: ActionItemData[] = [];
@@ -360,6 +362,7 @@ export async function GET(req: NextRequest) {
     actions.push({
       id: `claim-${claim.id}`, kind: "claim", severity: "medium",
       title: claim.vehicle ? `${claim.reference} · ${claim.vehicle.brand} ${claim.vehicle.model}` : claim.reference,
+      ...(claim.vehicle?.plate ? { vehiclePlate: claim.vehicle.plate } : {}),
       detail: claim.statut === "brouillon" ? FR_AR("Dossier en brouillon", "مسودة ملف") : FR_AR("Déclaré à l’assureur", "تم التصريح لشركة التأمين"),
       amount: Number(claim.montantEstime) || 0, ageDays: ageOf(claim.dateHeure), actionLabel: FR_AR("Voir les sinistres", "عرض الحوادث"),
       action: "open", target: "sinistres",
@@ -410,6 +413,7 @@ export async function GET(req: NextRequest) {
   const snapshot: DashboardSnapshot = {
     source: "live", user: { firstName, fullName, role, agency: agency?.trim() || "—" }, now: now.toISOString(),
     kpis, actions, fleet, planning: { days: planningDays(now), rows: planningRows }, movements: { departures, returns },
+    ...(nextReturn && { nextReturn }),
     todayCounts: { departures: departureCount, returns: returnCount }, notices: [], searchIndex, period,
     ...(unbilledReservations && { unbilledReservations }),
     ...(overdueInvoices && { overdueInvoices: {

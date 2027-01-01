@@ -5,6 +5,7 @@ export type CollectionFilter = "outstanding" | "overdue";
 
 export function receivablesWhere(invoice: Pick<PrismaClient["invoice"], "fields">, scope: CollectionFilter, now: Date) {
   return {
+    deletedAt: null,
     paymentStatus: { in: ["unpaid", "partial"] },
     status: { not: "cancelled" },
     totalTTC: { gt: invoice.fields.paidAmount },

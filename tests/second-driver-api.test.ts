@@ -94,6 +94,10 @@ beforeEach(() => {
     vehicleId: "veh-1",
     clientId: "cli-1",
     status: "confirmed",
+    paymentStatus: "unpaid",
+    paidAmount: 0,
+    totalTTC: 900,
+    updatedAt: new Date("2026-10-01T12:00:00Z"),
     startDate: new Date("2026-11-01T09:00:00.000Z"),
     endDate: new Date("2026-11-04T09:00:00.000Z"),
     secondDriver: null,
@@ -106,6 +110,26 @@ beforeEach(() => {
 });
 
 describe("réservation sans secondDriver — ancien site", () => {
+  it("enregistre le prix TTC calculé quand le paiement intégral est confirmé à la création", async () => {
+    const res = await POST(request(body({ paymentStatus: "paid" })));
+    expect(res.status).toBe(201);
+    expect(mocks.reservationCreate.mock.calls[0][0].data).toMatchObject({ paymentStatus: "paid", totalTTC: 900, paidAmount: 900 });
+  });
+
+  it("conserve un montant explicite et ne suppose pas de paiement pour un dossier impayé", async () => {
+    await POST(request(body({ paymentStatus: "partial", paidAmount: 300 })));
+    expect(mocks.reservationCreate.mock.calls[0][0].data).toMatchObject({ paymentStatus: "partial", paidAmount: 300 });
+    await POST(request(body()));
+    expect(mocks.reservationCreate.mock.calls[1][0].data).toMatchObject({ paymentStatus: "unpaid", paidAmount: 0 });
+  });
+
+  it("refuse un montant partiel manquant ou égal au total", async () => {
+    expect((await POST(request(body({ paymentStatus: "partial" })))).status).toBe(400);
+    expect((await POST(request(body({ paymentStatus: "partial", paidAmount: 900 })))).status).toBe(400);
+    expect((await POST(request(body({ paymentStatus: "partial", paidAmount: "1e2" })))).status).toBe(400);
+    expect((await POST(request(body({ paymentStatus: "partial", paidAmount: "300.5" })))).status).toBe(400);
+    expect(mocks.reservationCreate).not.toHaveBeenCalled();
+  });
   it("rejects a reservation if another booking appeared after the availability search", async () => {
     mocks.reservationFindFirst.mockResolvedValueOnce({ id: "conflicting-booking" });
     const res = await POST(request(body()));
@@ -207,6 +231,67 @@ describe("PUT /api/reservations/[id] — option facultative", () => {
     expect(mocks.reservationUpdate.mock.calls[0][0].data).not.toHaveProperty(
       "secondDriver"
     );
+  });
+
+  it("enregistre le solde complet lors de la confirmation d’un dossier partiellement payé", async () => {
+    mocks.reservationFindUnique.mockResolvedValueOnce({ id: "res-1", paymentStatus: "partial", paidAmount: 300, totalTTC: 900 });
+    const res = await PUT(request({ paymentStatus: "paid" }), params);
+    expect(res.status).toBe(200);
+    expect(mocks.reservationUpdate.mock.calls[0][0].data).toMatchObject({ paymentStatus: "paid", paidAmount: 900 });
+    expect(mocks.reservationUpdate.mock.calls[0][0].where).toEqual({ id: "res-1", paymentStatus: "partial", paidAmount: 300, totalTTC: 900 });
+  });
+
+  it("ne réduit pas un montant déjà encaissé supérieur au prix", async () => {
+    mocks.reservationFindUnique.mockResolvedValueOnce({ id: "res-1", paymentStatus: "partial", paidAmount: 950, totalTTC: 900 });
+    const res = await PUT(request({ paymentStatus: "paid" }), params);
+    expect(res.status).toBe(200);
+    expect(mocks.reservationUpdate.mock.calls[0][0].data.paidAmount).toBe(950);
+  });
+
+  it("refuse une confirmation si le montant a changé en parallèle", async () => {
+    mocks.reservationUpdate.mockRejectedValueOnce(new Prisma.PrismaClientKnownRequestError("concurrent update", { code: "P2025", clientVersion: "test" }));
+    const res = await PUT(request({ paymentStatus: "paid" }), params);
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toContain("Actualisez la fiche");
+    expect(mocks.vehicleUpdate).not.toHaveBeenCalled();
+  });
+
+  it("ne crée pas de paiement lors d’une modification d’une fiche déjà marquée payée", async () => {
+    mocks.reservationFindUnique.mockResolvedValueOnce({ id: "res-1", paymentStatus: "paid", paidAmount: 0, totalTTC: 900 });
+    await PUT(request({ paymentStatus: "paid" }), params);
+    expect(mocks.reservationUpdate.mock.calls[0][0].data).not.toHaveProperty("paidAmount");
+  });
+
+  it("permet une confirmation explicite d’une ancienne fiche marquée payée sans montant encaissé", async () => {
+    mocks.reservationFindUnique.mockResolvedValueOnce({ id: "res-1", paymentStatus: "paid", paidAmount: 0, totalTTC: 900 });
+    const res = await PUT(request({ paymentStatus: "paid", confirmPayment: true }), params);
+    expect(res.status).toBe(200);
+    expect(mocks.reservationUpdate.mock.calls[0][0].data).toMatchObject({ paymentStatus: "paid", paidAmount: 900 });
+    expect(mocks.reservationUpdate.mock.calls[0][0].where).toEqual({ id: "res-1", paymentStatus: "paid", paidAmount: 0, totalTTC: 900 });
+  });
+
+  it("refuse une déclaration partielle incohérente", async () => {
+    const res = await PUT(request({ paymentStatus: "partial", paidAmount: 1000 }), params);
+    expect(res.status).toBe(400);
+    expect((await PUT(request({ paymentStatus: "partial", paidAmount: "1e2" }), params)).status).toBe(400);
+    expect(mocks.reservationUpdate).not.toHaveBeenCalled();
+  });
+
+  it("refuse une fiche périmée avant de modifier un paiement", async () => {
+    const res = await PUT(request({ paymentStatus: "partial", paidAmount: 300, expectedUpdatedAt: "2026-09-01T12:00:00Z" }), params);
+    expect(res.status).toBe(409);
+    expect(mocks.reservationUpdate).not.toHaveBeenCalled();
+  });
+
+  it("protège aussi un montant partiel contre une modification simultanée", async () => {
+    const res = await PUT(request({ paymentStatus: "partial", paidAmount: 300, expectedUpdatedAt: "2026-10-01T12:00:00Z" }), params);
+    expect(res.status).toBe(200);
+    expect(mocks.reservationUpdate.mock.calls[0][0].where).toEqual({ id: "res-1", paymentStatus: "unpaid", paidAmount: 0, totalTTC: 900, updatedAt: new Date("2026-10-01T12:00:00Z") });
+  });
+
+  it("conserve le montant explicitement fourni lors d’une modification", async () => {
+    await PUT(request({ paymentStatus: "partial", paidAmount: 300 }), params);
+    expect(mocks.reservationUpdate.mock.calls[0][0].data).toMatchObject({ paymentStatus: "partial", paidAmount: 300 });
   });
 
   it("valide et remplace le deuxième conducteur", async () => {

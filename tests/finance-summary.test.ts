@@ -41,7 +41,7 @@ describe("dashboard financial analysis", () => {
     expect(html).toContain("2 déc.");
     expect(html).toContain(`+${formatMAD(300)}`);
     expect(html).toContain("+25\u00a0%");
-    expect(html).toContain("hors encaissements");
+    expect(html).toContain("selon le statut actuel");
   });
 
   it("shows a negative change with a real reference and no percentage when the reference is zero", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DISPATCH_FILTERS, isLateDispatchDeparture, isLateDispatchReturn, matchesDispatchFilters, rentalProgress, reservationBalance } from "@/lib/reservation-dispatch";
+import { DEFAULT_DISPATCH_FILTERS, isLateDispatchDeparture, isLateDispatchReturn, matchesDispatchFilters, mobileReservationGroup, rentalProgress, reservationBalance } from "@/lib/reservation-dispatch";
 
 const active = {
   status: "active",
@@ -43,5 +43,29 @@ describe("reservation dispatch data", () => {
     expect(reservationBalance(2400, 600)).toBe(1800);
     expect(reservationBalance(2400, 2500)).toBe(0);
     expect(reservationBalance(2400, NaN)).toBeNull();
+  });
+});
+
+describe("mobile reservation groups", () => {
+  const now = new Date("2026-08-11T10:00:00+01:00");
+  const future = { startDate: "2027-10-04T09:00:00Z", endDate: "2027-10-07T10:00:00Z" };
+
+  it("puts a missed pending or confirmed departure in late, even today", () => {
+    for (const status of ["pending", "confirmed"]) {
+      expect(mobileReservationGroup({ ...future, startDate: "2026-08-11T08:59:00Z", status }, now)).toBe("late");
+      expect(mobileReservationGroup({ ...future, startDate: "2026-08-11T09:00:00Z", status }, now)).toBe("today");
+    }
+  });
+
+  it("checks the actual handover before putting a future reservation in active", () => {
+    expect(mobileReservationGroup({ ...future, status: "active" }, now)).toBe("upcoming");
+    expect(mobileReservationGroup({ ...future, status: "active", actualStartDate: "2026-08-10T09:00:00Z" }, now)).toBe("active");
+  });
+
+  it("prioritizes late returns, then today's movements, over ongoing rentals", () => {
+    expect(mobileReservationGroup(active, now)).toBe("late");
+    expect(mobileReservationGroup({ ...active, endDate: "2026-08-11T08:00:00Z" }, now)).toBe("today");
+    expect(mobileReservationGroup({ ...active, endDate: "2026-08-12T08:00:00Z" }, now)).toBe("active");
+    expect(mobileReservationGroup({ ...active, status: "completed" }, now)).toBe("history");
   });
 });

@@ -78,6 +78,7 @@ export async function GET(req: NextRequest) {
     }),
     db.invoice.findMany({
       where: {
+        deletedAt: null,
         OR: [
           { number: match },
           { clientName: match },

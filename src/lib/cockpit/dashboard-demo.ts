@@ -206,7 +206,7 @@ function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, emp
   return [
     {
       id: "revenue",
-      label: FR_AR("Montant des réservations TTC", "مبلغ الحجوزات شامل الضريبة"),
+      label: FR_AR("Montant encaissé des réservations", "المبلغ المحصل من الحجوزات"),
       value,
       format: "mad",
       prevTotal,
@@ -215,7 +215,7 @@ function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, emp
       compareLabel: windows.compareLabel,
       spark,
       prevSpark,
-      foot: FR_AR("Par date de départ · hors encaissements", "حسب تاريخ المغادرة، وليس المبالغ المحصّلة"),
+      foot: FR_AR("Par date de création · selon le statut actuel", "حسب تاريخ الإنشاء · وفق حالة الدفع الحالية"),
     },
     {
       id: "occupancy",
@@ -299,7 +299,8 @@ function actions(): ActionItemData[] {
       id: "claim-sin-0003",
       kind: "claim",
       severity: "high",
-      title: "SIN-2026-0003 · Hyundai i10",
+      title: `SIN-2026-0003 · ${name(vehicleById("v04"))}`,
+      vehiclePlate: vehicleById("v04").plate,
       detail: FR_AR("Dossier en brouillon", "مسودة ملف"),
       amount: 6_500,
       ageDays: 6,

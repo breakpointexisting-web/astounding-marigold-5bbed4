@@ -1,5 +1,7 @@
 "use client";
 
+import { DossierTrash } from "@/components/shared/dossier-trash";
+
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -289,7 +291,10 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
     </button>
   );
   const headerSubtitle = tx("Dossiers de la flotte, déclarations et paiements", "ملفات الأسطول والتصريحات والمدفوعات");
-  const headerActions = canCreate ? <Button onClick={() => { captureFormTrigger(); setShowForm(true); }} className="w-full sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> {trUi("ui.nouvelle_infraction")}</Button> : undefined;
+  const headerActions = <div className="flex flex-wrap gap-2">
+    {role === "admin" && <DossierTrash module="infractions" onRestored={() => { void loadData(); void loadSummary(); }} />}
+    {canCreate && <Button onClick={() => { captureFormTrigger(); setShowForm(true); }} variant="brand"><AppIcon name="add" size="sm" /> {trUi("ui.nouvelle_infraction")}</Button>}
+  </div>;
 
   return (
     <PageShell

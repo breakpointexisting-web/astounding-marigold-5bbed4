@@ -548,6 +548,8 @@ export default function DemoPage() {
   const [ready, setReady] = useState(false);
   const [fleetDestination, setFleetDestination] = useState<Extract<CockpitDestination, { kind: "fleet-status" }>>();
   const [tab, setTab] = useState<CockpitTab>("vehicles");
+  const [vehicleCreateIntent, setVehicleCreateIntent] = useState<{ nonce: number } | null>(null);
+  const [fleetRentalId, setFleetRentalId] = useState<string>();
   const [fleetReservationIntent, setFleetReservationIntent] = useState<{ vehicleId: string; nonce: number } | null>(null);
   const [createIntent, setCreateIntent] = useState<{ nonce: number } | null>(null);
   const [search, setSearch] = useState<{ tab: CockpitTab; query: string; nonce: number } | null>(null);
@@ -599,14 +601,15 @@ export default function DemoPage() {
   return (
     <>
       <CockpitApp snapshot={snapshot} activeTab={tab} visibleTabs={TABS} loading={!ready}
-        onNavigateModule={(next, destination) => { setSearch(null); setFleetDestination(destination?.kind === "fleet-status" ? destination : undefined); setTab(next); }}
+        onNavigateModule={(next, destination) => { setFleetRentalId(undefined); setSearch(null); setFleetDestination(destination?.kind === "fleet-status" ? destination : undefined); setTab(next); }}
         onSearchSelect={entry => {
           setFleetDestination(undefined);
           const destination = SEARCH_DESTINATION[entry.kind];
           setSearch({ tab: destination, query: entry.kind === "reservation" ? entry.label : entry.plate ?? entry.label, nonce: Date.now() });
           setTab(destination);
         }}
-        onCreateReservation={() => { setSearch(null); setCreateIntent({ nonce: Date.now() }); setTab("reservations"); }}
+        onCreateVehicle={() => { setSearch(null); setVehicleCreateIntent({ nonce: Date.now() }); setTab("vehicles"); }}
+        onCreateReservation={() => { setFleetRentalId(undefined); setSearch(null); setCreateIntent({ nonce: Date.now() }); setTab("reservations"); }}
         onSignOut={() => toast.info("Déconnexion simulée", { description: "Aperçu de conception : aucune session réelle." })}
         userMenu={ready ? ({ placement, compact, onRequestSignOut }) => (
           <UserMenu user={DEMO_USER} placement={placement} compact={compact} onRequestSignOut={onRequestSignOut} />
@@ -614,10 +617,10 @@ export default function DemoPage() {
       >
         {ready && <>
           {tab === "calendar" && <CalendarView />}
-          {tab === "vehicles" && <FleetManagementView initialStatus={fleetDestination?.status} initialSearch={currentSearch} onCreateReservation={vehicleId => {
-            setSearch(null); setFleetReservationIntent({ vehicleId, nonce: Date.now() }); setTab("reservations");
+          {tab === "vehicles" && <FleetManagementView createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} onOpenReservation={id => { setSearch(null); setFleetRentalId(id); setTab("reservations"); }} initialStatus={fleetDestination?.status} initialSearch={currentSearch} onCreateReservation={vehicleId => {
+            setFleetRentalId(undefined); setSearch(null); setFleetReservationIntent({ vehicleId, nonce: Date.now() }); setTab("reservations");
           }} />}
-          {tab === "reservations" && <ReservationsView initialSearch={currentSearch} createForVehicle={fleetReservationIntent}
+          {tab === "reservations" && <ReservationsView initialReservationId={fleetRentalId} initialSearch={currentSearch} createForVehicle={fleetReservationIntent}
             onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={createIntent}
             onCreateFormIntentHandled={() => setCreateIntent(null)} />}
           {tab === "clients" && <ClientsView initialSearch={currentSearch} />}

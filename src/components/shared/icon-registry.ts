@@ -49,6 +49,7 @@ export const ICON_REGISTRY = {
   maintenance: Wrench,
   infraction: Gavel,
   tasrih: ShieldAlert,
+  "tasrih-menu": FileCheck2,
   claims: ShieldAlert,
   settings: Settings,
   audit: History,

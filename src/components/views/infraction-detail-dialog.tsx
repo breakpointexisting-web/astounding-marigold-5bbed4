@@ -1,5 +1,7 @@
 "use client";
 
+import { TrashDossierButton } from "@/components/shared/dossier-trash";
+
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback } from "react";
@@ -54,6 +56,7 @@ interface InfractionDetail {
   id: string;
   reference: string;
   status: string;
+  deletedAt?: string | null;
   type: string;
   description?: string | null;
   offenseDate: string;
@@ -701,11 +704,14 @@ export function InfractionDetailDialog({
                 ))}
               </div>
             )}
-            <Button variant="ghost" size="sm" className="ms-auto" onClick={onClose}>
-              {trUi("common.close")}
-            </Button>
           </div>
         )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
+          {role === "admin" && !data.deletedAt && <TrashDossierButton module="infractions" id={data.id}
+            onMoved={() => { onClose(); onChanged(); }} />}
+          <Button variant="ghost" size="sm" className="ms-auto" onClick={onClose}>{trUi("common.close")}</Button>
+        </div>
 
         {/* Sous-dialogues */}
         {showDeclare && (

@@ -20,10 +20,10 @@ function StudioPhoto() {
   return <div ref={stage} className="shift-vehicle" aria-hidden="true" />;
 }
 
-export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, canViewFleet = true, onMovement, attention}: {
+export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, canViewFleet = true, onMovement, attention, mobileReturn}: {
   snapshot: DashboardSnapshot; lang: Locale; onNew?: () => void; onRefresh?: () => void; pending?: boolean; stale?: boolean;
   loading?: boolean; error?: boolean; showMovements?: boolean; canViewFleet?: boolean; onMovement?: (movement: Movement) => void;
-  attention?: ReactNode;
+  attention?: ReactNode; mobileReturn?: ReactNode;
 }) {
   const now = new Date(snapshot.now), fr = lang === "fr";
   const availability = canViewFleet && !loading && !error && !stale && !snapshot.warnings?.includes("fleet")
@@ -67,6 +67,7 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
         </div>
       </div>
       <StudioPhoto />
+      {mobileReturn}
     </div>
     {attention}
   </header>;

@@ -1,5 +1,6 @@
 "use client";
 
+import "./reservations-mobile.css";
 import { WorkspaceCommandBar, WorkspaceMetricStrip, WorkspacePageHeader, WorkspaceSearch } from "@/components/shared/workspace-register";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
@@ -7,6 +8,7 @@ import {
   CalendarDays,
   CalendarRange,
   CarFront,
+  Clock3,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -79,7 +81,7 @@ import { alerteDepartDejaPasse, champsDatesReservation, datesDepuisDisponibilite
 import { parseAvailabilityWindow, type AvailabilityDates, type AvailabilityResult } from "@/lib/rental-availability";
 import { dateDuJourMaroc, FUSEAU_MAROC } from "@/lib/date-maroc";
 import { toWhatsAppPhone } from "@/lib/phone";
-import { DEFAULT_DISPATCH_FILTERS, isLateDispatchDeparture, isLateDispatchReturn, matchesDispatchFilters, rentalProgress, reservationBalance } from "@/lib/reservation-dispatch";
+import { DEFAULT_DISPATCH_FILTERS, isLateDispatchDeparture, isLateDispatchReturn, matchesDispatchFilters, mobileReservationGroup, rentalProgress, reservationBalance, type MobileReservationGroup } from "@/lib/reservation-dispatch";
 import {
   displaySecondDriverName,
   parseStoredSecondDriver,
@@ -183,8 +185,6 @@ const STATUS_VISUALS: Record<string, {
   label: string;
   dot: string;
   calendar: string;
-  groupText: string;
-  groupCount: string;
 }> = {
   // Aplats = aplats canoniques (tokens `ck-*`) + `text-on-{famille}` ;
   // textes et lavis = tokens sémantiques (thème clair/sombre natif).
@@ -195,43 +195,31 @@ const STATUS_VISUALS: Record<string, {
     label: "En attente",
     dot: "bg-ck-warning",
     calendar: "border-ck-warning-line bg-ck-warning-soft text-ck-warning hover:bg-ck-warning-soft",
-    groupText: "text-ck-warning",
-    groupCount: "bg-ck-warning-soft text-ck-warning",
   },
   confirmed: {
     label: "Confirmée",
     dot: "bg-ck-reserved",
     calendar: "border-ck-reserved-line bg-ck-reserved-soft text-ck-reserved hover:bg-ck-reserved-soft",
-    groupText: "text-ck-reserved",
-    groupCount: "bg-ck-reserved-soft text-ck-reserved",
   },
   active: {
     label: "En cours",
     dot: "bg-ck-info",
     calendar: "border-ck-info-line bg-ck-info-soft text-ck-info hover:bg-ck-info-soft",
-    groupText: "text-ck-info",
-    groupCount: "bg-ck-info-soft text-ck-info",
   },
   completed: {
     label: "Terminée",
     dot: "bg-ck-success",
     calendar: "border-ck-line/60 bg-ck-hover text-ck-ink hover:bg-ck-hover",
-    groupText: "text-ck-muted",
-    groupCount: "border border-ck-line bg-ck-raised text-ck-muted",
   },
   cancelled: {
     label: "Annulée",
     dot: "bg-ck-muted",
     calendar: "border-ck-line/60 bg-ck-hover text-ck-ink hover:bg-ck-hover",
-    groupText: "text-ck-muted",
-    groupCount: "border border-ck-line bg-ck-raised text-ck-muted",
   },
   no_show: {
     label: "Absent",
     dot: "bg-ck-danger",
     calendar: "border-ck-danger-line bg-ck-danger-soft text-ck-danger hover:bg-ck-danger-soft",
-    groupText: "text-ck-danger",
-    groupCount: "bg-ck-danger-soft text-ck-danger",
   },
 };
 
@@ -379,10 +367,10 @@ function dispatchPhoneLabel(raw: string) {
   return `+212 ${normalized[3]} ${normalized.slice(4).match(/\d{2}/g)?.join(" ")}`;
 }
 
-function DispatchStatus({ reservation: r, now }: { reservation: Reservation; now: Date }) {
-  const { t } = useI18n();
-  const lateReturn = isLateDispatchReturn(r, now);
-  const lateDeparture = isLateDispatchDeparture(r, now);
+function DispatchStatus({ reservation: r, now, mobileGroup }: { reservation: Reservation; now: Date; mobileGroup?: MobileReservationGroup }) {
+  const { t, lang } = useI18n();
+  const lateReturn = (mobileGroup === undefined || mobileGroup === "late") && isLateDispatchReturn(r, now);
+  const lateDeparture = isLateDispatchDeparture(r, now) || (mobileGroup === "late" && r.status === "pending");
   const late = lateReturn || lateDeparture;
   const labels: Record<string, string> = {
     pending: "dispatch.reservations.to_confirm",
@@ -390,7 +378,8 @@ function DispatchStatus({ reservation: r, now }: { reservation: Reservation; now
     active: "rstatus.active",
     completed: "rstatus.completed",
   };
-  const label = late ? t(lateReturn ? "dispatch.reservations.late" : "dispatch.reservations.late_departure") : labels[r.status] ? t(labels[r.status]) : RESERVATION_STATUS[r.status as keyof typeof RESERVATION_STATUS] ? t(`rstatus.${r.status}`) : r.status;
+  const futureActive = r.status === "active" && mobileGroup !== undefined && Date.parse(r.actualStartDate || r.startDate) > +now;
+  const label = futureActive ? (lang === "ar" ? "مغادرة مجدولة" : "Départ prévu") : late ? t(lateReturn ? "dispatch.reservations.late" : "dispatch.reservations.late_departure") : labels[r.status] ? t(labels[r.status]) : RESERVATION_STATUS[r.status as keyof typeof RESERVATION_STATUS] ? t(`rstatus.${r.status}`) : r.status;
   return <span className="rental-dispatch-status" data-tone={late ? "late" : r.status}>
     {late ? <TriangleAlert aria-hidden="true" size={13} /> : <i aria-hidden="true" />}{label}
   </span>;
@@ -416,7 +405,7 @@ function ReservationDispatchMenu({ reservation: r, onOpen, onStatusChange, onEdi
   const dial = toWhatsAppPhone(r.client.phone);
   return <DropdownMenu modal={false}>
     <DropdownMenuTrigger asChild>
-      <Button type="button" variant="ghost" size="icon" className="rental-dispatch-menu-trigger"
+      <Button type="button" variant={showContact ? "ghost" : "outline"} size="icon" className="rental-dispatch-menu-trigger"
         aria-label={t("reservations.more").replace("{reference}", `\u2068${r.reference}\u2069`)}>
         <MoreHorizontal aria-hidden="true" />
       </Button>
@@ -502,43 +491,52 @@ function ReservationTable({ reservations, loading, sortBy, onSort, onOpen, onSta
   );
 }
 
-function MobileReservationCard({ reservation: r, onOpen, onStatusChange, onEdit, now }: {
+function MobileReservationCard({ reservation: r, onOpen, onMovement, onStatusChange, onEdit, now, group }: {
   reservation: Reservation;
   onOpen: () => void;
+  onMovement: () => void;
   onStatusChange: (r: Reservation, status: string) => void;
   onEdit: () => void;
   now: Date;
+  group: MobileReservationGroup;
 }) {
   const { t, lang } = useI18n();
   const dial = toWhatsAppPhone(r.client.phone);
-  return <Card className="reservation-record-card rental-ticket" data-late={isLateDispatchReturn(r, now) || isLateDispatchDeparture(r, now) || undefined}>
+  const year = dateDuJourMaroc(now).slice(0, 4);
+  const dateLabel = (value: string) => {
+    const date = new Date(value);
+    return dispatchDate(value, lang, Number.isFinite(+date) && dateDuJourMaroc(date).slice(0, 4) === year);
+  };
+  const movement = r.status === "confirmed" ? "ui.depart"
+    : r.status === "active" && Date.parse(r.actualStartDate || r.startDate) <= +now ? "ui.retour" : null;
+  return <article className="reservation-mobile-card">
     <button type="button" className="rental-ticket-open" onClick={onOpen}
-      aria-label={t("reservations.open").replace("{reference}", `\u2068${r.reference}\u2069`)} />
+      aria-label={t("reservations.open").replace("{reference}", `⁨${r.reference}⁩`)} />
     <div className="rental-ticket-content">
-      <span className="reservation-record-identity">
+      <div className="reservation-record-identity">
         <span className="reservation-record-photo"><VehicleImage vehicle={r.vehicle} alt="" className="h-full w-full object-contain" /></span>
         <span className="min-w-0">
-          <strong><bdi>{r.vehicle.brand} {r.vehicle.model}</bdi></strong>
+          <strong className="reservation-mobile-vehicle"><bdi>{r.vehicle.brand} {r.vehicle.model}</bdi></strong>
           <PlateBadge plate={r.vehicle.plate} compact className="mt-0.5" />
         </span>
-        <DispatchStatus reservation={r} now={now} />
-      </span>
-      <div className="rental-ticket-meta">
-        <span className="rental-ticket-client">
-          <bdi>{clientName(r)}</bdi><bdi dir="ltr" className="workspace-record-id">{r.reference}</bdi>
-        </span>
+        <DispatchStatus reservation={r} now={now} mobileGroup={group} />
+      </div>
+      <div className="reservation-mobile-client"><strong><bdi>{clientName(r)}</bdi></strong> · <bdi>{r.reference}</bdi></div>
+      <div className="reservation-mobile-period">
+        <time dateTime={r.startDate}><bdi>{dateLabel(r.startDate)} {dispatchTime(r.startDate)}</bdi></time>
+        <span aria-hidden="true" className="rtl:rotate-180">→</span>
+        <time dateTime={r.endDate}><bdi>{dateLabel(r.endDate)} {dispatchTime(r.endDate)}</bdi></time>
+      </div>
+      <div className="rental-ticket-footer">
+        <DispatchAmount reservation={r} />
         <div className="rental-ticket-actions">
-          {dial && <Button asChild variant="ghost" size="icon"><a href={`tel:+${dial}`} aria-label={t("dispatch.reservations.call")}><Phone /></a></Button>}
+          {dial && <Button asChild variant="outline" size="icon"><a href={`tel:+${dial}`} aria-label={t("dispatch.reservations.call")}><Phone /></a></Button>}
           <ReservationDispatchMenu reservation={r} onOpen={onOpen} onStatusChange={onStatusChange} onEdit={onEdit} showContact={false} />
+          {movement && <Button type="button" variant="outline" onClick={onMovement}>{t(movement)}</Button>}
         </div>
       </div>
-      <RentalPeriod reservation={r} now={now} progress />
-      <div className="rental-ticket-footer">
-        <span className="rental-ticket-created">{t("ui.creee_le")} {dispatchDate(r.createdAt, lang, true)}<small>{localizedTimeAgo(r.createdAt, lang)}</small></span>
-        <DispatchAmount reservation={r} />
-      </div>
     </div>
-  </Card>;
+  </article>;
 }
 
 function CalendarMonthView({
@@ -762,11 +760,13 @@ export function ReservationsView({
   createFormIntent,
   onCreateFormIntentHandled,
   canCheckAvailability = false,
+  canDelete = false,
 }: {
   initialReservationId?: string;
   onOpenInvoice?: (id: string) => void;
   initialSearch?: { query: string; nonce: number };
   canCheckAvailability?: boolean;
+  canDelete?: boolean;
   createForVehicle?: { vehicleId: string; nonce: number; dates?: AvailabilityDates } | null;
   onCreateForVehicleHandled?: () => void;
   /**
@@ -789,6 +789,8 @@ export function ReservationsView({
   const [sortBy, setSortBy] = useState<SortKey>("recent");
   const [search, setSearch] = useInitialSearch(initialSearch);
   const [selected, setSelected] = useState<Reservation | null>(null);
+  const [focusMovement, setFocusMovement] = useState(false);
+  const [mobileFilter, setMobileFilter] = useState<MobileReservationGroup | "all" | "pending">("all");
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Reservation | null>(null);
   const [formVehicleId, setFormVehicleId] = useState("");
@@ -952,6 +954,7 @@ export function ReservationsView({
 
   const clearFilters = () => {
     setSearch("");
+    setMobileFilter("all");
     setStatusFilter("all");
     setSortBy("recent");
     setAdvanced(DEFAULT_DISPATCH_FILTERS);
@@ -975,11 +978,27 @@ export function ReservationsView({
   </Button>;
   const filterCount = Number(statusFilter !== "all") + Number(sortBy !== "recent") + activeAdvanced;
 
+  const groups = [
+    { key: "late", label: lang === "ar" ? "متأخرة" : "En retard", icon: Clock3 },
+    { key: "today", label: lang === "ar" ? "اليوم" : "Aujourd’hui", icon: CalendarDays },
+    { key: "active", label: trUi("rstatus.active"), icon: CarFront },
+    { key: "upcoming", label: trUi("reservations.segment.confirmed"), icon: CalendarRange },
+    { key: "history", label: trUi("ui.historique"), icon: FileText },
+  ] as const;
+  const grouped = { late: [], today: [], active: [], upcoming: [], history: [] } as Record<MobileReservationGroup, Reservation[]>;
+  for (const r of reservations) grouped[mobileReservationGroup(r, now)].push(r);
+  const pendingCount = reservations.filter(r => r.status === "pending").length;
+  const showHistoryByDefault = reservations.length === grouped.history.length;
+  const openMobileRecord = (r: Reservation, movement = false) => {
+    setFocusMovement(movement);
+    setSelected(r);
+  };
+
   return (
     <PageShell className="workspace-register workspace-reservations min-h-full pb-8 text-ck-ink lg:pb-3"
       header={<WorkspacePageHeader title={trUi("search.group.reservations")} category={trUi("workspace.category.reservations")}
         count={showTotals ? trUi(allReservations.length === 1 ? "workspace.record_one" : "workspace.record_many").replace("{count}", formatNumber(allReservations.length)) : undefined}
-        actions={headerActions} />}
+        actions={headerActions} className="reservation-desktop-header" />}
     >
       <WorkspaceMetricStrip label={trUi("ui.indicateurs_des_reservations")} busy={loading} items={[
         ...(["all", "active", "confirmed", "pending", "completed"] as const).map(key => ({
@@ -1001,8 +1020,12 @@ export function ReservationsView({
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
         <Tabs dir={lang === "ar" ? "rtl" : "ltr"} value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="grid min-w-0 gap-2">
-          <WorkspaceCommandBar label={trUi("ui.commandes_du_registre")}>
-            <WorkspaceSearch value={search} onChange={setSearch} label={trUi("ui.rechercher_une_reservation")}
+          <WorkspaceCommandBar className="reservation-mobile-command" label={trUi("ui.commandes_du_registre")}>
+            <div className="reservation-mobile-title">
+              <h1>{trUi("search.group.reservations")}</h1>
+              {showTotals && <p>{trUi(allReservations.length === 1 ? "workspace.record_one" : "workspace.record_many").replace("{count}", formatNumber(allReservations.length))} · <bdi>{formatMAD(totalRevenue)} TTC</bdi></p>}
+            </div>
+            <WorkspaceSearch value={search} onChange={value => { setSearch(value); setMobileFilter("all"); }} label={trUi("ui.rechercher_une_reservation")}
               placeholder={trUi("workspace.search.reservations")} clearLabel={trUi("workspace.clear_search")} />
             <SheetTrigger asChild>
               <Button type="button" variant="outline" className="workspace-filter-trigger workspace-reservation-filter"
@@ -1013,9 +1036,9 @@ export function ReservationsView({
             </SheetTrigger>
             <div className="workspace-view-switch workspace-reservation-views">
                 <TabsList aria-label={trUi("ui.affichage_des_reservations")} className="h-auto min-h-10">
-                  <TabsTrigger value="list" className="h-8 px-3 text-xs"><List className="size-3.5" /><span>{trUi("ui.liste")}</span></TabsTrigger>
-                  <TabsTrigger value="calendar" className="h-8 px-3 text-xs"><CalendarDays className="size-3.5" /><span>{trUi("nav.calendar")}</span></TabsTrigger>
-                  <TabsTrigger value="planning" className="h-8 px-3 text-xs"><CalendarRange className="size-3.5" /><span>{trUi("ui.planning")}</span></TabsTrigger>
+                  <TabsTrigger value="list" aria-label={trUi("ui.liste")} className="h-8 px-3 text-xs"><List className="size-3.5" /><span>{trUi("ui.liste")}</span></TabsTrigger>
+                  <TabsTrigger value="calendar" aria-label={trUi("nav.calendar")} className="h-8 px-3 text-xs"><CalendarDays className="size-3.5" /><span>{trUi("nav.calendar")}</span></TabsTrigger>
+                  <TabsTrigger value="planning" aria-label={trUi("ui.planning")} className="h-8 px-3 text-xs"><CalendarRange className="size-3.5" /><span>{trUi("ui.planning")}</span></TabsTrigger>
                 </TabsList>
             </div>
           </WorkspaceCommandBar>
@@ -1062,28 +1085,36 @@ export function ReservationsView({
                     <>
                       <ReservationTable reservations={reservations} loading={loading} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} now={now} />
                       <div className="reservation-mobile-groups xl:hidden">
-                        {[
-                          { key: "pending", label: trUi("rstatus.pending"), rows: reservations.filter((r) => r.status === "pending") },
-                          { key: "active", label: trUi("reservations.group.active_today"), rows: reservations.filter((r) => r.status === "active") },
-                          { key: "confirmed", label: trUi("reservations.segment.confirmed"), rows: reservations.filter((r) => r.status === "confirmed") },
-                          { key: "history", label: trUi("ui.historique"), rows: reservations.filter((r) => ["completed", "cancelled", "no_show"].includes(r.status)) },
-                        ].filter((group) => group.rows.length > 0).map((group) => {
-                          const groupVisual = STATUS_VISUALS[group.key === "history" ? "completed" : group.key] ?? STATUS_VISUALS.completed;
-                          return (
-                            <section key={group.key} className="reservation-status-group" aria-labelledby={`reservation-group-${group.key}`}>
-                              <div className="reservation-group-heading mb-1.5 flex items-center justify-between px-0.5">
-                                <h2 id={`reservation-group-${group.key}`} className={cn("flex items-center gap-1.5 text-ck-meta font-semibold", groupVisual.groupText)}>
-                                  <span aria-hidden="true" className={cn("size-1.5 rounded-full", groupVisual.dot)} />
-                                  {group.label}
-                                </h2>
-                                <span className={cn("rounded-full px-2 py-0.5 text-ck-meta font-semibold tabular-nums", groupVisual.groupCount)}>{group.rows.length}</span>
-                              </div>
-                              <div className="reservation-card-list grid gap-2 md:grid-cols-2">
-                                {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} onEdit={() => openForm(r)} now={now} />)}
-                              </div>
-                            </section>
-                          );
+                        <div className="reservation-mobile-chips" role="group" aria-label={trUi("ui.indicateurs_des_reservations")}>
+                          {([{ key: "all", label: lang === "ar" ? "الكل" : "Tout", count: reservations.length },
+                            ...groups.map(group => ({ ...group, count: grouped[group.key].length })),
+                            { key: "pending", label: lang === "ar" ? "للمعالجة" : "À traiter", count: pendingCount },
+                          ] as const).filter(chip => chip.key === "all" || chip.count > 0).map(chip =>
+                            <button type="button" key={chip.key} data-group={chip.key} aria-pressed={mobileFilter === chip.key}
+                              onClick={() => setMobileFilter(chip.key)}>{chip.label} <bdi>{formatNumber(chip.count)}</bdi></button>
+                          )}
+                        </div>
+                        {groups.map(({ key, label, icon: Icon }) => {
+                          const rows = mobileFilter === "pending" ? grouped[key].filter(r => r.status === "pending")
+                            : mobileFilter === key || mobileFilter === "all" ? grouped[key] : [];
+                          if (!rows.length) return null;
+                          const cards = <div className="reservation-card-list grid gap-2 md:grid-cols-2">
+                            {rows.map(r => <MobileReservationCard key={r.id} reservation={r} onOpen={() => openMobileRecord(r)}
+                              onMovement={() => openMobileRecord(r, true)} onStatusChange={handleStatusChange} onEdit={() => openForm(r)} now={now} group={key} />)}
+                          </div>;
+                          if (key === "history" && mobileFilter === "all" && !showHistoryByDefault) return <details key={key} className="reservation-mobile-history">
+                            <summary>{label} <bdi>{formatNumber(rows.length)}</bdi></summary>{cards}
+                          </details>;
+                          return <section key={key} className="reservation-status-group" aria-labelledby={`reservation-group-${key}`}>
+                            <div className="reservation-mobile-group-heading" data-group={key}>
+                              <h2 id={`reservation-group-${key}`}><span><Icon size={16} aria-hidden="true" /></span>{label}</h2>
+                              <bdi>{formatNumber(rows.length)}</bdi>
+                            </div>
+                            {cards}
+                          </section>;
                         })}
+                        {mobileFilter !== "all" && (mobileFilter === "pending" ? pendingCount === 0 : grouped[mobileFilter].length === 0) &&
+                          <ReservationEmptyState hasFilters onReset={() => setMobileFilter("all")} />}
                       </div>
                     </>
                   )}
@@ -1103,7 +1134,7 @@ export function ReservationsView({
           <div className="space-y-4 overflow-y-auto px-4 py-4">
             <div className="space-y-2">
               <Label className="text-xs font-semibold text-ck-ink">{trUi("ui.statut")}</Label>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <Select value={statusFilter} onValueChange={value => { setStatusFilter(value); setMobileFilter("all"); }}>
                 <SelectTrigger aria-label={trUi("ui.statut")} className="h-11 w-full border-ck-line/60 bg-ck-surface"><SelectValue placeholder={trUi("ui.tous_les_statuts")} /></SelectTrigger>
                 <SelectContent><SelectItem value="all">{trUi("ui.tous_les_statuts")}</SelectItem><SelectItem value="late">{trUi("dispatch.reservations.late")}</SelectItem>{Object.keys(RESERVATION_STATUS).map((key) => <SelectItem key={key} value={key}>{trUi(`rstatus.${key}`)}</SelectItem>)}</SelectContent>
               </Select>
@@ -1158,9 +1189,10 @@ export function ReservationsView({
         <ReservationDetailDialog
           key={`${selected.id}-${selected.updatedAt || selected.createdAt}`}
           reservation={selected}
-          onClose={() => setSelected(null)}
+          focusMovement={focusMovement}
+          onClose={() => { setSelected(null); setFocusMovement(false); }}
           onEdit={() => { setEditing(selected); setSelected(null); setShowForm(true); }}
-          onDelete={() => handleDelete(selected.id)}
+          onDelete={canDelete && ["pending", "cancelled"].includes(selected.status) ? () => handleDelete(selected.id) : undefined}
           onStatusChange={(status) => handleStatusChange(selected, status)}
           onOpenInvoice={onOpenInvoice}
           onUpdated={() => {
@@ -1229,17 +1261,20 @@ function ReservationDetailDialog({
   onStatusChange,
   onOpenInvoice,
   onUpdated,
+  focusMovement,
 }: {
   reservation: Reservation;
   onClose: () => void;
   onEdit: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
   onStatusChange: (status: string) => void;
   onOpenInvoice?: (id: string) => void;
   onUpdated?: () => void;
+  focusMovement?: boolean;
 }) {
   const { t: trUi, lang } = useI18n();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const movementRef = useRef<HTMLButtonElement>(null);
   const [r, setR] = useState<Reservation>(initialReservation);
   const [departureReminder, setDepartureReminder] = useState<boolean | null>(null);
   const departureNotice = departureReminder === false ? null : (
@@ -1342,7 +1377,7 @@ function ReservationDetailDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent layout="sections" className="reservation-dispatch-drawer" data-reservation-detail=""
-        onOpenAutoFocus={event => { event.preventDefault(); headingRef.current?.focus({ preventScroll: true }); }}>
+        onOpenAutoFocus={event => { event.preventDefault(); if (focusMovement && movementRef.current) movementRef.current.focus(); else headingRef.current?.focus({ preventScroll: true }); }}>
         <DialogHeader className="border-b border-ck-line px-5 py-4 pe-12 text-start">
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="min-w-0">
@@ -1759,9 +1794,9 @@ function ReservationDetailDialog({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line pt-3">
-          <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
+          {onDelete && <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
             <AppIcon name="delete" size="sm" /> {trUi("common.delete")}
-          </Button>
+          </Button>}
           <Button variant="outline" size="sm" className="gap-1.5" onClick={onEdit}>
             <AppIcon name="edit" size="sm" /> {trUi("ui.modifier_la_reservation")}
           </Button>
@@ -1778,9 +1813,9 @@ function ReservationDetailDialog({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{trUi("common.close")}</Button>
             {r.status === "confirmed" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-info-solid text-on-info hover:bg-info-solid" onClick={() => canCheckout ? setShowInspectionForm("checkout") : onStatusChange("active")}><Check className="size-4" />{lang === "ar" ? "تسجيل تسليم المفاتيح" : "Enregistrer la remise des clés"}</Button>
+              <Button ref={movementRef} type="button" className="h-11 gap-1.5 bg-info-solid text-on-info hover:bg-info-solid" onClick={() => canCheckout ? setShowInspectionForm("checkout") : onStatusChange("active")}><Check className="size-4" />{lang === "ar" ? "تسجيل تسليم المفاتيح" : "Enregistrer la remise des clés"}</Button>
             ) : r.status === "active" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => canCheckin ? setShowInspectionForm("checkin") : onStatusChange("completed")}><Check className="size-4" />{lang === "ar" ? "تسجيل الإرجاع" : "Enregistrer le retour"}</Button>
+              <Button ref={movementRef} type="button" className="h-11 gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => canCheckin ? setShowInspectionForm("checkin") : onStatusChange("completed")}><Check className="size-4" />{lang === "ar" ? "تسجيل الإرجاع" : "Enregistrer le retour"}</Button>
             ) : r.status === "completed" && onOpenInvoice ? (
               <Button type="button" className="min-h-11 gap-1.5" variant="brand" disabled={openingInvoice} onClick={openInvoice}>
                 <AppIcon name="receipt" size="sm" /> {lang === "ar" ? "إنشاء أو فتح الفاتورة" : "Créer ou ouvrir la facture"}
@@ -1869,6 +1904,8 @@ function ReservationFormDialog({
   const clientOptions = selectedClient && !matchingClients.some(c => c.id === clientId) ? [selectedClient, ...matchingClients] : matchingClients;
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
+  const [paymentStatus, setPaymentStatus] = useState(reservation?.paymentStatus || "unpaid");
+  const [partialPaidAmount, setPartialPaidAmount] = useState(reservation?.paidAmount ? String(reservation.paidAmount) : "");
   const [vehicleId, setVehicleId] = useState(reservation?.vehicleId || initialVehicleId || "");
   // Sans dates sélectionnées, les deux champs partent du MÊME relevé de l'horloge de Casablanca, effectué
   // une seule fois à l'ouverture du dialog (`useState` paresseux). Ce
@@ -1937,7 +1974,9 @@ function ReservationFormDialog({
     setSaving(true);
     try {
       const formData = new FormData(e.currentTarget);
-      const data = Object.fromEntries(formData.entries());
+      const data: Record<string, unknown> = Object.fromEntries(formData.entries());
+      if (data.confirmPayment === "true") data.confirmPayment = true;
+      if (reservation?.updatedAt) data.expectedUpdatedAt = reservation.updatedAt;
       const url = isEdit ? `/api/reservations/${reservation!.id}` : "/api/reservations";
       const method = isEdit ? "PUT" : "POST";
       const res = await fetch(url, {
@@ -2080,7 +2119,7 @@ function ReservationFormDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="paymentStatus">{trUi("ui.paiement")}</Label>
-              <Select name="paymentStatus" defaultValue={reservation?.paymentStatus || "unpaid"}>
+              <Select name="paymentStatus" value={paymentStatus} onValueChange={setPaymentStatus}>
                 <SelectTrigger id="paymentStatus" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.keys(PAYMENT_STATUS).map((k) => (
@@ -2101,6 +2140,21 @@ function ReservationFormDialog({
               </Select>
             </div>
           </div>
+
+          {paymentStatus === "partial" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="paidAmount">{lang === "fr" ? "Montant déjà encaissé (MAD)" : "المبلغ المحصل حتى الآن (درهم)"}</Label>
+              <Input id="paidAmount" name="paidAmount" type="number" inputMode="numeric" min={1} step={1}
+                max={Math.max(0, (reservation?.totalTTC ?? preview?.totalTTC ?? 1) - 1)}
+                value={partialPaidAmount} onChange={(event) => setPartialPaidAmount(event.target.value)} required />
+            </div>
+          )}
+          {reservation && paymentStatus === "paid" && reservation.paymentStatus === "paid" && reservation.paidAmount < reservation.totalTTC && (
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input type="checkbox" name="confirmPayment" value="true" className="h-5 w-5 shrink-0" />
+              <span>{lang === "fr" ? `Confirmer que le total de ${formatMAD(reservation.totalTTC)} a bien été encaissé.` : `تأكيد تحصيل المبلغ الكامل ${formatMAD(reservation.totalTTC)}.`}</span>
+            </label>
+          )}
 
           {/* Aperçu pricing */}
           {preview && (
