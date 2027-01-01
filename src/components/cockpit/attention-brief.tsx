@@ -2,6 +2,7 @@ import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, TriangleAlert } from "luc
 import { dashboardAttention } from "@/lib/cockpit/dashboard-attention";
 import { localized } from "@/lib/cockpit/dashboard-cockpit";
 import type { ActionItemData, DashboardSnapshot, Locale, MovementRow } from "@/lib/cockpit/dashboard-types";
+import { overdueSchedule } from "@/lib/cockpit/late-duration";
 import { PlateBadge } from "./ck-primitives";
 import { ACTION_PROBLEM, PRIORITY_LABEL, actionTiming, inboxIdentity } from "./dashboard-components";
 
@@ -11,8 +12,11 @@ function SubjectWithPlate({ subject }: { subject: string }) {
   return <><bdi>{subject.slice(0, match.index)}</bdi><PlateBadge plate={match[0]} compact /><bdi>{subject.slice(match.index + match[0].length)}</bdi></>;
 }
 
-export function AttentionBrief({ attention, linkedReturn, summaryOnly = false, lang, canNavigate, onLocateAction, onMovement }: {
+export function AttentionBrief({ attention, now, movement, linkedReturn, summaryOnly = false, lang, canNavigate, onLocateAction, onMovement }: {
   attention: NonNullable<ReturnType<typeof dashboardAttention>>;
+  now?: string;
+  /** Mouvement à l'origine de l'alerte : précise la durée du retard. */
+  movement?: MovementRow;
   linkedReturn?: MovementRow;
   summaryOnly?: boolean;
   lang: Locale;
@@ -44,7 +48,8 @@ export function AttentionBrief({ attention, linkedReturn, summaryOnly = false, l
   }
 
   const item = attention.action;
-  const timing = actionTiming(item, lang);
+  const overdue = movement && now ? overdueSchedule(movement, now, lang) : null;
+  const timing = overdue ? (fr ? `En retard de ${overdue.duration}` : `متأخر بمقدار ${overdue.duration}`) : actionTiming(item, lang);
   const subject = localized(item.title, lang);
   // Reuse the operational inbox interpretation of the existing action title.
   const departureIdentity = item.kind === "late_departure" ? inboxIdentity(item.kind, subject) : null;

@@ -37,7 +37,7 @@ type Props = {
 
 const groupLabels: Record<MobileDayGroup, Record<Locale, string>> = {
   departures: { fr: "Départs", ar: "المغادرات" }, returns: { fr: "Retours", ar: "الإرجاعات" },
-  ongoing: { fr: "Locations en cours", ar: "الكراءات الجارية" }, late: { fr: "Retards", ar: "التأخيرات" },
+  ongoing: { fr: "Locations en cours", ar: "الكراءات الجارية" }, late: { fr: "Départs / retours en retard", ar: "مغادرات وإرجاعات متأخرة" },
   unavailable: { fr: "Immobilisations et indisponibilités", ar: "التوقفات وعدم التوفر" },
   reserved: { fr: "Réservations", ar: "الحجوزات" }, completed: { fr: "Terminées", ar: "المنتهية" },
 };

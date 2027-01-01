@@ -229,7 +229,7 @@ export async function GET(req: NextRequest) {
     kpis.push({
       id: "occupancy", label: FR_AR("Taux d’occupation", "نسبة الإشغال"),
       value: occupancyRate({ rented, maintenance: atelier, outOfService: out, total }), format: "pct",
-      compareLabel: FR_AR(`${rented} loués sur ${usable} véhicules utilisables`, `${rented} مكتراة من ${usable} مركبة قابلة للاستعمال`),
+      compareLabel: FR_AR(`${rented} ${rented === 1 ? "loué" : "loués"} sur ${usable} ${usable === 1 ? "véhicule utilisable" : "véhicules utilisables"}`, `${rented} مكتراة من ${usable} مركبة قابلة للاستعمال`),
       spark: null,
       foot: FR_AR("Atelier et hors service exclus du dénominateur.", "تُستثنى مركبات الورشة وخارج الخدمة من المقام."),
       occupiedCount: rented, usableVehicles: usable, totalVehicles: total,

@@ -225,7 +225,7 @@ function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, emp
       label: FR_AR("Taux d’occupation", "نسبة الإشغال"),
       value: occupancyRate({ rented: RENTED, maintenance: MAINTENANCE, total: FLEET_TOTAL }),
       format: "pct",
-      compareLabel: FR_AR(`${RENTED} loués sur ${USABLE} véhicules utilisables`, `${RENTED} مكتراة من ${USABLE} مركبة قابلة للاستعمال`),
+      compareLabel: FR_AR(`${RENTED} ${RENTED === 1 ? "loué" : "loués"} sur ${USABLE} véhicules utilisables`, `${RENTED} مكتراة من ${USABLE} مركبة قابلة للاستعمال`),
       spark: [15, 23, 31, 23, 23, 15, 23],
       foot: FR_AR(`${MAINTENANCE} véhicule immobilisé exclu du dénominateur.`, `تُستثنى ${MAINTENANCE} مركبة متوقفة من المقام.`),
       occupiedCount: RENTED, usableVehicles: USABLE, totalVehicles: FLEET_TOTAL,

@@ -322,3 +322,17 @@ export function progressBetween(startISO: string, endISO: string, now: Date): nu
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 0;
   return Math.max(0, Math.min(100, ((now.getTime() - start) / (end - start)) * 100));
 }
+
+/** Dates civiles d'une fenêtre [from, to[, sans heure : « 26 déc. 2026 – 1 janv. 2027 ». */
+export function formatPeriodRange(from: string, to: string, lang: Locale): string {
+  const start = new Date(from), end = new Date(Math.max(+start, Date.parse(to) - 1));
+  return formatDateRange(start, end, lang);
+}
+
+/** Node et les navigateurs n'emploient pas les mêmes espaces fines autour du tiret :
+ * sans normalisation, le texte du serveur diffère de celui du client (erreur d'hydratation). */
+export function formatDateRange(start: Date, end: Date, lang: Locale): string {
+  return new Intl.DateTimeFormat(lang === "fr" ? "fr-MA" : "ar-MA", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Casablanca", numberingSystem: "latn",
+  }).formatRange(start, end).replace(/[\u2009\u202f\u00a0]/g, " ");
+}

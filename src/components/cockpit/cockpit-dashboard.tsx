@@ -123,6 +123,8 @@ type MovementTab = DashboardMovementTab;
 const movementTabs = Object.keys(MOVEMENT_TABS) as MovementTab[];
 
 const ACTION_LIMIT = 4;
+/** En dessous, filtrer la liste n'apporte rien : elle tient d'un coup d'œil. */
+const FILTER_THRESHOLD = 3;
 const MOVEMENT_LIMIT = 6;
 const mobileQuery = "(max-width: 600px)";
 function subscribeMobile(onChange: () => void) {
@@ -418,18 +420,24 @@ export function CockpitDashboard({
     .filter((action) => action.kind === "unpaid")
     .sort((a, b) => (a.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER) - (b.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER));
   const isLive = snapshot.source === "live";
+  // L'API plafonne cet aperçu à 8 dossiers : au-delà, le total exact est inconnu.
+  const lateDepartureCount = actions.filter(action => action.kind === "late_departure").length;
+  const lateDepartures = !isLive || snapshot.warnings?.includes("actions.late_departure") ? undefined
+    : lateDepartureCount >= 8 ? "8+" : formatCount(lateDepartureCount);
 
   const attention = dashboardAttention({ ...snapshot, actions }, canSeeMovementDetails);
   const linkedReturn = canSeeMovementDetails && attention && "action" in attention && attention.action.kind === "late_return"
     ? returns.find(row => `ret-${row.id}` === attention.action.id)
     : undefined;
+  const attentionMovement = attention && "action" in attention ? [...departures, ...returns].find(row =>
+    attention.action.id === `${row.kind === "departure" ? "dep" : "ret"}-${row.id}`) : undefined;
   const nextHeroReturn = canSeeMovementDetails && !stale ? heroReturn(snapshot) : undefined;
   const hero = <DispatchHero snapshot={snapshot} lang={lang} canViewFleet={canNavigate("vehicles")}
     onNew={canNavigate("reservations") ? onNewReservation : undefined}
     onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())}
     pending={loading || refreshing} stale={stale} loading={loading} error={error} showMovements={canSeeMovementDetails}
-    mobileReturn={!loading && !error && nextHeroReturn ? <MobileHeroReturn row={nextHeroReturn} now={snapshot.now} lang={lang} onOpen={onMovementAction} /> : undefined}
-    attention={!loading && !error && attention ? <AttentionBrief attention={attention} linkedReturn={linkedReturn} summaryOnly={attention.kind === "movement" || visibleActions.some(item => "action" in attention && item.id === attention.action.id)} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} /> : undefined}
+    mobileReturn={!loading && !error && nextHeroReturn && !actions.some(action => action.kind === "late_return" && (action.recordId === nextHeroReturn.id || action.id === `ret-${nextHeroReturn.id}`)) ? <MobileHeroReturn row={nextHeroReturn} now={snapshot.now} lang={lang} onOpen={onMovementAction} /> : undefined}
+    attention={!loading && !error && attention ? <AttentionBrief attention={attention} now={snapshot.now} movement={attentionMovement} linkedReturn={linkedReturn} summaryOnly={attention.kind === "movement" || visibleActions.some(item => "action" in attention && item.id === attention.action.id)} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} /> : undefined}
     onMovement={(movement) => {
       setMovementQuery("");
       setMovementsExpanded(false);
@@ -626,6 +634,7 @@ export function CockpitDashboard({
         onInvoices={canNavigate("invoices") ? () => onNavigate("invoices") : undefined}
         onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
         onAvailabilitySearch={onAvailabilitySearch}
+        onNew={canNavigate("reservations") ? onNewReservation : undefined}
         onCollections={canNavigate("invoices") ? scope => onNavigate("invoices", { kind: "collections", scope }) : undefined}
         onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
           billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -645,7 +654,7 @@ export function CockpitDashboard({
         {canSeeMovementDetails && (
           <section id="ck-activity" data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="dispatch-ticket-shell">
             <Sheet open={agendaOpen} onOpenChange={setAgendaOpen}>
-              <DispatchTicket rows={[...departures, ...returns]} now={snapshot.now} lang={lang} visibleActions={visibleActions} onLocateAction={locateAction}
+              <DispatchTicket rows={[...departures, ...returns]} now={snapshot.now} lang={lang} handledActions={actions} onLocateAction={locateAction} lateDepartures={lateDepartures}
                 counts={[
                   dayCounts?.departures ?? null,
                   dayCounts?.returns ?? null,
@@ -857,7 +866,7 @@ export function CockpitDashboard({
           <header className="shift-section">
             <h2 id="ck-actions-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><TriangleAlert className="pilot-status-default" size={20} /><CircleCheck className="pilot-status-check" size={20} /></span><span className="action-heading-standard">{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</span><span className="action-heading-clear">{lang === "fr" ? "Aucune action prioritaire" : "لا يلزم أي إجراء"}</span></h2>
             <strong role="status" dir="ltr">{formatCount(actions.length)}</strong>
-          {actions.length > 0 && (isMobile ? (
+          {(actions.length > FILTER_THRESHOLD || hasActiveActionFilters) && (isMobile ? (
               <DialogPrimitive.Root open={actionFiltersOpen} onOpenChange={setActionFiltersOpen}>
                 <DialogPrimitive.Trigger className="queue-filter-trigger" data-filtered={hasActiveActionFilters}>
                   {actionFilterTrigger}
@@ -948,6 +957,7 @@ export function CockpitDashboard({
                   lang={lang}
                   onAction={canNavigate(item.target) ? onAction : undefined}
                   movement={vehicle}
+                  now={snapshot.now}
                   vehicle={vehicle ? { name: vehicle.vehicle, plate: vehicle.plate, photo: photosByPlate.get(vehicle.plate) }
                     : documentVehicle ? { name: `${documentVehicle.brand} ${documentVehicle.model}`, plate: documentVehicle.plate, photo: documentVehicle }
                     : canNavigate("vehicles") && item.vehiclePlate ? { plate: item.vehiclePlate } : undefined}
@@ -956,11 +966,7 @@ export function CockpitDashboard({
             </ul>
           )}
 
-          {actions.length > 0 && actions.length < 3 && !isMobile && !hasActiveActionFilters && !hasActionWarning && hasActionSources && !stale && (
-            <p className="inbox-quiet"><CircleCheck size={20} aria-hidden="true" />{lang === "fr" ? "Aucune autre action en attente." : "لا توجد إجراءات أخرى معلقة."}</p>
-          )}
-
-          {actions.length > 0 && (
+          {actions.length > 0 && (remainingActions > 0 || hasActiveActionFilters) && (
             <div className="queue-timeline-footer">
               <span role="status">{lang === "fr"
                 ? `${formatCount(visibleActionCount)} action${visibleActionCount === 1 ? "" : "s"} affichée${visibleActionCount === 1 ? "" : "s"} sur ${formatCount(filteredActions.length)}${hasActiveActionFilters ? " résultats" : ""}`

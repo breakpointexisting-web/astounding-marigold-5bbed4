@@ -13,11 +13,14 @@ import { FLEET_STATUS_COLOR } from "@/lib/cockpit/fleet-rules";
    ============================================================ */
 
 import { CountHistory } from "./reading-charts";
+import { IconTip } from "./icon-tip";
+import { whatsappLink } from "@/lib/cockpit/contact-links";
+import { overdueSchedule } from "@/lib/cockpit/late-duration";
 import { FleetMap } from "./fleet-map";
 import { AvailabilityRangeForm } from "@/components/shared/availability-range-form";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, Clock3, FileText, Info, Minus, ReceiptText, ShieldAlert, TrendingDown, TrendingUp, Wrench } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, Clock3, FileText, Info, MessageCircle, Minus, Phone, ReceiptText, ShieldAlert, TrendingDown, TrendingUp, Wrench } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "@/components/shared/app-icon";
@@ -557,11 +560,17 @@ function inboxTiming(item: ActionItemData, lang: Locale) {
   return actionTiming(item, lang);
 }
 
-export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: {
+function isMovementRow(movement: object): movement is MovementRow {
+  return "plate" in movement && "offsetDays" in movement && "phone" in movement;
+}
+
+export function ActionItem({ item, lang, onAction, vehicle, movement, reveal, now }: {
   item: ActionItemData;
   reveal?: boolean;
   vehicle?: { name?: string; plate: string; photo?: DashboardVehiclePhoto };
-  movement?: Pick<MovementRow, "at" | "client" | "reference"> & Partial<Pick<MovementRow, "kind" | "status" | "balance" | "flagged" | "lateLabel">>;
+  movement?: Pick<MovementRow, "at" | "client" | "reference"> & Partial<Pick<MovementRow, "kind" | "status" | "balance" | "flagged" | "lateLabel" | "phone">>;
+  /** Instant de référence du tableau : sert à dater un retard. */
+  now?: string;
   lang: Locale;
   onAction?: (item: ActionItemData) => void;
 }) {
@@ -575,7 +584,11 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
   const plate = vehicle?.plate || identity.plate;
   const reference = movement?.reference || identity.reference;
   const context = movement?.client || identity.context;
+  const overdue = movement && now ? overdueSchedule(movement, now, lang) : null;
   const timing = inboxTiming(item, lang);
+  const phone = movement?.phone?.trim();
+  const whatsapp = movement && isMovementRow(movement) ? whatsappLink({ ...movement, clientLang: movement.clientLang ?? movement.clientLocale }, lang) : null;
+  const callLabel = `${fr ? "Appeler" : "اتصال"} ${movement?.client ?? ""}`;
   const action = actionVerb(item, lang);
   const title = ACTION_PROBLEM[item.kind][lang];
   const KindIcon = item.kind === "claim" ? ShieldAlert : item.kind === "infraction" || item.kind === "document" ? FileText
@@ -614,21 +627,25 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
             {movement?.flagged && <> · {fr ? "Liste noire" : "القائمة السوداء"}</>}
             {reference && reference !== name && <span className="inbox-reference-inline"> · <bdi className="inbox-reference">{reference}</bdi></span>}
           </div>
-          {timing && <span className="inbox-deadline">{timing}</span>}
+          {overdue ? <span className="inbox-deadline" data-overdue="">
+            {overdue.date ? (fr ? `Prévu le ${overdue.date} à ` : `الموعد ${overdue.date} `) : (fr ? "Prévu à " : "الموعد ")}<time dateTime={movement!.at} dir="ltr">{overdue.time}</time>{fr ? ` · en retard de ${overdue.duration}` : ` · متأخر بمقدار ${overdue.duration}`}
+          </span> : timing && <span className="inbox-deadline">{timing}</span>}
         </div>
         <div className="inbox-facts">
           {item.amount != null && item.amount > 0 && <div className="inbox-financial"><bdi className="inbox-amount" dir="ltr">{formatMAD(item.amount)}</bdi>{compactAmountLabel && <span className="inbox-amount-label">{compactAmountLabel}</span>}</div>}
           <span className="inbox-priority">{severity}</span>
         </div>
         {(hasDetails || onAction) && <div className="inbox-actions">
-        {hasDetails && <button type="button" className="inbox-summary" aria-expanded={expanded} aria-controls={disclosureId}
-          title={`${fr ? "Détails" : "التفاصيل"} : ${subject}`} aria-label={`${fr ? "Détails" : "التفاصيل"} : ${subject}`} onClick={() => setExpanded(value => !value)}>
-          <span className="inbox-details-label">{fr ? "Détails" : "التفاصيل"}</span><ChevronDown size={14} aria-hidden="true" />
-        </button>}
-        {onAction && <button className="queue-open inbox-open" type="button" onClick={() => onAction(item)}
-          title={action} aria-label={`${action} : ${subject}`}>
+        {phone && <IconTip label={callLabel}><a className="inbox-contact" href={`tel:${phone.replace(/[\s()-]/g, "")}`} aria-label={callLabel}><Phone size={16} aria-hidden="true" /></a></IconTip>}
+        {whatsapp && <IconTip label={`WhatsApp · ${movement!.client}`}><a className="inbox-contact" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp · ${movement!.client}`}><MessageCircle size={16} aria-hidden="true" /></a></IconTip>}
+        {hasDetails && <IconTip label={expanded ? (fr ? "Masquer les détails" : "إخفاء التفاصيل") : (fr ? "Afficher les détails" : "عرض التفاصيل")}><button type="button" className="inbox-summary" aria-expanded={expanded} aria-controls={disclosureId}
+          aria-label={`${fr ? "Détails" : "التفاصيل"} : ${subject}`} onClick={() => setExpanded(value => !value)}>
+          <span className="inbox-details-label">{fr ? "Détails" : "التفاصيل"}</span><ChevronDown size={16} aria-hidden="true" />
+        </button></IconTip>}
+        {onAction && <IconTip label={action}><button className="queue-open inbox-open" type="button" onClick={() => onAction(item)}
+          aria-label={`${action} : ${subject}`}>
           <span className="inbox-open-label">{fr ? "Voir le dossier" : "عرض الملف"}</span><ArrowRight size={17} className="pilot-dir" aria-hidden="true" />
-        </button>}
+        </button></IconTip>}
         </div>}
       </div>
       {hasDetails && <div id={disclosureId} className="inbox-details" data-expanded={expanded} inert={!expanded} aria-hidden={!expanded}>
@@ -704,7 +721,7 @@ export function FleetSplit({
           {occupancy && <h3>{tr(occupancy.label,lang)}</h3>}
           {occupancy?.occupiedCount != null && occupancy.usableVehicles != null && occupancy.totalVehicles != null
             ? <p>{lang === "fr"
-              ? `${occupancy.occupiedCount} loués sur ${occupancy.usableVehicles} véhicules utilisables (${occupancy.totalVehicles} au parc).`
+              ? `${occupancy.occupiedCount} ${occupancy.occupiedCount === 1 ? "loué" : "loués"} sur ${occupancy.usableVehicles} ${occupancy.usableVehicles === 1 ? "véhicule utilisable" : "véhicules utilisables"} (${occupancy.totalVehicles} au parc).`
               : `${occupancy.occupiedCount} مكتراة من ${occupancy.usableVehicles} مركبة قابلة للاستعمال (${occupancy.totalVehicles} في الأسطول).`}</p>
             : occupancy?.foot && <p>{tr(occupancy.foot,lang)}</p>}
           {occupancy && blocked > 0 && <p>{lang === "fr" ? `${blocked} véhicule${blocked > 1 ? "s" : ""} immobilisé${blocked > 1 ? "s" : ""} exclu${blocked > 1 ? "s" : ""} du dénominateur.` : `${blocked} مركبة متوقفة مستثناة من المقام.`}</p>}

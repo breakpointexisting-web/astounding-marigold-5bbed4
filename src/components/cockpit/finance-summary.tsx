@@ -4,15 +4,21 @@ import { useEffect, useId, useRef, useState, type RefObject, type ReactNode, typ
 import { ArrowUpRight, ChartNoAxesCombined, ChevronDown, Eye, EyeOff, Info, Table2, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
-import { comparableDelta, formatMAD, formatSigned } from "@/lib/cockpit/dashboard-cockpit";
+import { comparableDelta, formatDateRange, formatMAD, formatSigned } from "@/lib/cockpit/dashboard-cockpit";
 import { comparableRevenue, cumulativeRevenue, dailyFromCumulative, dayShare, periodHighlights } from "@/lib/cockpit/finance-series";
 import { dashboardPeriod, daysDiff } from "@/lib/cockpit/dashboard-period";
-import { ajouterJours, cleJour, FUSEAU_MAROC, jourCivilMaroc } from "@/lib/date-maroc";
+import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
 import { useChartMotion, type ChartPresentation } from "./chart-motion";
 import { scaleCeiling } from "./reading-charts";
 import { InstrumentPixels } from "./instrument-pixels";
 
-const WIDTH = 640, HEIGHT = 200, START = 6, END = 634, TOP = 9, BOTTOM = 189;
+const WIDTH = 640, HEIGHT = 200, TOP = 9, BOTTOM = 189;
+/** Graduations régulières qui finissent toujours sur le dernier jour. */
+export function dateTickIndexes(terminal: number, max: number): number[] {
+  if (terminal <= 0) return [0];
+  const step = Math.ceil(terminal / (max - 1));
+  return Array.from({ length: Math.floor(terminal / step) + 1 }, (_, i) => terminal - i * step).reverse();
+}
 const decimals = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function money(value?: number) {
   if (value == null || !Number.isFinite(value) || Number.isInteger(value)) return formatMAD(value);
@@ -30,6 +36,8 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
   daily: boolean; compare: boolean; toggle: () => void; previousDate: (index: number) => Date;
   current: number[]; previous: number[]; dateAt: (index: number) => Date; lang: Locale; comparisonLoading: boolean;
 }) {
+  // Marge intérieure : la première et la dernière date restent centrées sous leur point.
+  const START = mobile ? 52 : 30, END = WIDTH - START;
   const areaId = useId();
   const helpId = useId();
   const clipId = useId();
@@ -77,8 +85,7 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
   };
   const y = (value: number) => BOTTOM - (value - min) / (max - min || 1) * (BOTTOM - TOP);
   const curve = (values: number[]) => values.map((value, i) => `${i === 0 ? "M" : "L"} ${x(i)} ${y(value)}`).join(" ");
-  const tickStep = Math.max(1, Math.ceil(terminal / 4));
-  const dateTicks = Array.from({ length: Math.floor(terminal / tickStep) + 1 }, (_, i) => i * tickStep);
+  const dateTicks = dateTickIndexes(terminal, mobile ? 4 : 7);
   const currentValue = current[index];
   const previousValue = previous[index];
   const difference = previousValue == null ? undefined : currentValue - previousValue;
@@ -171,7 +178,7 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
             <stop offset="100%" stopColor="currentColor" stopOpacity=".025" />
           </linearGradient><clipPath id={clipId}><rect data-chart-clip="" data-width={WIDTH} data-height={HEIGHT}
             data-baseline={y(0)} data-reverse={!fr} width={WIDTH} height={HEIGHT} /></clipPath></defs>
-          {ticks.map(value => <line key={value} x1={START} x2={END} y1={y(value)} y2={y(value)} className="finance-grid" />)}
+          {ticks.map(value => <line key={value} x1={0} x2={WIDTH} y1={y(value)} y2={y(value)} className="finance-grid" />)}
           <g clipPath={`url(#${clipId})`}>{daily ? <>{bars(previous, true)}{bars(current, false)}</> : <>
           {terminal > 0 && <path fill={`url(#${areaId})`} d={`${curve(current)} L ${x(terminal)} ${y(0)} L ${x(0)} ${y(0)} Z`} />}
           {renderedReference.length > 1 && <path className="finance-line-previous" data-fade={canFadeComparison} data-hidden={!compare} d={curve(renderedReference)} />}
@@ -186,11 +193,8 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
         {previous.length === 1 && index !== 0 && marker(0, previous[0], "previous")}
         </>}
         </div>
-        <div className="finance-x-axis" aria-hidden="true">{dateTicks.map((i, order) =>
-          <span key={i} data-secondary={order % 2 === 1 && order < dateTicks.length - 1} style={{
-            left: `${x(i) / WIDTH * 100}%`,
-            transform: x(i) < 45 ? "none" : x(i) > WIDTH - 45 ? "translateX(-100%)" : "translateX(-50%)",
-          }}>{shortDate.format(dateAt(i))}</span>)}</div>
+        <div className="finance-x-axis" aria-hidden="true">{dateTicks.map(i =>
+          <span key={i} data-tick="" style={{ left: `${x(i) / WIDTH * 100}%`, transform: "translateX(-50%)" }}>{shortDate.format(dateAt(i))}</span>)}</div>
       </div>
       {selected && <div className="finance-tooltip" data-open={selected.open} aria-hidden={!mobile || !selected.open ? true : undefined} data-side={x(index) > WIDTH / 2 ? "left" : "right"} dir={fr ? "ltr" : "rtl"}>
         <div aria-hidden={mobile || undefined}><strong>{fullDate.format(dateAt(index))}</strong>
@@ -252,10 +256,8 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
   const elapsedDays = period.key === "week" ? 7 : +new Date(period.to) > +from ? daysDiff(from, last) + 1 : 0;
   const calendarDays = period.key === "week" ? 7 : +new Date(period.to) > +from ? daysDiff(from, last) + 1 : 0;
   const completeDays = days.length > 0 && days.length === calendarDays && days.every(Number.isFinite);
-  const rolling = period.key === "week";
-  const rangeFormat = new Intl.DateTimeFormat(locale, {
-    day: "numeric", month: "short", year: "numeric", timeZone: FUSEAU_MAROC, numberingSystem: "latn" });
   const shortDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC", numberingSystem: "latn" });
+  const currentRange = formatDateRange(from, last, lang);
   const first = jourCivilMaroc(from);
   const dateAt = (index: number) => new Date(`${cleJour(ajouterJours(first, index))}T12:00:00Z`);
   const { peak, peakIndex, positiveDays } = periodHighlights(days);
@@ -263,7 +265,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
   const peakDay = peakIndex >= 0 && completeDays ? shortDate.format(dateAt(peakIndex)) : undefined;
   const { reference: comparisonWindow } = dashboardPeriod(new Date(now), period.key);
   const referenceRange = previousTotal != null && comparisonWindow.lt > comparisonWindow.gte
-    ? rangeFormat.formatRange(comparisonWindow.gte, rolling ? comparisonWindow.lt : new Date(+comparisonWindow.lt - 1)) : undefined;
+    ? formatDateRange(comparisonWindow.gte, new Date(+comparisonWindow.lt - 1), lang) : undefined;
   const difference = previousTotal != null ? revenue.value - previousTotal : undefined;
   const variation = previousTotal != null && previousTotal > 0 ? revenue.delta : undefined;
   const amount = money(revenue.value);
@@ -280,13 +282,13 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
       </header>
       <div className="finance-definition">
         <span>{fr ? "Montant encaissé des réservations" : "المبلغ المحصل من الحجوزات"}</span>
-        <span className="finance-date">{rangeFormat.formatRange(from, rolling ? new Date(period.to) : last)}</span>
+        <span className="finance-date">{currentRange}</span>
         {mobile && <Dialog.Root>
           <Dialog.Trigger className="finance-info-trigger" title={fr ? "Informations sur les montants encaissés" : "معلومات عن المبالغ المحصلة"} aria-label={fr ? "Informations sur les montants encaissés" : "معلومات عن المبالغ المحصلة"}><Info size={17} aria-hidden="true" /></Dialog.Trigger>
           <Dialog.Portal><Dialog.Overlay className="mobile-sheet-overlay" /><Dialog.Content className="mobile-sheet finance-info-sheet" dir={fr ? "ltr" : "rtl"} aria-describedby={undefined}>
             <div className="mobile-sheet-heading"><Dialog.Title>{fr ? "Montant encaissé des réservations" : "المبلغ المحصل من الحجوزات"}</Dialog.Title><Dialog.Close className="mobile-sheet-close" aria-label={fr ? "Fermer" : "إغلاق"}>×</Dialog.Close></div>
             <div className="mobile-sheet-body"><p>{fr ? "Par date de création, selon le statut de paiement actuel." : "حسب تاريخ الإنشاء، وفق حالة الدفع الحالية."}</p>
-              <dl><div><dt>{fr ? "Période actuelle" : "الفترة الحالية"}</dt><dd><bdi>{amount}</bdi><small>{rangeFormat.formatRange(from, rolling ? new Date(period.to) : last)}</small></dd></div>
+              <dl><div><dt>{fr ? "Période actuelle" : "الفترة الحالية"}</dt><dd><bdi>{amount}</bdi><small>{currentRange}</small></dd></div>
                 <div><dt>{fr ? "Période précédente" : "الفترة السابقة"}</dt><dd><bdi>{money(previousTotal)}</bdi>{referenceRange && <small>{referenceRange}</small>}</dd></div>
                 {variation != null && <div><dt>{fr ? "Variation" : "التغير"}</dt><dd><bdi>{formatSigned(variation, revenue.deltaUnit)}</bdi></dd></div>}
               </dl></div>
@@ -300,7 +302,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
         </span>}
       </div>
       <dl className="finance-baseline">
-        <dt>{fr ? "Période précédente" : "الفترة السابقة"}</dt><dd><bdi>{money(previousTotal)}</bdi></dd>
+        <dt>{fr ? "Période précédente" : "الفترة السابقة"}</dt><dd><bdi className={previousTotal === 0 ? "sr-only" : undefined}>{money(previousTotal)}</bdi>{previousTotal === 0 && <span>{fr ? "aucun encaissement" : "لا توجد مبالغ محصلة"}</span>}</dd>
         {referenceRange && <dd>{referenceRange}</dd>}
       </dl>
       <p className="finance-metric-note">{fr ? "Par date de création · selon le statut actuel" : "حسب تاريخ الإنشاء · وفق حالة الدفع الحالية"}</p>
@@ -374,16 +376,16 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
       <InstrumentPixels />
       <header>
         <h2 id="finance-analysis-title"><span className="panel-heading-icon" aria-hidden="true"><ChartNoAxesCombined size={20} /></span><span>{fr ? "Analyse de la période" : "تحليل الفترة"}</span></h2>
-        <p>{fr ? "Écart sur la période comparable" : "الفرق عن الفترة المقارنة"}</p>
+        <p>{fr ? "Écart avec la période précédente" : "الفرق عن الفترة السابقة"}</p>
         <strong dir="ltr" data-trend={difference == null ? undefined : trend(difference)}>
           {difference == null ? "—" : signedMAD(difference)}
         </strong>
-        <small>{previousTotal == null ? (fr ? "Comparaison indisponible" : "المقارنة غير متاحة") : referenceRange}</small>
+        <small>{previousTotal == null ? (fr ? "Comparaison indisponible" : "المقارنة غير متاحة") : referenceRange ? (fr ? `par rapport au ${referenceRange}` : `مقارنة مع ${referenceRange}`) : null}</small>
       </header>
       <dl className="finance-insights">
         <div>
           <dt>{fr ? "Moyenne journalière" : "المعدل اليومي"}
-            {elapsedDays > 0 && <small>{period.key === "week" ? period.label[lang] : fr ? `Sur ${elapsedDays} jour${elapsedDays === 1 ? "" : "s"} calendaire${elapsedDays === 1 ? "" : "s"}` : `على مدى ${elapsedDays} يومًا تقويميًا`}</small>}
+            {elapsedDays > 0 && <small>{fr ? `Sur ${elapsedDays} jour${elapsedDays === 1 ? "" : "s"} calendaire${elapsedDays === 1 ? "" : "s"}` : `على مدى ${elapsedDays} يومًا تقويميًا`}<br />{currentRange}</small>}
           </dt>
           <dd><bdi>{elapsedDays > 0 ? money(revenue.value / elapsedDays) : "—"}</bdi></dd>
         </div>
@@ -392,7 +394,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
           <dd><bdi>{peakDay ? money(peak) : "—"}</bdi></dd>
         </div>
         {days.length > 0 && <div className="finance-positive-days">
-          <dt>{fr ? "Jours à montant positif" : "أيام بمبلغ موجب"}</dt>
+          <dt>{fr ? "Jours à montant positif" : "أيام بمبلغ موجب"}<small>{currentRange}</small></dt>
           <dd><bdi>{!completeDays ? "—" : `${positiveDays} / ${days.length}`}</bdi></dd>
           {mobile && completeDays && <dd className="finance-activity-detail"><div className="finance-activity" role="img" aria-label={fr ? `${positiveDays} jours positifs, ${negativeDays} négatifs et ${days.length - positiveDays - negativeDays} à zéro sur ${days.length} jours` : `${positiveDays} أيام موجبة، ${negativeDays} سالبة و${days.length - positiveDays - negativeDays} بصفر من أصل ${days.length} يومًا`} style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
             {days.map((value, index) => <span key={index} data-value={value > 0 ? "positive" : value < 0 ? "negative" : "zero"} />)}

@@ -130,12 +130,17 @@ it("affiche le retard d’un départ et garde distincts les retours en retard", 
   expect(html).toContain("Retours en retard");
 });
 
-it("évite de répéter les détails d’un mouvement déjà visible parmi les actions et garde les contacts", () => {
+it("renvoie vers les actions prioritaires au lieu de répéter un mouvement déjà détaillé", () => {
   const movement = { ...row("123", "2026-12-19T09:39:00Z"), kind: "departure" as const, client: "Client Test", phone: "0612345678" };
   const action = { id: "dep-123", recordId: "123", kind: "late_departure" as const, severity: "high" as const, title: "Clio", detail: { fr: "Départ", ar: "مغادرة" }, action: "open" as const, actionLabel: { fr: "Ouvrir", ar: "فتح" }, target: "reservations" };
-  const html = renderToStaticMarkup(createElement(DispatchTicket, { rows: [movement], now, lang: "fr", counts: [1, 0, 0], partial: false, onOpen: () => {}, onLocateAction: () => {}, visibleActions: [action], agenda: null }));
-  expect(html).toContain("Détails dans les actions prioritaires");
+  const html = renderToStaticMarkup(createElement(DispatchTicket, { rows: [movement], now, lang: "fr", counts: [1, 0, 0], partial: false, onOpen: () => {}, onLocateAction: () => {}, handledActions: [action], agenda: null }));
+  expect(html).toContain("Aucun autre mouvement à venir");
+  expect(html).toContain("Le départ en retard est détaillé dans les actions prioritaires.");
   expect(html).not.toContain('class="dispatch-ticket-manifest"');
-  expect(html).toContain('href="tel:0612345678"');
-  expect(html).toContain("Ouvrir la réservation");
+  expect(html).not.toContain("Client Test");
+  // Un autre mouvement du jour reste présenté normalement.
+  const next = { ...row("456", "2026-12-19T16:00:00Z"), client: "Autre Client" };
+  const withNext = renderToStaticMarkup(createElement(DispatchTicket, { rows: [movement, next], now, lang: "fr", counts: [1, 1, 0], partial: false, onOpen: () => {}, onLocateAction: () => {}, handledActions: [action], agenda: null }));
+  expect(withNext).toContain("Autre Client");
+  expect(withNext).not.toContain("Client Test");
 });

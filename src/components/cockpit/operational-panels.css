@@ -213,9 +213,6 @@
 /* Separate the dispatch controls from the vehicle stage; both can grow with their content. */
 .command-hero {
   --studio:#f7f9fc;
-  --studio-day:image-set(url("/cockpit/hero/automotive-daylight.webp") 1x, url("/cockpit/hero/automotive-daylight@2x.webp") 2x);
-  --studio-night:image-set(url("/cockpit/hero/automotive-night.webp") 1x, url("/cockpit/hero/automotive-night@2x.webp") 2x);
-  --studio-photo:var(--studio-day);
   --studio-edge:#cbd2dc;
   --studio-muted:#475263;
   --studio-focus:#466000;
@@ -227,7 +224,6 @@
 }
 :is(.midnight,.dark) .command-hero {
   --studio:#191b20;
-  --studio-photo:var(--studio-night);
   --studio-edge:#515965;
   --studio-muted:var(--garage-inverse-muted);
   --studio-focus:var(--garage-lime);
@@ -244,27 +240,6 @@
 }
 /* Same optical crop in both photos: the bumper starts at 39.2% of the image.
    Keep the studio on the physical right even when the controls read RTL. */
-.shift-vehicle {
-  grid-area:1/1; margin-left:auto; width:min(78%,900px); align-self:stretch;
-  min-height:min(19.5cqi,238px); max-height:min(33cqi,440px); margin-block:auto; height:100%;
-  position:relative; pointer-events:none; background:var(--studio-photo) right 59% / 100% auto no-repeat;
-  /* Feather the vertical edges only if long copy uses all the studio height. */
-  --fade:clamp(0px,100% - min(30cqi,415px),24px);
-  mask-image:linear-gradient(to right,transparent,#000 37%),
-    linear-gradient(transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);
-  mask-composite:intersect;
-}
-.shift-vehicle[data-base=day] { --studio-photo:var(--studio-day); --alternate:var(--studio-night) }
-.shift-vehicle[data-base=night] { --studio-photo:var(--studio-night); --alternate:var(--studio-day) }
-.shift-vehicle::after {
-  content:""; position:absolute; inset:0; opacity:0;
-  background-position:inherit; background-size:inherit; background-repeat:no-repeat;
-}
-.shift-vehicle[data-ready]::after { background-image:var(--alternate) }
-.shift-vehicle[data-ready][data-alternate]::after { opacity:1 }
-@media (prefers-reduced-motion:no-preference) {
-  .shift-vehicle::after { transition:opacity 340ms var(--ck-ease) }
-}
 .shift-context { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; color:var(--studio-muted); font-size:14px; font-weight:600 }
 .shift-context bdi { color:var(--ds-ink); font-weight:700 }
 .shift-heading h1 { font:700 clamp(34px,3.8cqi,42px)/1.14 var(--garage-ui,sans-serif); color:inherit; letter-spacing:var(--figure-tracking); margin-block:7px 4px }
@@ -320,7 +295,6 @@
 @container agency (min-width:701px) and (max-width:950px) {
   .shift-console { width:49%; gap:14px; padding-block:16px }
   .shift-summary { font-size:14px }
-  .shift-vehicle { width:82%; max-height:35cqi }
 }
 /* The photo keeps its aspect ratio and a width tied to the shorter stage.
    Content sets the height if translated text or additional controls wrap. */
@@ -333,22 +307,16 @@
     .shift-summary { font-size:15px }
     .shift-controls { gap:8px 10px }
     .shift-heading button { min-height:40px }
-    .shift-vehicle { width:min(78%,635px); min-height:174px }
     .command-hero .attention-brief { padding-block:7px }
   }
 }
 @media (1400px <= width < 1536px) and (min-height:821px) {
   @container agency (width > 950px) {
-    .shift-heading,.shift-vehicle { min-height:186px }
-    .shift-vehicle { width:min(78%,670px) }
+    .shift-heading { min-height:186px }
   }
 }
 @container agency (max-width:700px) {
   .shift-console { width:100%; padding:18px 16px 0; gap:14px }
-  .shift-vehicle {
-    grid-area:2/1; width:100%; height:auto; max-height:none; aspect-ratio:2.38;
-    background-size:auto 150%; mask-image:linear-gradient(transparent,#000 12%);
-  }
   .shift-heading h1 { font-size:30px }
   .shift-summary { font-size:14px }
   .shift-controls { gap:8px 12px }
@@ -366,7 +334,6 @@
     .shift-context > span { display:none }
     .shift-heading h1 { font-size:clamp(26px,7.2vw,32px); margin-block:6px 4px }
     .shift-summary { font-size:14px; line-height:1.4 }
-    .shift-vehicle { grid-area:photo; width:100%; height:auto; min-height:0; max-height:none; margin:0; aspect-ratio:3; background-position:right 59%; background-size:auto 160%; mask-image:linear-gradient(transparent,#000 14%,#000 87%,transparent); mask-composite:add }
     .shift-controls { grid-area:controls; padding:0 16px 10px; gap:8px; z-index:1 }
     .shift-primary-actions { flex:1 1 100%; flex-wrap:nowrap; gap:8px }
     .shift-heading .shift-create { flex:1 1 auto; flex-wrap:nowrap; justify-content:center; min-width:0; min-height:48px }
@@ -1893,7 +1860,6 @@
   #contenu-principal .pilot-root .pilot-kpi-value,
   #contenu-principal .pilot-root .finance-headline strong { font-variant-numeric:tabular-nums; }
   #contenu-principal .pilot-root .shift-movements { display:none; }
-  #contenu-principal .pilot-root .shift-vehicle { height:100px; min-height:100px; max-height:100px; aspect-ratio:auto; }
   #contenu-principal .pilot-root .pilot-kpis .pilot-check,
   #contenu-principal .pilot-root .finance-mobile-disclosure { border:0; border-radius:0; box-shadow:none; }
   #contenu-principal .pilot-root .dispatch-agenda-trigger {
@@ -1962,11 +1928,6 @@
   #contenu-principal .pilot-root .shift-heading .shift-refresh {
     grid-area:refresh; align-self:start; margin:16px 16px 0 6px;
   }
-  #contenu-principal .pilot-root .shift-vehicle {
-    grid-area:photo; height:clamp(155px,48vw,205px); min-height:0; max-height:none;
-    width:100%; margin:0; aspect-ratio:auto; mask-image:none;
-    background-size:172% auto; background-position:90% 59%;
-  }
   #contenu-principal .pilot-root .shift-heading .shift-create {
     grid-area:create; margin:8px 16px 12px; min-height:48px; justify-content:center;
   }
@@ -1992,21 +1953,11 @@
   #contenu-principal .pilot-root .mobile-hero-return > svg { color:var(--dashboard-muted); flex:none; }
   [dir=rtl] #contenu-principal .pilot-root .mobile-hero-return > svg { transform:scaleX(-1); }
 }
-@keyframes mobile-hero-car-enter {
-  from { opacity:0; transform:translateX(32px); }
-  to { opacity:1; transform:translateX(0); }
-}
-@media (max-width:600px) and (prefers-reduced-motion:no-preference) {
-  #contenu-principal .pilot-root .shift-vehicle { animation:mobile-hero-car-enter 600ms cubic-bezier(.23,1,.32,1) both; }
-}
 
 /* Compact mobile dashboard states; desktop keeps the complete panels. */
 .action-heading-clear,.dispatch-heading-clear { display:none; }
 @media (max-width:600px) {
   #contenu-principal .pilot-root .shift-summary { display:none; }
-  #contenu-principal .pilot-root .shift-vehicle {
-    mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent);
-  }
   #contenu-principal .pilot-root :is(time,.mobile-timeline-days *,.mobile-week-days *) {
     font-feature-settings:normal;
     font-variant-numeric:normal;
@@ -2046,8 +1997,5 @@
   #contenu-principal .pilot-root .shift-intro { padding:12px 0 4px 12px; }
   #contenu-principal .pilot-root .shift-heading .shift-refresh { margin:12px 12px 0 4px; }
   #contenu-principal .pilot-root .shift-heading .shift-create { margin:6px 12px 10px; }
-  #contenu-principal .pilot-root .shift-vehicle {
-    height:clamp(77.5px,24vw,102.5px); background-size:100% auto;
-  }
   #contenu-principal .pilot-root button:not(.gantt-bar) { min-width:44px; min-height:44px; }
 }
