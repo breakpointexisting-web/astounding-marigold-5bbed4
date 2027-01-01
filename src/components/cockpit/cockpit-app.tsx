@@ -383,7 +383,7 @@ export function CockpitApp({
 
   const handleNavigate = (tab: string, destination?: CockpitDestination) => {
     if (!canVisit(tab)) return;
-    if (financeDetail) updateDashboardUrl({ view: "summary", period: "month" });
+    if (financeDetail) updateDashboardUrl({ view: "summary", period: "week" });
     /* Phase 4, étape 13 — quand l'app pilote la navigation, TOUTES les
        destinations (tableau de bord compris) lui sont déléguées : sinon
        l'état interne et l'onglet effectif de l'app se désynchroniseraient
@@ -619,7 +619,7 @@ export function CockpitApp({
               snapshot={snapshot}
               financeDetail={financeDetail}
               onFinances={() => { updateDashboardUrl({ view: "finance" }); resetScroll(); }}
-              onSummary={() => updateDashboardUrl({ view: "summary", period: "month" })}
+              onSummary={() => updateDashboardUrl({ view: "summary", period: "week" })}
               lang={lang}
               loading={loading}
               error={error}

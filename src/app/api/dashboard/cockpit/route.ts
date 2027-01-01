@@ -198,7 +198,7 @@ export async function GET(req: NextRequest) {
     const value = amount.reduce((sum, row) => sum + reservationRevenue(row), 0);
     const previous = comparison?.reduce((sum, row) => sum + reservationRevenue(row), 0);
     // Le total et la série proviennent du même ensemble de dossiers.
-    const span = daysDiff(current.gte, new Date(current.lt.getTime() - 1)) + 1;
+    const span = period.key === "week" ? 7 : daysDiff(current.gte, new Date(current.lt.getTime() - 1)) + 1;
     const days = span >= 2 ? Array.from({ length: Math.min(span, 40) }, () => 0) : null;
     for (const row of amount) {
       const index = daysDiff(current.gte, row.createdAt);

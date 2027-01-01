@@ -11,9 +11,10 @@ function SubjectWithPlate({ subject }: { subject: string }) {
   return <><bdi>{subject.slice(0, match.index)}</bdi><PlateBadge plate={match[0]} compact /><bdi>{subject.slice(match.index + match[0].length)}</bdi></>;
 }
 
-export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onLocateAction, onMovement }: {
+export function AttentionBrief({ attention, linkedReturn, summaryOnly = false, lang, canNavigate, onLocateAction, onMovement }: {
   attention: NonNullable<ReturnType<typeof dashboardAttention>>;
   linkedReturn?: MovementRow;
+  summaryOnly?: boolean;
   lang: Locale;
   canNavigate: (target: string) => boolean;
   onLocateAction: (item: ActionItemData) => void;
@@ -36,7 +37,7 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
       </div>
       <div className="attention-copy">
         <h2 id="attention-title">{title}</h2>
-        <p className="attention-vehicle"><bdi>{row.vehicle}</bdi> <PlateBadge plate={row.plate} compact /> {row.reference && <bdi className="attention-reference" dir="ltr">{row.reference}</bdi>} <span>{row.status.label[lang]}</span></p>
+        {!summaryOnly && <p className="attention-vehicle"><bdi>{row.vehicle}</bdi> <PlateBadge plate={row.plate} compact /> {row.reference && <bdi className="attention-reference" dir="ltr">{row.reference}</bdi>} <span>{row.status.label[lang]}</span></p>}
       </div>
       <button type="button" onClick={() => onMovement(row)}><span className="attention-action-label">{fr ? "Ouvrir la réservation" : "فتح الحجز"}</span> <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>
     </section>;
@@ -55,13 +56,13 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
     </div>
     <div className="attention-copy">
       <h2 id="attention-title">{ACTION_PROBLEM[item.kind][lang]}</h2>
-      {linkedReturn
+      {!summaryOnly && (linkedReturn
         ? <p className="attention-vehicle"><bdi>{linkedReturn.vehicle}</bdi> <PlateBadge plate={linkedReturn.plate} compact /> {linkedReturn.reference && <bdi className="attention-reference" dir="ltr">{linkedReturn.reference}</bdi>}</p>
         : departureIdentity?.plate && departureIdentity.reference
           ? <p className="attention-vehicle"><bdi>{departureIdentity.name}</bdi> <PlateBadge plate={departureIdentity.plate} compact /> <bdi className="attention-reference" dir="ltr">{departureIdentity.reference}</bdi></p>
           : returnIdentity?.plate
             ? <p className="attention-vehicle"><bdi>{returnIdentity.name}</bdi> <PlateBadge plate={returnIdentity.plate} compact /></p>
-            : <p className="attention-vehicle"><SubjectWithPlate subject={subject} /></p>}
+            : <p className="attention-vehicle"><SubjectWithPlate subject={subject} /></p>)}
     </div>
     {canNavigate(item.target) && <button type="button" onClick={() => onLocateAction(item)}><span className="attention-action-label">{fr ? "Voir le dossier" : "عرض الملف"}</span> <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>}
   </section>;

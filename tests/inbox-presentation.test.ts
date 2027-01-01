@@ -83,3 +83,14 @@ it("n’ajoute pas de divulgation vide", () => {
   expect(html).not.toContain('class="inbox-summary"');
   expect(html).toContain('class="queue-open inbox-open"');
 });
+
+
+it("conserve le statut et le solde du départ dans les détails de l’action", () => {
+  const movement = { at: "2026-12-19T15:00:00Z", client: "Client", kind: "departure" as const, balance: 0, flagged: true, lateLabel: "+2 j",
+    status: { tone: "warning" as const, label: { fr: "À signer", ar: "بانتظار التوقيع" } } };
+  const html = render({ kind: "late_departure" }, "fr", { movement });
+  expect(html).toContain("Départ prévu");
+  expect(html).toContain("Statut du dossier</dt><dd>À signer · +2 j");
+  expect(html).toContain("Liste noire");
+  expect(html).toContain('Solde de la réservation</dt><dd><bdi dir="ltr">0 MAD');
+});

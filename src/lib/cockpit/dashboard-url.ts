@@ -46,7 +46,7 @@ const MOVEMENT_TABS = new Set<DashboardMovementTab>([
 ]);
 
 const defaults: DashboardUrlState = {
-  view:"summary", period: "month",
+  view:"summary", period: "week",
   brand: "all",
   category: "all",
   sort: "brand",
@@ -74,7 +74,7 @@ function parse(params: URLSearchParams): DashboardUrlState {
   const sort = params.get("sort");
   return {
     view:params.get("view")==="finance"?"finance":"summary",
-    period: parseDashboardPeriod(params.get("period")),
+    period: params.has("period") ? parseDashboardPeriod(params.get("period")) : defaults.period,
     brand: params.get("brand") || defaults.brand,
     category: params.get("category") || defaults.category,
     sort: sort === "price-asc" || sort === "price-desc" ? sort : defaults.sort,

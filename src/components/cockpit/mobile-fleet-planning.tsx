@@ -132,9 +132,9 @@ export function MobileFleetPlanning(p: Props) {
       <button type="button" aria-pressed={mode === "vehicle"} onClick={() => p.onMode("vehicle")}>{tx("Par véhicule", "حسب المركبة")}</button>
     </div>
     <div className="mobile-week-heading">
-      <button type="button" onClick={() => p.onWeek(p.week - 1)} aria-label={tx("Semaine précédente", "الأسبوع السابق")}><ChevronLeft className="pilot-dir" size={17} /></button>
+      <button type="button" onClick={() => p.onWeek(p.week - 1)} title={tx("Semaine précédente", "الأسبوع السابق")} aria-label={tx("Semaine précédente", "الأسبوع السابق")}><ChevronLeft className="pilot-dir" size={17} /></button>
       <strong aria-live="polite">{p.period}</strong>
-      <button type="button" onClick={() => p.onWeek(p.week + 1)} aria-label={tx("Semaine suivante", "الأسبوع التالي")}><ChevronRight className="pilot-dir" size={17} /></button>
+      <button type="button" onClick={() => p.onWeek(p.week + 1)} title={tx("Semaine suivante", "الأسبوع التالي")} aria-label={tx("Semaine suivante", "الأسبوع التالي")}><ChevronRight className="pilot-dir" size={17} /></button>
       <button type="button" onClick={() => p.onWeek(0)} disabled={p.week === 0 && selectedDay === 0}>{tx("Aujourd’hui", "اليوم")}</button>
     </div>
     <div className="mobile-week-days" role="group" aria-label={tx("Choisir un jour", "اختيار يوم")}>

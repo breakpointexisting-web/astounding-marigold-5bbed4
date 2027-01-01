@@ -117,7 +117,7 @@ const MOVEMENT_TABS = {
   timeline: { fr: "Chronologie", ar: "التسلسل الزمني" },
   departures: { fr: "Départs", ar: "المغادرات" },
   returns: { fr: "Retours", ar: "العودات" },
-  overdueReturns: { fr: "Retards antérieurs", ar: "الإرجاعات المتأخرة" },
+  overdueReturns: { fr: "Retours en retard", ar: "الإرجاعات المتأخرة" },
 };
 type MovementTab = DashboardMovementTab;
 const movementTabs = Object.keys(MOVEMENT_TABS) as MovementTab[];
@@ -255,6 +255,7 @@ export function CockpitDashboard({
   });
   const remainingActions = filteredActions.length - ACTION_LIMIT;
   const visibleActionCount = actionsExpanded ? filteredActions.length : Math.min(filteredActions.length, ACTION_LIMIT);
+  const visibleActions = filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT);
   const hasActiveActionFilters = actionTab !== "all" || normalizedActionQuery.length > 0;
   const category = ACTION_CATEGORIES.find((option) => option.id === actionTab);
   const actionCount = (filter: string) => formatCount(actions.filter((item) => matchesAction(item, filter)).length);
@@ -428,7 +429,7 @@ export function CockpitDashboard({
     onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())}
     pending={loading || refreshing} stale={stale} loading={loading} error={error} showMovements={canSeeMovementDetails}
     mobileReturn={!loading && !error && nextHeroReturn ? <MobileHeroReturn row={nextHeroReturn} now={snapshot.now} lang={lang} onOpen={onMovementAction} /> : undefined}
-    attention={!loading && !error && attention ? <AttentionBrief attention={attention} linkedReturn={linkedReturn} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} /> : undefined}
+    attention={!loading && !error && attention ? <AttentionBrief attention={attention} linkedReturn={linkedReturn} summaryOnly={attention.kind === "movement" || visibleActions.some(item => "action" in attention && item.id === attention.action.id)} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} /> : undefined}
     onMovement={(movement) => {
       setMovementQuery("");
       setMovementsExpanded(false);
@@ -571,7 +572,7 @@ export function CockpitDashboard({
                       type="button"
                       className="shift-search-clear"
                       onClick={() => { setActionQuery(""); actionSearchRef.current?.focus(); }}
-                      aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
+                      title={lang === "fr" ? "Effacer la recherche" : "مسح البحث"} aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
                     >
                       <X size={13} aria-hidden="true" />
                     </button>
@@ -644,7 +645,7 @@ export function CockpitDashboard({
         {canSeeMovementDetails && (
           <section id="ck-activity" data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="dispatch-ticket-shell">
             <Sheet open={agendaOpen} onOpenChange={setAgendaOpen}>
-              <DispatchTicket rows={[...departures, ...returns]} now={snapshot.now} lang={lang}
+              <DispatchTicket rows={[...departures, ...returns]} now={snapshot.now} lang={lang} visibleActions={visibleActions} onLocateAction={locateAction}
                 counts={[
                   dayCounts?.departures ?? null,
                   dayCounts?.returns ?? null,
@@ -699,7 +700,7 @@ export function CockpitDashboard({
                   controlsId="ck-panel-movements"
                   active={movementTab === tab}
                   onClick={() => selectMovementTab(tab)}
-                  label={tab === "timeline" ? (lang === "fr" ? "Tous" : "الكل") : tab === "overdueReturns" ? (lang === "fr" ? "Retards" : "المتأخرة") : tr(MOVEMENT_TABS[tab], lang)}
+                  label={tab === "timeline" ? (lang === "fr" ? "Tous" : "الكل") : tab === "overdueReturns" ? (lang === "fr" ? "Retours en retard" : "الإرجاعات المتأخرة") : tr(MOVEMENT_TABS[tab], lang)}
                   fullLabel={tab === "timeline" || tab === "overdueReturns" ? `${tr(MOVEMENT_TABS[tab], lang)} ${formatCount(movementTabCounts[tab])}` : undefined}
                   count={movementTabCounts[tab]}
                 />
@@ -741,7 +742,7 @@ export function CockpitDashboard({
                       type="button"
                       className="shift-search-clear"
                       onClick={() => { setMovementQuery(""); movementSearchRef.current?.focus(); }}
-                      aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
+                      title={lang === "fr" ? "Effacer la recherche" : "مسح البحث"} aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
                     >
                       <X size={13} aria-hidden="true" />
                     </button>
@@ -851,7 +852,7 @@ export function CockpitDashboard({
           </section>
         )}
 
-        {(!isMobile || hasActionSources) && <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox" data-status={actions.length ? "pending" : !loading && !error && !hasActionWarning && hasActionSources && !stale ? "clear" : "unknown"}>
+        {(!isMobile || hasActionSources) && <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox" data-compact={visibleActionCount <= 2 || undefined} data-status={actions.length ? "pending" : !loading && !error && !hasActionWarning && hasActionSources && !stale ? "clear" : "unknown"}>
           <InstrumentPixels />
           <header className="shift-section">
             <h2 id="ck-actions-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><TriangleAlert className="pilot-status-default" size={20} /><CircleCheck className="pilot-status-check" size={20} /></span><span className="action-heading-standard">{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</span><span className="action-heading-clear">{lang === "fr" ? "Aucune action prioritaire" : "لا يلزم أي إجراء"}</span></h2>
@@ -936,8 +937,9 @@ export function CockpitDashboard({
             </div>
           ) : (
             <ul ref={actionListRef} key={actionTab} className="shift-action-list" id="ck-queue-items">
-              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item, index) => {
-                const vehicle = item.kind === "late_return" ? returns.find(row => `ret-${row.id}` === item.id) : undefined;
+              {visibleActions.map((item, index) => {
+                const vehicle = item.kind === "late_return" ? returns.find(row => item.recordId === row.id || `ret-${row.id}` === item.id)
+                  : item.kind === "late_departure" ? departures.find(row => item.recordId === row.id || `dep-${row.id}` === item.id) : undefined;
                 const documentVehicle = item.kind === "document" && canLoadPlanning && snapshot.source === "live" ? planningVehicles.find(row => row.id === item.recordId) : undefined;
                 return <ActionItem
                   key={item.id}
@@ -1183,7 +1185,7 @@ function ActivityRow({
       </button>
       <div className="movement-contact">{wa && <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={"WhatsApp · "+display} title="WhatsApp"><MessageCircle size={17}/></a>}{phone && (
         <Button asChild variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0">
-          <a href={"tel:" + phone.replace(/[\s()-]/g, "")} aria-label={(lang === "fr" ? "Appeler " : "اتصال ") + display}>
+          <a href={"tel:" + phone.replace(/[\s()-]/g, "")} title={(lang === "fr" ? "Appeler " : "اتصال ") + display} aria-label={(lang === "fr" ? "Appeler " : "اتصال ") + display}>
             <Phone size={16} aria-hidden="true" />
           </a>
         </Button>

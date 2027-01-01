@@ -189,8 +189,8 @@ describe("Snapshot live du cockpit", () => {
   });
 
   it("interroge les bonnes fenêtres de création pour chaque période, sans déplacer le jour opérationnel", async () => {
-    const starts = { month: "2025-10-31T23:00:00Z", previous: "2025-09-30T23:00:00Z", week: "2025-11-16T23:30:00Z" };
-    const refs = { month: ["2025-09-30T23:00:00Z", "2025-10-23T23:30:00Z"], previous: ["2025-08-31T23:00:00Z", starts.previous], week: ["2025-11-09T23:30:00Z", starts.week] };
+    const starts = { month: "2025-10-31T23:00:00Z", previous: "2025-09-30T23:00:00Z", week: "2025-11-17T23:00:00Z" };
+    const refs = { month: ["2025-09-30T23:00:00Z", "2025-10-23T23:30:00Z"], previous: ["2025-08-31T23:00:00Z", starts.previous], week: ["2025-11-10T23:00:00Z", "2025-11-16T23:30:00Z"] };
     for (const key of ["month", "previous", "week"] as const) {
       db.reservation.count.mockClear();
       db.reservation.findMany.mockClear().mockImplementation(async q => q.select?.createdAt && q.select?.totalTTC

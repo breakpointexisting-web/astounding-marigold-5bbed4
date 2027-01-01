@@ -173,3 +173,19 @@ describe("présentation selon les droits", () => {
     expect(html).not.toContain("véhicules disponibles");
   });
 });
+
+
+it("aligne les totaux, les dates et les graduations sur sept jours civils", () => {
+  const snapshot = buildDemoSnapshot({}, "week", new Date("2026-12-19T14:00:00Z"));
+  const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue")!;
+  Object.assign(revenue, { value: 700, spark: [100, 0, 100, 100, 0, 200, 200], prevTotal: 0 });
+  const html = renderToStaticMarkup(createElement(FinanceSummary, { snapshot, lang: "fr" }));
+  expect(html).toContain("5 / 7");
+  expect(html).toContain(formatMAD(100));
+  expect(html).toContain("13 déc.");
+  expect(html).toContain("19 déc.");
+  expect(html).not.toMatch(/2026,? 1[0-9]:00/);
+  expect(html.match(/data-secondary=/g)).toHaveLength(4);
+  expect(html).toContain('class="finance-canvas"');
+  expect(html).toContain('data-kind="terminal"');
+});
