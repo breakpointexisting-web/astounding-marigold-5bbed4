@@ -53,6 +53,13 @@ it.each([0, 1, 14, 50, 200])("affiche le fonds de flotte pour %s véhicules avec
   })), kpis: demo.kpis.map(kpi => kpi.id === "available" ? { ...kpi, value: count } : kpi) };
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
   expect(html).toContain(`<span class="sr-only">${count}</span> <span class="sr-only">véhicules</span>`);
+  // Une place par véhicule tant que c'est lisible, puis une barre proportionnelle.
+  const bays = html.match(/class="fleet-bay"/g) ?? [];
+  if (count > 0 && count <= 28) {
+    expect(bays).toHaveLength(count);
+    return;
+  }
+  expect(bays).toHaveLength(0);
   const visual = html.split('class="pilot-fleet-visual"')[1].split('class="pilot-fleet-summary"')[0];
   expect(visual.match(/flex-grow:/g) ?? []).toHaveLength(count > 0 ? 1 : 0);
 });
