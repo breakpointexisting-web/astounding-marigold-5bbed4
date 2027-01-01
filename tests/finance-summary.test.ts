@@ -11,6 +11,8 @@ import type { KpiData } from "@/lib/cockpit/dashboard-types";
 vi.mock("@/components/cockpit/workspace.css", () => ({}));
 vi.mock("@/components/cockpit/pilot/pilot.css", () => ({}));
 vi.mock("@/components/cockpit/operational-panels.css", () => ({}));
+vi.mock("@/components/cockpit/premium.css", () => ({}));
+vi.mock("@/components/cockpit/aurora.css", () => ({}));
 
 function render(overrides: Partial<KpiData>, source: "demo" | "live" = "demo", mobile = false) {
   const snapshot = buildDemoSnapshot({}, "month", new Date("2026-12-03T14:00:00Z"));

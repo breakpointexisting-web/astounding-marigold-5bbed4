@@ -8,6 +8,8 @@ import { buildDemoSnapshot } from "@/lib/cockpit/dashboard-demo";
 vi.mock("@/components/cockpit/workspace.css", () => ({}));
 vi.mock("@/components/cockpit/pilot/pilot.css", () => ({}));
 vi.mock("@/components/cockpit/operational-panels.css", () => ({}));
+vi.mock("@/components/cockpit/premium.css", () => ({}));
+vi.mock("@/components/cockpit/aurora.css", () => ({}));
 const snapshot = buildDemoSnapshot({}, new Date("2026-12-07T12:00:00Z"));
 const noop = () => {};
 function dashboard(options: { loading?: boolean; error?: boolean; lang?: "fr" | "ar"; canNavigate?: (tab: string) => boolean } = {}) {

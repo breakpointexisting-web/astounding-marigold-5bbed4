@@ -71,35 +71,35 @@ html:is(.midnight,.dark) :is(:root .ck.dispatch-shell[data-dashboard],.dispatch-
 }
 /* La vue Flotte et sa fiche portée en portail partagent les rôles sombres du cockpit. */
 html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab=vehicles], body:has(.dispatch-workspace[data-active-tab=vehicles]) :is([data-fleet-detail], .fleet-filter-sheet, [data-slot=select-content])) {
-  --arc-tarmac:#101215; --dispatch-canvas:#101215; --dispatch-paper:#1a1d22;
-  --ds-focus:#b9f227;
-  --dispatch-ink:#f4f6f9; --dispatch-muted:#bac3cf; --dispatch-line:#3a4149; --dispatch-tint:#30363e;
-  --surface-card:#1a1d22; --surface-overlay:#1a1d22; --surface-hover:#30363e; --surface-selected:#303a25;
-  --surface-card-hover:#30363e; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#bac3cf; --text-meta:#bac3cf; --text-faint:#bac3cf;
-  --border:#3a4149; --line:#3a4149; --color-line:#3a4149; --foreground:#f4f6f9; --popover-foreground:#f4f6f9; --ink:#f4f6f9;
-  --ck-ink:#f4f6f9; --ck-text:#e2e7ed; --ck-muted:#bac3cf; --ck-subtle:#bac3cf; --ck-surface:#1a1d22; --ck-sunken:#2a3038;
-  --color-ck-ink:#f4f6f9; --color-ck-text:#e2e7ed; --color-ck-muted:#bac3cf; --color-ck-surface:#1a1d22; --color-ck-sunken:#2a3038;
-  --color-surface-card:#1a1d22; --color-surface-hover:#30363e; --color-surface-selected:#303a25;
+  --arc-tarmac:#0a1020; --dispatch-canvas:#0a1020; --dispatch-paper:#121a2f;
+  --ds-focus:#aaa5ff;
+  --dispatch-ink:#f4f6f9; --dispatch-muted:#b3bfd6; --dispatch-line:#2a3653; --dispatch-tint:#1e2942;
+  --surface-card:#121a2f; --surface-overlay:#121a2f; --surface-hover:#1e2942; --surface-selected:#232650;
+  --surface-card-hover:#1e2942; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#b3bfd6; --text-meta:#b3bfd6; --text-faint:#b3bfd6;
+  --border:#2a3653; --line:#2a3653; --color-line:#2a3653; --foreground:#f4f6f9; --popover-foreground:#f4f6f9; --ink:#f4f6f9;
+  --ck-ink:#f4f6f9; --ck-text:#e2e7ed; --ck-muted:#b3bfd6; --ck-subtle:#b3bfd6; --ck-surface:#121a2f; --ck-sunken:#18223a;
+  --color-ck-ink:#f4f6f9; --color-ck-text:#e2e7ed; --color-ck-muted:#b3bfd6; --color-ck-surface:#121a2f; --color-ck-sunken:#18223a;
+  --color-surface-card:#121a2f; --color-surface-hover:#1e2942; --color-surface-selected:#232650;
   color:var(--dispatch-ink);
 }
 /* Les autres espaces opérationnels partagent les rôles sombres du cockpit. */
 html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles]), body:has(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles])) :is([data-slot=dialog-content], [data-slot=sheet-content], [data-slot=select-content], [data-slot=dropdown-menu-content])) {
-  --arc-tarmac:#101215; --dispatch-canvas:#101215; --dispatch-paper:#1a1d22;
-  --ds-focus:#b9f227;
-  --dispatch-ink:#f4f6f9; --dispatch-muted:#bac3cf; --dispatch-selected:#303a25; --ds-field-placeholder:#bac3cf; --ds-field-border:#59636f; --dispatch-line:#3a4149; --dispatch-tint:#30363e;
-  --surface-card:#1a1d22; --surface-overlay:#1a1d22; --surface-hover:#30363e; --surface-selected:#303a25;
-  --surface-secondary:#292f37; --surface-raised:#292f37; --surface-subtle:#292f37; --surface-field:#292f37;
-  --surface-card-hover:#30363e; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#bac3cf; --text-meta:#bac3cf; --text-faint:#bac3cf;
-  --border:#3a4149; --line:#3a4149; --color-line:#3a4149; --card-foreground:#f4f6f9; --color-card-foreground:#f4f6f9; --foreground:#f4f6f9; --popover-foreground:#f4f6f9; --ink:#f4f6f9;
-  --ck-ink:#f4f6f9; --ck-text:#e2e7ed; --ck-muted:#bac3cf; --ck-subtle:#bac3cf; --ck-surface:#1a1d22; --ck-sunken:#2a3038;
-  --color-ck-ink:#f4f6f9; --color-ck-text:#e2e7ed; --color-ck-muted:#bac3cf; --color-ck-surface:#1a1d22; --color-ck-sunken:#2a3038;
-  --color-surface-card:#1a1d22; --color-surface-hover:#30363e; --color-surface-selected:#303a25;
-  --vj-ink:#f4f6f9; --vj-muted:#bac3cf; --vj-faint:#bac3cf; --vj-line:#3a4149; --vj-line-strong:#59636f; --vj-panel-3:#252b32;
-  --ds-dashboard-paper:#1a1d22; --ds-tint:#252b32; --ds-sunken:#252b32; --ds-selected:#303a25; --ds-line:#3a4149; --ds-line-strong:#59636f; --ds-text:#e2e7ed; --studio-muted:#bac3cf; --studio-edge:#3a4149; --ds-surface:#1a1d22; --ds-ink:#f4f6f9; --ds-muted:#bac3cf; --color-ds-ink:#f4f6f9; --color-ds-subtle:#bac3cf;
-  --cx-sheet-bg:#1a1d22; --cx-dock-bg:#1a1d22; --cx-sheet-solid:#1a1d22; --cx-sheet-band:#1a1d22; --cx-sheet-border:#3a4149;
-  --section-header-start:#1a1d22; --section-header-end:#1a1d22; --section-glow:transparent; --section-accent:#3a4149; --section-line:#3a4149; --section-surface:#1a1d22;
-  --section-dark-start:#1a1d22; --section-dark-end:#1a1d22; --section-dark-glow:transparent; --section-dark-line:#3a4149; --section-dark-surface:#1a1d22;
-  --tile-1:#1a1d22; --tile-2:#1a1d22; --tile-3:#1a1d22; --tile-4:#1a1d22; --tile-5:#1a1d22;
+  --arc-tarmac:#0a1020; --dispatch-canvas:#0a1020; --dispatch-paper:#121a2f;
+  --ds-focus:#aaa5ff;
+  --dispatch-ink:#f4f6f9; --dispatch-muted:#b3bfd6; --dispatch-selected:#232650; --ds-field-placeholder:#b3bfd6; --ds-field-border:#4f6087; --dispatch-line:#2a3653; --dispatch-tint:#1e2942;
+  --surface-card:#121a2f; --surface-overlay:#121a2f; --surface-hover:#1e2942; --surface-selected:#232650;
+  --surface-secondary:#18223a; --surface-raised:#18223a; --surface-subtle:#18223a; --surface-field:#18223a;
+  --surface-card-hover:#1e2942; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#b3bfd6; --text-meta:#b3bfd6; --text-faint:#b3bfd6;
+  --border:#2a3653; --line:#2a3653; --color-line:#2a3653; --card-foreground:#f4f6f9; --color-card-foreground:#f4f6f9; --foreground:#f4f6f9; --popover-foreground:#f4f6f9; --ink:#f4f6f9;
+  --ck-ink:#f4f6f9; --ck-text:#e2e7ed; --ck-muted:#b3bfd6; --ck-subtle:#b3bfd6; --ck-surface:#121a2f; --ck-sunken:#18223a;
+  --color-ck-ink:#f4f6f9; --color-ck-text:#e2e7ed; --color-ck-muted:#b3bfd6; --color-ck-surface:#121a2f; --color-ck-sunken:#18223a;
+  --color-surface-card:#121a2f; --color-surface-hover:#1e2942; --color-surface-selected:#232650;
+  --vj-ink:#f4f6f9; --vj-muted:#b3bfd6; --vj-faint:#b3bfd6; --vj-line:#2a3653; --vj-line-strong:#4f6087; --vj-panel-3:#18223a;
+  --ds-dashboard-paper:#121a2f; --ds-tint:#18223a; --ds-sunken:#18223a; --ds-selected:#232650; --ds-line:#2a3653; --ds-line-strong:#4f6087; --ds-text:#e2e7ed; --studio-muted:#b3bfd6; --studio-edge:#2a3653; --ds-surface:#121a2f; --ds-ink:#f4f6f9; --ds-muted:#b3bfd6; --color-ds-ink:#f4f6f9; --color-ds-subtle:#b3bfd6;
+  --cx-sheet-bg:#121a2f; --cx-dock-bg:#121a2f; --cx-sheet-solid:#121a2f; --cx-sheet-band:#121a2f; --cx-sheet-border:#2a3653;
+  --section-header-start:#121a2f; --section-header-end:#121a2f; --section-glow:transparent; --section-accent:#2a3653; --section-line:#2a3653; --section-surface:#121a2f;
+  --section-dark-start:#121a2f; --section-dark-end:#121a2f; --section-dark-glow:transparent; --section-dark-line:#2a3653; --section-dark-surface:#121a2f;
+  --tile-1:#121a2f; --tile-2:#121a2f; --tile-3:#121a2f; --tile-4:#121a2f; --tile-5:#121a2f;
   --tile-ink-1:#f4f6f9; --tile-ink-2:#f4f6f9; --tile-ink-3:#f4f6f9; --tile-ink-4:#f4f6f9; --tile-ink-5:#f4f6f9;
   color:var(--dispatch-ink);
 }
