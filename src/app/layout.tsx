@@ -26,6 +26,7 @@ import "./module-mobile-comfort.css";
 import "./calendar-planning.css";
 /* Palette Aurora (indigo, violet, rose, cyan) : reste le tout dernier import. */
 import "./aurora-theme.css";
+import "./aurora-modules.css";
 import { Providers } from "@/components/providers";
 import { SkipToContent } from "@/components/shared/skip-to-content";
 

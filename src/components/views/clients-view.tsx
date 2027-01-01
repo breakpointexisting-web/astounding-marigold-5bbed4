@@ -28,6 +28,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FormSection, FormNav } from "@/components/ui/form-section";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatDate, formatMAD } from "@/lib/format";
@@ -1104,7 +1105,16 @@ function ClientFormDialog({
           }
         } : undefined}>
           <DialogBody className="space-y-4">
-          {canScan && <fieldset className="space-y-3 rounded-lg border border-border p-3">
+          <FormNav items={[
+            ...(canScan ? [{ id: "client-scan", label: { fr: "Scan", ar: "المسح" } }] : []),
+            { id: "client-identite", label: { fr: "Identité", ar: "الهوية" } },
+            { id: "client-pieces", label: { fr: "Pièces", ar: "الوثائق" } },
+            { id: "client-permis", label: { fr: "Permis", ar: "رخصة السياقة" } },
+            { id: "client-coordonnees", label: { fr: "Coordonnées", ar: "معلومات الاتصال" } },
+            ...(canScan ? [{ id: "client-tasrih", label: "Tasrih" }] : []),
+            { id: "client-statut", label: { fr: "Statut et notes", ar: "الحالة والملاحظات" } },
+          ]} />
+          {canScan && <fieldset id="client-scan" className="space-y-3 rounded-lg border border-border p-3">
             <legend className="px-1 text-sm font-semibold">{tx("Scanner et joindre les pièces", "مسح الوثائق وإرفاقها")}</legend>
             {vision && <p className="text-sm font-medium">{tx("Lecture : Cloudflare", "القراءة: Cloudflare")}</p>}
             <p className="text-sm text-muted-foreground">{vision
@@ -1143,6 +1153,7 @@ function ClientFormDialog({
               disabled={scanning || saving} onClick={retry}>{tx("Réessayer", "إعادة المحاولة")}</Button>}
           </fieldset>}
 
+          <FormSection id="client-identite" icon="client" title={tx("Identité", "الهوية")}>
           <div className="space-y-1.5">
             <Label htmlFor="type">{trUi("ui.type_de_client")}</Label>
             <Select name="type" defaultValue={client?.type || "individual"}>
@@ -1170,6 +1181,9 @@ function ClientFormDialog({
             <Input id="companyName" name="companyName" defaultValue={client?.companyName || ""} />
           </div>
 
+          </FormSection>
+
+          <FormSection id="client-pieces" icon="document" title={tx("Pièces", "الوثائق")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="cin">{trUi("ui.cin_8_caracteres")}</Label>
@@ -1181,6 +1195,9 @@ function ClientFormDialog({
             </div>
           </div>
 
+          </FormSection>
+
+          <FormSection id="client-permis" icon="document-signed" title={tx("Permis", "رخصة السياقة")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="licenseNumber">{trUi("ui.n_permis")}</Label>
@@ -1200,6 +1217,9 @@ function ClientFormDialog({
             </div>
           </div>
 
+          </FormSection>
+
+          <FormSection id="client-coordonnees" icon="phone" title={tx("Coordonnées", "معلومات الاتصال")}>
           <div className="space-y-1.5">
             <Label htmlFor="phone">{trUi("ui.telephone")}</Label>
             <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required defaultValue={client?.phone} placeholder="+212 6XX-XXXXXX" />
@@ -1251,6 +1271,11 @@ function ClientFormDialog({
             <Textarea id="address" name="address" defaultValue={client?.address || ""} rows={2} />
           </div>
 
+          </FormSection>
+
+          {canScan && <div id="client-tasrih"><ClientTasrihProfileFields profile={client} ar={ar} /></div>}
+
+          <FormSection id="client-statut" icon="checklist" title={tx("Statut et notes", "الحالة والملاحظات")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="kycStatus">{trUi("ui.statut_kyc")}</Label>
@@ -1265,8 +1290,6 @@ function ClientFormDialog({
             </div>
           </div>
 
-          {canScan && <ClientTasrihProfileFields profile={client} ar={ar} />}
-
           <div className="space-y-1.5">
             <Label htmlFor="notes">{trUi("ui.notes")}</Label>
             <Textarea id="notes" name="notes" defaultValue={client?.notes || ""} rows={2} />
@@ -1276,6 +1299,7 @@ function ClientFormDialog({
             <input type="checkbox" checked={reviewed} disabled={scanning || saving} onChange={event => setReviewed(event.target.checked)} />
             {tx("J’ai vérifié les champs avec les pièces avant l’enregistrement.", "تحققت من الحقول بمقارنتها بالوثائق قبل الحفظ.")}
           </label>}
+          </FormSection>
           </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close} disabled={saving || scanning}>{trUi("common.cancel")}</Button>

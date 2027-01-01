@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FormSection, FormSummary } from "@/components/ui/form-section";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { formatMAD, formatDate } from "@/lib/format";
 import { PAYMENT_STATUS, PAYMENT_METHOD } from "@/lib/constants";
@@ -695,8 +696,11 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
         </DialogHeader>
 
         <form onSubmit={handleSubmit} data-dialog-form="">
-          <DialogBody className="space-y-4">
+          <DialogBody>
+          <div className="form-with-summary">
+          <div className="form-with-summary-main">
           {/* Client */}
+          <FormSection icon="client" title={lang === "ar" ? "العميل" : "Client"}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="clientName">{trUi("ui.client_raison_sociale")}</Label>
@@ -716,7 +720,10 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
             </div>
           </div>
 
+          </FormSection>
+
           {/* Lignes */}
+          <FormSection icon="invoice" title={lang === "ar" ? "البنود" : "Lignes"}>
           <div className="rounded-lg p-4 bg-surface-card">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-semibold">{trUi("ui.lignes_de_facturation")}</h3>
@@ -775,28 +782,10 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
             </div>
           </div>
 
-          {/* Aperçu totaux — div au rendu Card (meme piege que le detail :
-              [data-slot="card"] ecrase bg-surface-secondary). */}
-          <div className="flex flex-col gap-3 rounded-card border border-border bg-surface-secondary shadow-hairline dark:border-line dark:shadow-none">
-            <CardContent className="p-4 space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">{trUi("ui.sous_total_ht")}</span>
-                <span className="font-medium">{formatMAD(subtotalHT)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="flex items-center gap-1 text-muted-foreground">
-                  <AppIcon name="tax" size="sm" /> {trUi("ui.tva_20")}
-                </span>
-                <span className="font-medium">{formatMAD(tvaAmount)}</span>
-              </div>
-              <div className="pt-1.5 flex justify-between">
-                <span className="font-semibold">{trUi("ui.total_ttc")}</span>
-                <span className="text-lg font-bold">{formatMAD(totalTTC)}</span>
-              </div>
-            </CardContent>
-          </div>
+          </FormSection>
 
           {/* Paiement */}
+          <FormSection icon="payment" title={lang === "ar" ? "الدفع والملاحظات" : "Paiement et notes"}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="paymentStatus">{trUi("ui.statut_paiement")}</Label>
@@ -827,6 +816,16 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
             <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder={trUi("ui.notes_internes_4f1eac")} />
           </div>
 
+          </FormSection>
+
+          </div>
+          <FormSummary title={lang === "ar" ? "ملخص الفاتورة" : "Récapitulatif"}
+            totalLabel={trUi("ui.total_ttc")} total={formatMAD(totalTTC)}
+            rows={[
+              { label: trUi("ui.sous_total_ht"), value: formatMAD(subtotalHT) },
+              { label: trUi("ui.tva_20"), value: formatMAD(tvaAmount) },
+            ]} />
+          </div>
           </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>{trUi("common.cancel")}</Button>
