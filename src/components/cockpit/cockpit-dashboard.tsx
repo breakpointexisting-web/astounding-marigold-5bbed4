@@ -28,6 +28,7 @@ import "./pilot/pilot.css";
 import "./operational-panels.css";
 /* Finition premium : dernière couche, après toutes les autres. */
 import "./premium.css";
+import "./aurora.css";
 import { PilotKpis } from "./pilot/pilot-top";
 import type { ChartPresentation } from "./chart-motion";
 import { FinanceSummary } from "./finance-summary";
@@ -951,6 +952,10 @@ export function CockpitDashboard({
                 />;
               })}
             </ul>
+          )}
+
+          {actions.length > 0 && actions.length < 3 && !isMobile && !hasActiveActionFilters && !hasActionWarning && hasActionSources && !stale && (
+            <p className="inbox-quiet"><CircleCheck size={20} aria-hidden="true" />{lang === "fr" ? "Aucune autre action en attente." : "لا توجد إجراءات أخرى معلقة."}</p>
           )}
 
           {actions.length > 0 && (

@@ -24,6 +24,8 @@ import "./signature-atelier.css";
 import "./module-mobile-comfort.css";
 /* Les refinements du calendrier doivent primer sur les palettes partagées. */
 import "./calendar-planning.css";
+/* Palette Aurora (indigo, violet, rose, cyan) : reste le tout dernier import. */
+import "./aurora-theme.css";
 import { Providers } from "@/components/providers";
 import { SkipToContent } from "@/components/shared/skip-to-content";
 

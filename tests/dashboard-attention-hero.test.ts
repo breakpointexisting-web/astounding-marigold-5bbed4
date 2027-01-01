@@ -8,6 +8,8 @@ import type { DashboardSnapshot } from "@/lib/cockpit/dashboard-types";
 vi.mock("@/components/cockpit/workspace.css", () => ({}));
 vi.mock("@/components/cockpit/pilot/pilot.css", () => ({}));
 vi.mock("@/components/cockpit/operational-panels.css", () => ({}));
+vi.mock("@/components/cockpit/premium.css", () => ({}));
+vi.mock("@/components/cockpit/aurora.css", () => ({}));
 
 const now = new Date("2026-12-07T10:00:00Z");
 const snapshot = buildDemoSnapshot({}, now);
