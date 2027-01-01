@@ -21,7 +21,7 @@ const render = (data: DashboardSnapshot, options: { loading?: boolean; error?: b
     onOpenReservation: noop, loading: options.loading, error: options.error,
   }),
 );
-const hero = (html: string) => html.match(/<header class="command-hero">[\s\S]*?<\/header>/)?.[0] ?? "";
+const hero = (html: string) => html.match(/<header class="command-hero"[^>]*>[\s\S]*?<\/header>/)?.[0] ?? "";
 
 describe("signal intégré au héros", () => {
   it("conserve le dossier critique et son accès dans le héros", () => {

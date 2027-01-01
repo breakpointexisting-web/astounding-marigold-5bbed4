@@ -71,7 +71,6 @@
     background: var(--aurora-card);
     box-shadow: var(--aurora-shadow);
   }
-  & .pilot-kpis .pilot-kpi-card::before { content: none; }
   & .pilot-kpis .pilot-kpi-card:hover { transform: none; border-color: var(--aurora-line-strong); box-shadow: var(--aurora-shadow-hover); }
   & :is(.operational-inbox, .dispatch-ticket, .finance-mini:not(.finance-mini-mobile) > *, .gantt) { padding: var(--pad); }
 
@@ -107,9 +106,47 @@
     background: var(--aurora-card);
     box-shadow: none;
   }
-  /* Sans photo, le bandeau porte sa propre matière : un voile indigo. */
+  /* Sans photo : le ciel de la journée, éclairé depuis la position du soleil (--sun). */
   & .command-hero:not([data-photo]) { border-color: var(--tone-hero-line); }
   & .command-hero:not([data-photo]) .shift-heading { background: var(--tone-hero); }
+  & .command-hero[data-phase] { --sky-a: var(--sky-day-a); --sky-b: var(--sky-day-b); --sky-sun: var(--sky-day-sun); --sky-glow: var(--sky-day-glow); }
+  & .command-hero[data-phase="dawn"] { --sky-a: var(--sky-dawn-a); --sky-b: var(--sky-dawn-b); --sky-sun: var(--sky-dawn-sun); --sky-glow: var(--sky-dawn-glow); }
+  & .command-hero[data-phase="dusk"] { --sky-a: var(--sky-dusk-a); --sky-b: var(--sky-dusk-b); --sky-sun: var(--sky-dusk-sun); --sky-glow: var(--sky-dusk-glow); }
+  & .command-hero[data-phase="night"] { --sky-a: var(--sky-night-a); --sky-b: var(--sky-night-b); --sky-sun: var(--sky-night-sun); --sky-glow: var(--sky-night-glow); }
+  & .command-hero[data-phase]:not([data-photo]) .shift-heading {
+    display: block;
+    background: radial-gradient(420px 240px at var(--sun) 78%, var(--sky-glow), transparent 72%), linear-gradient(172deg, var(--sky-a) 20%, var(--sky-b) 100%);
+  }
+  & .day-horizon { position: relative; padding: 0 20px 12px; }
+  & .horizon-caption { position: absolute; inset-block-start: 0; inset-inline-start: 20px; white-space: nowrap; color: var(--aurora-text); font-size: 13px; font-weight: 600; line-height: 18px; }
+  & .horizon-sky { position: relative; height: 88px; }
+  & .horizon-sky > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  &:is([dir="rtl"], [dir="rtl"] *) .horizon-sky > svg { transform: scaleX(-1); }
+  & .horizon-sky path { fill: none; vector-effect: non-scaling-stroke; }
+  & .horizon-ground { stroke: var(--sky-line); stroke-width: 1; }
+  & .horizon-path { stroke: var(--sky-track); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+  & .horizon-done { stroke: var(--aurora-series); stroke-width: 2; }
+  & .horizon-sun { position: absolute; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: var(--sky-sun); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky-sun) 30%, transparent), 0 0 32px 8px color-mix(in srgb, var(--sky-sun) 55%, transparent); }
+  & .command-hero[data-phase="night"] .horizon-sun { background: radial-gradient(circle at 72% 32%, transparent 46%, var(--sky-sun) 49%); box-shadow: 0 0 28px 4px color-mix(in srgb, var(--sky-sun) 34%, transparent); }
+  & .horizon-stop { position: absolute; width: 0; height: 0; }
+  & .shift-heading .horizon-stop > button { position: absolute; inset: -22px auto auto -22px; display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; }
+  & .shift-heading .horizon-stop > button:enabled:hover { background: none; }
+  & .horizon-dot { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--aurora-card); border-radius: 50%; background: var(--aurora-indigo); color: #fff; font-size: 12px; box-shadow: 0 2px 8px -2px rgb(17 23 41 / .35); transition: scale 160ms var(--ease); }
+  & button[data-kind="return"] > .horizon-dot { border-color: var(--aurora-indigo); background: var(--aurora-card); color: var(--aurora-link); }
+  & .horizon-stop[data-state="late"] .horizon-dot { border-color: var(--aurora-card); background: var(--status-danger-solid); color: #fff; }
+  & .horizon-stop > button:hover > .horizon-dot { scale: 1.14; }
+  & .horizon-label { position: absolute; inset-block-start: -14px; inset-inline-start: 22px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 99px; background: color-mix(in srgb, var(--aurora-card) 88%, transparent); color: var(--aurora-text); font-size: 13px; font-weight: 500; white-space: nowrap; box-shadow: var(--aurora-shadow); }
+  & .horizon-stop[data-side="before"] .horizon-label { inset-inline: auto 22px; }
+  & .horizon-stop[data-side="above"] .horizon-label { inset-block-start: -50px; inset-inline: auto -14px; }
+  & .horizon-label b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  & .horizon-hours { position: relative; height: 20px; margin-block-start: 4px; color: var(--aurora-text); font-size: 12px; font-variant-numeric: tabular-nums; }
+  & .horizon-hours > span { position: absolute; inset-block-start: 0; transform: translateX(-50%); white-space: nowrap; }
+  & .horizon-hours > span[data-edge="start"] { transform: none; }
+  & .horizon-hours > span[data-edge="end"] { transform: translateX(-100%); }
+  & .horizon-hours[dir="rtl"] > span { transform: translateX(50%); }
+  & .horizon-hours[dir="rtl"] > span[data-edge="start"] { transform: none; }
+  & .horizon-hours[dir="rtl"] > span[data-edge="end"] { transform: translateX(100%); }
+  & .horizon-hours > .horizon-now { padding: 0 8px; border-radius: 99px; background: var(--aurora-text); color: var(--aurora-card); font-weight: 650; line-height: 20px; }
   & .shift-heading::before { content: none; }
   & .shift-console {
     grid-area: 1 / 1;
@@ -288,6 +325,41 @@
   & .pilot-kpis :is(.pilot-kpi[data-kpi="available"], .pilot-billing-side).pilot-kpi-card.pilot-kpi-card:hover { border-color: color-mix(in srgb, var(--t-line) 72%, var(--t-ink)); }
   & .pilot-kpis :is(.pilot-kpi[data-kpi="available"], .pilot-billing-side) .pilot-kpi-icon { background: var(--t-chip); color: var(--t-ink); }
   & .pilot-kpis :is(.pilot-check, .pilot-billing-side > .pilot-billing-action) { border-block-start-color: color-mix(in srgb, var(--t-line) 88%, var(--t-ink)); }
+
+  /* Parking vu du ciel : une place par véhicule. */
+  & .fleet-parking { display: grid; grid-template-columns: repeat(var(--bays), minmax(0, 1fr)); row-gap: 6px; padding-block: 2px; }
+  & .fleet-bay { --car: var(--status-success); display: grid; place-items: center; height: 46px; border-inline-start: 1px solid var(--bay-line); border-block-end: 1px solid var(--bay-line); }
+  & .fleet-bay:last-child, & .fleet-bay:nth-child(14) { border-inline-end: 1px solid var(--bay-line); }
+  & .fleet-bay svg { width: min(20px, 86%); height: 36px; overflow: visible; }
+  & .fleet-bay :is(.car-body, .car-mirror) { fill: var(--car); }
+  & .fleet-bay .car-glass { fill: var(--car-glass); }
+  & .fleet-bay .car-light { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; opacity: .85; }
+  & .fleet-bay[data-fleet="maintenance"] { --car: var(--status-warning); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--status-warning) 20%, transparent) 0 4px, transparent 4px 9px); }
+  & .fleet-bay[data-fleet="reserved"] { --car: var(--aurora-blue); }
+  & .fleet-bay[data-fleet="out"] { --car: var(--aurora-muted); }
+  & .fleet-bay[data-fleet="rented"] .car-body { fill: color-mix(in srgb, var(--aurora-series) 9%, transparent); stroke: var(--aurora-series); stroke-width: 1.4; stroke-dasharray: 3 2.6; }
+  & .fleet-bay[data-fleet="rented"] :is(.car-mirror, .car-glass, .car-light) { display: none; }
+
+  /* Facturation : la place libre montre l'ampleur, pas du vide. */
+  & .billing-visual { display: flex; align-items: center; gap: 12px; margin-block: auto; padding-block: 12px; }
+  & .billing-visual p { color: var(--aurora-text); font-size: 14px; font-weight: 650; line-height: 18px; font-variant-numeric: tabular-nums; }
+  & .billing-visual small { display: block; color: var(--aurora-muted); font-size: 12px; font-weight: 450; line-height: 16px; }
+  & .dossier-pile { flex: none; overflow: visible; }
+  & .dossier-pile path { fill: var(--sheet); stroke: color-mix(in srgb, var(--t-ink) 62%, var(--sheet)); stroke-width: 1; stroke-linejoin: round; }
+  & .dossier-pile .dossier-tray { fill: var(--t-chip); stroke: none; }
+  & .dossier-pile .dossier-lines { fill: none; stroke-width: 1.6; stroke-linecap: round; opacity: .55; }
+  & .due-ring { position: relative; display: grid; flex: none; place-items: center; width: 72px; height: 72px; color: var(--t-ink); }
+  & .due-ring > * { grid-area: 1 / 1; }
+  & .due-ring svg:first-child { width: 72px; height: 72px; }
+  & .due-ring circle { fill: none; stroke: var(--t-chip); stroke-width: 5; }
+  & .due-ring .due-ring-value { stroke: var(--t-solid, var(--t-ink)); stroke-linecap: round; }
+  & .billing-visual[data-clear] { --t-solid: var(--status-success); }
+  & .due-ring b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* Reflet sous la souris. */
+  & .pilot-kpis .pilot-kpi-card { position: relative; }
+  & .pilot-kpis .pilot-kpi-card::before { content: ""; position: absolute; inset: 0; z-index: 0; border: 0; border-radius: inherit; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--card-glint), transparent 70%); opacity: 0; pointer-events: none; transition: opacity 240ms ease; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { & .pilot-kpis .pilot-kpi-card:hover::before { opacity: 1; } }
 
   /* Carte « Encaissements » : le seul dégradé plein. */
   & .pilot-kpis .pilot-kpi[data-kpi="revenue"]:not(.pilot-billing) {
@@ -517,6 +589,11 @@
     & .shift-intro { display: block; }
     & .shift-heading button { margin: 0; }
     & .shift-heading > .mobile-hero-return { align-self: stretch; margin: 0 16px 16px; }
+    & .command-hero[data-phase]:not([data-photo]) .shift-heading { display: flex; }
+    & .day-horizon { width: 100%; padding: 0 16px 12px; }
+    & .horizon-caption { position: static; max-width: none; margin-block-end: 8px; }
+    & .horizon-sky { height: 84px; }
+    & .horizon-label { display: none; }
     & .inbox-actions { justify-content: flex-end; }
     & .inbox-actions > * { margin: 0; }
     /* Détails financiers dépliés : une surface neutre, posée sur le dégradé. */
@@ -577,6 +654,14 @@
 /* ---------- Mouvement : bref, coupé si l'utilisateur le demande ---------- */
 @media (prefers-reduced-motion: no-preference) {
   #contenu-principal#contenu-principal .pilot-root.pilot-root.pilot-root {
+    & .horizon-trail { animation: horizon-draw 1100ms var(--ease) both; }
+    & .horizon-sun { animation: horizon-rise 700ms 500ms var(--ease) both; }
+    & .horizon-stop { animation: horizon-rise 420ms 800ms var(--ease) both; }
+    & .fleet-bay:not([data-fleet="rented"]) svg { animation: car-park 620ms calc(120ms + var(--i) * 38ms) var(--ease) both; }
+    & .dossier-pile g { animation: sheet-drop 360ms calc(200ms + var(--i) * 40ms) var(--ease) both; }
+    & .due-ring-value { animation: ring-draw 900ms 200ms var(--ease) both; }
+  }
+  #contenu-principal#contenu-principal .pilot-root.pilot-root.pilot-root {
     & :is(button, a, select) { transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease; }
     & .pilot-kpis .pilot-kpi-card { transition: border-color 180ms ease, box-shadow 180ms var(--ease); }
   }
@@ -588,3 +673,9 @@
 }
 /* Le fond de page reste uni : la hiérarchie vient des cartes. */
 #contenu-principal.dispatch-scroll:has(.pilot-root) { background: var(--aurora-bg); }
+
+@keyframes horizon-draw { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+@keyframes horizon-rise { from { opacity: 0; translate: 0 10px; } }
+@keyframes car-park { from { opacity: 0; translate: 0 26px; } }
+@keyframes sheet-drop { from { opacity: 0; translate: 0 -14px; } }
+@keyframes ring-draw { from { stroke-dasharray: 0 var(--ring); } }
