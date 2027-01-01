@@ -341,3 +341,277 @@
   #contenu-principal .pilot-root.pilot-root.pilot-root .dispatch-ticket-schedule:has(.dispatch-overdue-departure) > div { grid-row: auto; }
   #contenu-principal .pilot-root.pilot-root.pilot-root .dispatch-overdue-departure { text-align: start; }
 }
+
+
+/* =====================================================================
+   EXECUTIVE PREMIUM — SaaS cockpit finish
+   ---------------------------------------------------------------------
+   A calmer visual system for the agency workspace: deep ink canvas,
+   restrained indigo accent, stronger information hierarchy and tactile
+   controls. All rules stay scoped to the dashboard and preserve the data
+   contracts, actions, responsive behavior and RTL support.
+   ===================================================================== */
+#contenu-principal .pilot-root.pilot-root.pilot-root {
+  --exec-ink: #101828;
+  --exec-muted: #667085;
+  --exec-line: #e4e7ec;
+  --exec-panel: #ffffff;
+  --exec-panel-soft: #f8fafc;
+  --exec-accent: #635bff;
+  --exec-accent-dark: #4f46e5;
+  --exec-positive: #079455;
+  --exec-warning: #dc6803;
+  --exec-danger: #d92d20;
+  --exec-shadow: 0 1px 2px rgb(16 24 40 / .04), 0 12px 32px -18px rgb(16 24 40 / .18);
+  --exec-shadow-hover: 0 3px 8px rgb(16 24 40 / .08), 0 24px 44px -20px rgb(16 24 40 / .22);
+  --exec-radius: 18px;
+}
+:is(.midnight, .dark) #contenu-principal .pilot-root.pilot-root.pilot-root {
+  --exec-ink: #f2f4f7;
+  --exec-muted: #98a2b3;
+  --exec-line: rgb(255 255 255 / .095);
+  --exec-panel: #171a22;
+  --exec-panel-soft: #11141b;
+  --exec-accent: #8b7cff;
+  --exec-accent-dark: #a69cff;
+  --exec-positive: #47cd89;
+  --exec-warning: #fdb022;
+  --exec-danger: #f97066;
+  --exec-shadow: 0 1px 1px rgb(0 0 0 / .24), 0 18px 42px -22px rgb(0 0 0 / .7);
+  --exec-shadow-hover: 0 2px 5px rgb(0 0 0 / .32), 0 28px 54px -24px rgb(0 0 0 / .82);
+}
+
+/* The workspace itself carries the premium surface; inner modules remain
+   crisp and readable instead of competing with the shell. */
+#contenu-principal.dispatch-scroll:has(.pilot-root) {
+  background:
+    radial-gradient(900px 420px at 80% -8%, color-mix(in srgb, var(--exec-accent) 7%, transparent), transparent 68%),
+    var(--dashboard-background);
+}
+#contenu-principal .pilot-root {
+  gap: 20px;
+  max-width: 1500px;
+  margin-inline: auto;
+  padding-block: 4px 36px;
+}
+
+/* Hero: one clear command surface with a deliberate edge and quiet depth. */
+#contenu-principal .pilot-root .command-hero {
+  gap: 0;
+  border: 1px solid var(--exec-line);
+  border-radius: 24px;
+  background: var(--exec-panel);
+  box-shadow: var(--exec-shadow);
+}
+#contenu-principal .pilot-root .shift-heading {
+  min-height: 192px;
+  border-radius: 23px;
+  background:
+    radial-gradient(700px 280px at 88% 0%, rgb(99 91 255 / .27), transparent 63%),
+    linear-gradient(125deg, #111827 0%, #151a2b 54%, #25224b 100%);
+}
+:is(.midnight, .dark) #contenu-principal .pilot-root .shift-heading {
+  background:
+    radial-gradient(700px 280px at 88% 0%, rgb(139 124 255 / .22), transparent 63%),
+    linear-gradient(125deg, #0b0e14 0%, #111525 54%, #211c42 100%);
+}
+#contenu-principal .pilot-root .shift-heading::before {
+  opacity: .46;
+  inset: -24% -8% -30% 34%;
+  background:
+    radial-gradient(34% 54% at 34% 24%, rgb(139 124 255 / .5), transparent 72%),
+    radial-gradient(40% 54% at 75% 18%, rgb(56 189 248 / .25), transparent 74%),
+    radial-gradient(42% 58% at 86% 82%, rgb(236 72 153 / .18), transparent 76%);
+}
+#contenu-principal .pilot-root .shift-console {
+  min-height: 192px;
+  padding: 28px 32px;
+  gap: 20px;
+}
+#contenu-principal .pilot-root .shift-context {
+  color: rgb(216 222 238 / .72);
+  font-size: 12px;
+  letter-spacing: .02em;
+}
+#contenu-principal .pilot-root .shift-heading h1 {
+  margin: 7px 0 8px;
+  color: #fff;
+  font-size: clamp(32px, 3vw, 48px);
+  font-weight: 650;
+  letter-spacing: -.045em;
+}
+#contenu-principal .pilot-root .shift-summary {
+  color: rgb(234 236 245 / .76);
+  font-size: 14px;
+}
+#contenu-principal .pilot-root .shift-primary-actions { gap: 10px; }
+#contenu-principal .pilot-root .shift-create {
+  min-height: 44px;
+  padding-inline: 16px;
+  border: 1px solid rgb(255 255 255 / .18);
+  border-radius: 12px;
+  background: #fff;
+  color: #312e81;
+  box-shadow: 0 10px 22px -12px rgb(0 0 0 / .5);
+  font-weight: 700;
+}
+#contenu-principal .pilot-root .shift-create:hover { background: #eef2ff; }
+#contenu-principal .pilot-root .shift-refresh {
+  width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border-color: rgb(255 255 255 / .18);
+  background: rgb(255 255 255 / .08);
+  color: #fff;
+}
+#contenu-principal .pilot-root .shift-movements { gap: 8px; }
+#contenu-principal .pilot-root .shift-movement {
+  min-height: 48px;
+  padding-inline: 11px;
+  border: 1px solid rgb(255 255 255 / .13);
+  border-radius: 12px;
+  background: rgb(255 255 255 / .07);
+  color: rgb(255 255 255 / .82);
+  backdrop-filter: blur(10px);
+}
+#contenu-principal .pilot-root .shift-movement:hover:not(:disabled) { background: rgb(255 255 255 / .13); }
+#contenu-principal .pilot-root .shift-movement strong { color: #fff; font-size: 16px; }
+#contenu-principal .pilot-root .shift-movement-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / .14);
+  color: #c7d2fe;
+}
+#contenu-principal .pilot-root .shift-movement-icon[data-movement="returns"] { color: #99f6e4; }
+#contenu-principal .pilot-root .attention-brief {
+  border: 0;
+  border-top: 1px solid var(--exec-line);
+  border-radius: 0 0 23px 23px;
+  background: var(--exec-panel);
+}
+
+/* KPI band: consistent rhythm, slightly more air and a clear featured card. */
+#contenu-principal .pilot-root .pilot-kpis {
+  gap: 14px;
+  align-items: stretch;
+}
+#contenu-principal .pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side) {
+  min-height: 218px;
+  padding: 22px;
+  border: 1px solid var(--exec-line);
+  border-radius: var(--exec-radius);
+  background: var(--exec-panel);
+  box-shadow: var(--exec-shadow);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+#contenu-principal .pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side):hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--exec-accent) 38%, var(--exec-line));
+  box-shadow: var(--exec-shadow-hover);
+}
+#contenu-principal .pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side)::before { display: none; }
+#contenu-principal .pilot-root .pilot-kpis .pilot-kpi-card h3 {
+  gap: 12px;
+  color: var(--exec-muted);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+#contenu-principal .pilot-root .pilot-kpis .pilot-kpi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--kpi-icon-ink, var(--exec-accent)) 13%, var(--exec-panel));
+  color: var(--kpi-icon-ink, var(--exec-accent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kpi-icon-ink, var(--exec-accent)) 22%, transparent);
+}
+#contenu-principal .pilot-root .pilot-kpis .pilot-kpi-value {
+  color: var(--exec-ink);
+  font-size: clamp(34px, 3vw, 44px);
+  font-weight: 720;
+  letter-spacing: -.055em;
+}
+#contenu-principal .pilot-root .pilot-kpis .pilot-kpi[data-kpi="available"] { --kpi-icon-ink: #0e9384; }
+#contenu-principal .pilot-root .pilot-kpis .pilot-billing-side:has(#pilot-kpi-unbilled) { --kpi-icon-ink: #b54708; }
+#contenu-principal .pilot-root .pilot-kpis .pilot-billing-side:has(#pilot-kpi-unpaid) { --kpi-icon-ink: #1570ef; }
+:is(.midnight, .dark) #contenu-principal .pilot-root .pilot-kpis .pilot-kpi[data-kpi="available"] { --kpi-icon-ink: #5eead4; }
+:is(.midnight, .dark) #contenu-principal .pilot-root .pilot-kpis .pilot-billing-side:has(#pilot-kpi-unbilled) { --kpi-icon-ink: #fdb022; }
+:is(.midnight, .dark) #contenu-principal .pilot-root .pilot-kpis .pilot-billing-side:has(#pilot-kpi-unpaid) { --kpi-icon-ink: #84adff; }
+#contenu-principal .pilot-root .pilot-kpis .pilot-kpi[data-kpi="revenue"] {
+  border-color: transparent;
+  background:
+    radial-gradient(260px 160px at 100% 0%, rgb(139 124 255 / .32), transparent 70%),
+    linear-gradient(145deg, #312e81 0%, #4338ca 52%, #5b21b6 100%);
+  box-shadow: 0 18px 36px -18px rgb(79 70 229 / .65);
+}
+#contenu-principal .pilot-root .pilot-kpis .pilot-kpi[data-kpi="revenue"] :is(h3, .pilot-kpi-value, .pilot-kpi-note, .pilot-revenue-comparison) { color: #fff; }
+#contenu-principal .pilot-root .pilot-kpis .pilot-kpi[data-kpi="revenue"] .pilot-kpi-icon { background: rgb(255 255 255 / .14); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .24); }
+#contenu-principal .pilot-root .pilot-kpis .pilot-kpi[data-kpi="revenue"] .pilot-delta[data-tone] { background: rgb(255 255 255 / .14); color: #fff; }
+#contenu-principal .pilot-root .pilot-kpis .pilot-kpi[data-kpi="revenue"] .revenue-stroke { stroke: #fff; filter: none; }
+#contenu-principal .pilot-root .pilot-kpis .pilot-kpi[data-kpi="revenue"] .revenue-grid { stroke: rgb(255 255 255 / .18); }
+#contenu-principal .pilot-root .pilot-kpis .pilot-fleet-caption { color: var(--exec-muted); font-size: 12px; letter-spacing: .02em; text-transform: none; }
+#contenu-principal .pilot-root .pilot-kpis .pilot-fleet-summary b { color: var(--exec-ink); font-size: 16px; }
+#contenu-principal .pilot-root .pilot-kpis .pilot-fleet-summary > span { color: var(--exec-muted); }
+
+/* Lower panels: look like one deliberate operating workspace. */
+#contenu-principal .pilot-root :is(.operational-inbox, .dispatch-ticket, .finance-performance, .finance-analysis, .gantt) {
+  border: 1px solid var(--exec-line);
+  border-radius: var(--exec-radius);
+  background: var(--exec-panel);
+  box-shadow: var(--exec-shadow);
+}
+#contenu-principal .pilot-root :is(.operational-inbox, .dispatch-ticket, .finance-performance, .finance-analysis, .gantt):hover { box-shadow: var(--exec-shadow-hover); }
+#contenu-principal .pilot-root :is(.operational-inbox, .dispatch-ticket) { padding: 22px; }
+#contenu-principal .pilot-root :is(.operational-inbox, .dispatch-ticket) h2 { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+#contenu-principal .pilot-root .shift-section { margin-bottom: 14px; }
+#contenu-principal .pilot-root .shift-panel-title { color: var(--exec-ink); }
+#contenu-principal .pilot-root .shift-tabs-bar { border-bottom-color: var(--exec-line); }
+#contenu-principal .pilot-root .shift-tab-btn[aria-selected="true"] { color: var(--exec-accent-dark); box-shadow: inset 0 -2px var(--exec-accent); }
+#contenu-principal .pilot-root .inbox-row + .inbox-row,
+#contenu-principal .pilot-root .shift-timeline-row + .shift-timeline-row { border-top-color: var(--exec-line); }
+#contenu-principal .pilot-root .queue-filter-trigger,
+#contenu-principal .pilot-root .shift-show-more-btn,
+#contenu-principal .pilot-root .dispatch-agenda-trigger {
+  border-color: var(--exec-line);
+  border-radius: 10px;
+  background: var(--exec-panel-soft);
+}
+#contenu-principal .pilot-root .queue-filter-trigger:hover,
+#contenu-principal .pilot-root .shift-show-more-btn:hover,
+#contenu-principal .pilot-root .dispatch-agenda-trigger:hover { border-color: color-mix(in srgb, var(--exec-accent) 36%, var(--exec-line)); background: color-mix(in srgb, var(--exec-accent) 7%, var(--exec-panel)); }
+#contenu-principal .pilot-root .inbox-priority { border-radius: 999px; }
+#contenu-principal .pilot-root .inbox-row[data-severity="critical"] { background: color-mix(in srgb, var(--exec-danger) 5%, transparent); }
+#contenu-principal .pilot-root .dispatch-ticket-schedule {
+  border: 1px solid color-mix(in srgb, var(--exec-accent) 18%, var(--exec-line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--exec-accent) 7%, var(--exec-panel));
+}
+#contenu-principal .pilot-root .finance-performance,
+#contenu-principal .pilot-root .finance-analysis,
+#contenu-principal .pilot-root .gantt { padding: 22px; }
+
+@media (max-width: 900px) {
+  #contenu-principal .pilot-root { gap: 14px; padding-block-end: 24px; }
+  #contenu-principal .pilot-root .shift-heading,
+  #contenu-principal .pilot-root .shift-console { min-height: 0; }
+  #contenu-principal .pilot-root .shift-console { padding: 22px 20px; }
+  #contenu-principal .pilot-root .shift-heading h1 { font-size: 34px; }
+  #contenu-principal .pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side) { min-height: 190px; padding: 18px; }
+  #contenu-principal .pilot-root :is(.operational-inbox, .dispatch-ticket, .finance-performance, .finance-analysis, .gantt) { padding: 18px; }
+}
+@media (max-width: 600px) {
+  #contenu-principal .pilot-root .command-hero,
+  #contenu-principal .pilot-root .shift-heading { border-radius: 18px; }
+  #contenu-principal .pilot-root .shift-console { padding: 20px 16px; gap: 16px; }
+  #contenu-principal .pilot-root .shift-heading h1 { font-size: 30px; letter-spacing: -.04em; }
+  #contenu-principal .pilot-root .shift-primary-actions { width: 100%; }
+  #contenu-principal .pilot-root .shift-create { flex: 1; }
+  #contenu-principal .pilot-root .shift-movements { width: 100%; }
+  #contenu-principal .pilot-root .shift-movement { flex: 1; min-width: 0; padding-inline: 8px; }
+  #contenu-principal .pilot-root .attention-brief { border-radius: 0 0 18px 18px; }
+  #contenu-principal .pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side) { min-height: 172px; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #contenu-principal .pilot-root .pilot-kpis :is(.pilot-kpi[data-kpi]:not(.pilot-billing), .pilot-billing-side) { transition: none; }
+}
