@@ -5,7 +5,7 @@ import { extendTailwindMerge } from "tailwind-merge"
 // dans leur propre groupe évite que twMerge supprime une couleur de variante
 // comme `text-danger` lorsqu'un bouton compact ajoute `text-ds-sm`, tout en
 // conservant le cascade avec les tailles Tailwind standard.
-const twMerge = extendTailwindMerge({
+const twMerge = extendTailwindMerge<"ds-font-size">({
   extend: {
     classGroups: {
       "ds-font-size": [{

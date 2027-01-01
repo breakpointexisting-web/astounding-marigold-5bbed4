@@ -215,8 +215,8 @@ html.signature:not(.dark) {
   --ring: #405600;
 }
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-filter,.dispatch-register-filters,.dispatch-register-controls,.register-result[data-slot=card],.reservation-record-card[data-slot=card],.tasrih-vehicle-card[data-slot=card],[data-sinistre-card],.module-record-card,.fleet-client-card[data-slot=card],.fleet-client-row,.fleet-vehicle-card[data-slot=card],.infraction-result[data-slot=card]) { background: var(--section-card-surface, #fff); border-color: #e1e4e9; }
-html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=dialog-footer] button.bg-ink { background: #c3ff2e; color: #111318; }
-html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=dialog-footer] button.bg-ink:hover { background: #b3e927; }
+html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=dialog-footer] button.bg-ink { background: var(--aurora-cta); color: #fff; }
+html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=dialog-footer] button.bg-ink:hover { background: var(--aurora-cta-hover); }
 
 /* Les surfaces de registre restent claires ; les couleurs de statut sont conservées. */
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is([data-slot=card]:not(.dispatch-metrics > [data-slot=card], .workspace-stats > [data-slot=card]),.module-record-card,[data-sinistre-card],.dispatch-register-controls) {

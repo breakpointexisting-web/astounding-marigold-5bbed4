@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { FormSection } from "@/components/ui/form-section";
+import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatDate, daysUntil, urgencyClass } from "@/lib/format";
 import {
@@ -554,7 +555,7 @@ function InfractionFormDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+      <DialogContent layout="sections" className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
         <DialogHeader>
           <DialogTitle>{trUi("ui.nouvelle_infraction")}</DialogTitle>
           <DialogDescription>
@@ -562,7 +563,9 @@ function InfractionFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form onSubmit={onSubmit} data-dialog-form="">
+          <DialogBody className="space-y-4">
+          <FormSection icon="infraction" title={{ fr: "Infraction", ar: "المخالفة" }}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="infraction-create-type">{trUi("ui.type_d_infraction")}</Label>
@@ -599,6 +602,8 @@ function InfractionFormDialog({
             </div>
           </div>
 
+          </FormSection>
+          <FormSection icon="wallet" title={{ fr: "Montant et échéance", ar: "المبلغ والأجل" }}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="infraction-create-amount">{trUi("ui.montant_mad_b46a94")}</Label>
@@ -608,6 +613,9 @@ function InfractionFormDialog({
               <Label htmlFor="infraction-create-dueDate">{trUi("ui.echeance_de_paiement")}</Label>
               <Input type="date" id="infraction-create-dueDate" name="dueDate" />
             </div>
+          </div>
+          </FormSection>
+          <FormSection icon="client" title={{ fr: "Conducteur", ar: "السائق" }}>
             <div className="space-y-1.5">
               <Label htmlFor="infraction-create-driver">{trUi("ui.conducteur_si_identifie")}</Label>
               <Select name="driverClientId">
@@ -619,8 +627,9 @@ function InfractionFormDialog({
                 </SelectContent>
               </Select>
             </div>
-          </div>
+          </FormSection>
 
+          <FormSection icon="document" title={{ fr: "Notes", ar: "ملاحظات" }}>
           <div className="space-y-1.5">
             <Label htmlFor="infraction-create-description">{trUi("ui.description")}</Label>
             <Textarea id="infraction-create-description" name="description" rows={2} placeholder={trUi("ui.details_de_la_contravention")} />
@@ -631,6 +640,8 @@ function InfractionFormDialog({
             <Textarea id="infraction-create-notes" name="notes" rows={2} placeholder={trUi("ui.contexte_observations")} />
           </div>
 
+          </FormSection>
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>{trUi("common.cancel")}</Button>
             <Button type="submit" disabled={saving} aria-busy={saving}>

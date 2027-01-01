@@ -1,5 +1,7 @@
 "use client";
 
+import { FormSection } from "@/components/ui/form-section";
+
 /* ============================================================
    CRÉATION D'UN SINISTRE — phase 1 : saisie de l'événement
    ------------------------------------------------------------
@@ -29,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -182,7 +185,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] w-[96vw] max-w-2xl overflow-y-auto" dir={ar ? "rtl" : "ltr"}>
+      <DialogContent layout="sections" className="max-h-[92vh] w-[96vw] max-w-2xl" dir={ar ? "rtl" : "ltr"}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AppIcon name="claims" tone="neutral" />
@@ -196,10 +199,9 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-5">
+        <DialogBody className="space-y-5">
           {/* --- Événement ------------------------------------------------ */}
-          <section className="space-y-3">
-            <h3 className="h-eyebrow text-ink">{tx("L'événement", "الحادث")}</h3>
+          <FormSection icon="claims" title={tx("L'événement", "الحادث")}>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="sinistre-create-vehicle" className="h-eyebrow">{tx("Véhicule *", "المركبة *")}</Label>
@@ -285,13 +287,10 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
             {form.dateHeure && form.type && !Number.isNaN(new Date(form.dateHeure).getTime()) && (
               <SinistreDeadlineBanner dateHeure={form.dateHeure} type={form.type} lang={lang} />
             )}
-          </section>
+          </FormSection>
 
           {/* --- Conducteur ------------------------------------------------ */}
-          <section className="space-y-3">
-            <h3 className="h-eyebrow text-ink">
-              {tx("Conducteur au moment des faits", "السائق وقت الحادث")}
-            </h3>
+          <FormSection icon="client" title={tx("Conducteur au moment des faits", "السائق وقت الحادث")}>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="sinistre-create-conducteur-nom" className="h-eyebrow">{tx("Nom complet", "الاسم الكامل")}</Label>
@@ -313,11 +312,10 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 />
               </div>
             </div>
-          </section>
+          </FormSection>
 
           {/* --- Constat et autorités -------------------------------------- */}
-          <section className="space-y-3">
-            <h3 className="h-eyebrow text-ink">{tx("Constat et autorités", "المعاينة والسلطات")}</h3>
+          <FormSection icon="checklist" title={tx("Constat et autorités", "المعاينة والسلطات")}>
             <div className="space-y-1.5">
               <CaseCoche
                 coche={form.blesses}
@@ -359,11 +357,10 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 </div>
               </div>
             )}
-          </section>
+          </FormSection>
 
           {/* --- Assurance --------------------------------------------------- */}
-          <section className="space-y-3">
-            <h3 className="h-eyebrow text-ink">{tx("Assurance", "التأمين")}</h3>
+          <FormSection icon="security" title={tx("Assurance", "التأمين")}>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="sinistre-create-assureur" className="h-eyebrow">{tx("Assureur", "شركة التأمين")}</Label>
@@ -401,11 +398,10 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 />
               </div>
             </div>
-          </section>
+          </FormSection>
 
           {/* --- Montants ---------------------------------------------------- */}
-          <section className="space-y-3">
-            <h3 className="h-eyebrow text-ink">{tx("Montants (MAD)", "المبالغ (درهم)")}</h3>
+          <FormSection icon="wallet" title={tx("Montants (MAD)", "المبالغ (درهم)")}>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="sinistre-create-estimation" className="h-eyebrow">{tx("Estimation", "التقدير")}</Label>
@@ -450,10 +446,11 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 />
               </div>
             </div>
-          </section>
+          </FormSection>
 
           {/* --- Circonstances ------------------------------------------------ */}
-          <section className="space-y-1.5">
+          <FormSection icon="document" title={tx("Circonstances", "ظروف الحادث")}>
+          <div className="space-y-1.5">
             <Label htmlFor="sinistre-create-description" className="h-eyebrow text-ink">{tx("Circonstances", "ظروف الحادث")}</Label>
             <Textarea
               id="sinistre-create-description"
@@ -466,10 +463,11 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
               )}
               onChange={(e) => set("description", e.target.value)}
             />
-          </section>
+          </div>
+          </FormSection>
 
           {erreur && <p id="sinistre-create-erreur" role="alert" className="text-sm font-medium text-destructive">{erreur}</p>}
-        </div>
+        </DialogBody>
 
         <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={onClose} disabled={saving} className="w-full sm:w-auto">

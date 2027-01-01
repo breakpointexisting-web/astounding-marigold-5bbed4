@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { FormSection } from "@/components/ui/form-section";
+import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { UserAvatar } from "@/components/shared/user-menu";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
@@ -401,12 +402,14 @@ function UserFormDialog({ user, onClose, onSaved }: { user: UserItem | null; onC
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent layout="sections" className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><AppIcon name="client-settings" size="md" /> {trUi(isEdit ? "settings.edit_user" : "settings.new_user")}</DialogTitle>
           <DialogDescription>{trUi(isEdit ? "settings.edit_user_description" : "settings.new_user_description")}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} data-dialog-form="">
+          <DialogBody className="space-y-4">
+          <FormSection icon="client-settings" title={{ fr: "Utilisateur", ar: "المستخدم" }}>
           <div className="space-y-1.5">
             <Label htmlFor="name">{trUi("ui.nom_complet")}</Label>
             <Input id="name" name="name" required defaultValue={user?.name || ""} placeholder="Ahmed Bennani" />
@@ -436,6 +439,8 @@ function UserFormDialog({ user, onClose, onSaved }: { user: UserItem | null; onC
             <Label htmlFor="password">{trUi(isEdit ? "settings.new_password" : "settings.password")}</Label>
             <Input id="password" name="password" type="password" required={!isEdit} placeholder="••••••••" />
           </div>
+            </FormSection>
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>{trUi("common.cancel")}</Button>
             <Button type="submit" disabled={saving} className="gap-2">

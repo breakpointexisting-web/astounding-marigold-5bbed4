@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { FormSection } from "@/components/ui/form-section";
 import {
   Dialog,
   DialogBody,
@@ -1543,6 +1544,8 @@ function MaintenanceFormDialog({
 
         <form onSubmit={onSubmit} data-dialog-form="">
           <DialogBody className="space-y-4">
+          <FormSection icon="maintenance" title={lang === "ar" ? "التدخل" : "Intervention"}>
+
           <div className="space-y-1.5">
             <Label htmlFor="vehicleId">{trUi("ui.vehicule_a16214")}</Label>
             <Select name="vehicleId" defaultValue={record?.vehicleId ?? initialVehicleId ?? ""}>
@@ -1614,6 +1617,9 @@ function MaintenanceFormDialog({
             />
           </div>
 
+          </FormSection>
+
+          <FormSection icon="calendar" title={lang === "ar" ? "الجدولة" : "Planification"}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="scheduledDate">{trUi("ui.date_prevue_012de8")}</Label>
@@ -1644,6 +1650,9 @@ function MaintenanceFormDialog({
             </div>
           </div>
 
+          </FormSection>
+
+          <FormSection icon="wallet" title={lang === "ar" ? "التكلفة ومقدم الخدمة" : "Coût et prestataire"}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="costHT">{trUi("ui.cout_ht_mad")}</Label>
@@ -1676,6 +1685,7 @@ function MaintenanceFormDialog({
             </div>
           </div>
 
+          </FormSection>
           </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>

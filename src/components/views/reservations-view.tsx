@@ -57,6 +57,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { FormSection, FormSummary } from "@/components/ui/form-section";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, daysBetween } from "@/lib/format";
@@ -2003,7 +2004,7 @@ function ReservationFormDialog({
 
   return (
     <Dialog open onOpenChange={(o) => { if (!o && !savingRef.current) onClose(); }}>
-      <DialogContent layout="sections" className="max-w-2xl" data-reservation-form="" showCloseButton={!saving}
+      <DialogContent layout="sections" className="max-w-4xl" data-reservation-form="" showCloseButton={!saving}
         onOpenAutoFocus={event => { event.preventDefault(); titleRef.current?.focus(); }}
         onEscapeKeyDown={event => { if (savingRef.current) event.preventDefault(); }}
         onPointerDownOutside={event => { if (savingRef.current) event.preventDefault(); }}
@@ -2021,9 +2022,12 @@ function ReservationFormDialog({
         </DialogHeader>
 
         <form onSubmit={onSubmit} data-dialog-form="">
-          <DialogBody className="space-y-4">
+          <DialogBody>
+          <div className="form-with-summary">
+          <div className="form-with-summary-main">
           {/* Véhicule + Client */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <FormSection icon="vehicle" title={lang === "ar" ? "المركبة" : "Véhicule"}>
             <div className="space-y-1.5">
               <Label htmlFor="vehicleId">{trUi("ui.vehicule_a16214")}</Label>
               <Select name="vehicleId" value={vehicleId} onValueChange={setVehicleId} disabled={isEdit}>
@@ -2040,6 +2044,8 @@ function ReservationFormDialog({
                 <p role="status" className="rental-form-note">{trUi(availabilityMessage)}</p>
               )}
             </div>
+          </FormSection>
+            <FormSection icon="client" title={lang === "ar" ? "العميل" : "Client"}>
             <div className="space-y-1.5">
               <Label htmlFor="clientId">{trUi("reservations.client_required")}</Label>
               <Input id="reservation-client-search" type="search" value={clientQuery} onChange={event => setClientQuery(event.target.value)}
@@ -2056,9 +2062,11 @@ function ReservationFormDialog({
               </Select>
               {clientNeedle && !matchingClients.length && <p role="status" className="rental-form-note">{trUi("dispatch.reservations.no_client")}</p>}
             </div>
+          </FormSection>
           </div>
 
           {/* Dates — une seule colonne sur mobile (champs pleine largeur) */}
+          <FormSection icon="calendar" title={lang === "ar" ? "التواريخ" : "Dates"}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="startDate">{trUi("ui.date_de_depart")}</Label>
@@ -2104,7 +2112,10 @@ function ReservationFormDialog({
             </div>
           </div>
 
+          </FormSection>
+
           {/* Statut + Paiement — une colonne sur mobile */}
+          <FormSection icon="payment" title={lang === "ar" ? "الحالة والدفع" : "Statut et paiement"}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="status">{trUi("ui.statut")}</Label>
@@ -2155,44 +2166,27 @@ function ReservationFormDialog({
               <span>{lang === "fr" ? `Confirmer que le total de ${formatMAD(reservation.totalTTC)} a bien été encaissé.` : `تأكيد تحصيل المبلغ الكامل ${formatMAD(reservation.totalTTC)}.`}</span>
             </label>
           )}
+          </FormSection>
 
-          {/* Aperçu pricing */}
-          {preview && (
-            <Card className="bg-ck-raised dark:bg-ck-raised">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-ck-muted">
-                  <AppIcon name="wallet" size="sm" /> {trUi("ui.apercu_tarification_calcule")}
-                </div>
-                <div className="mt-2 space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-ck-muted">{trUi("reservations.rate_days").replace("{days}", lang === "ar" ? new Intl.NumberFormat("ar-MA-u-nu-latn", { style: "unit", unit: "day", unitDisplay: "long" }).format(preview.days) : String(preview.days))}</span>
-                    <span className="font-medium">{formatMAD(preview.dailyPriceHT)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-ck-muted">{trUi("ui.sous_total")}</span>
-                    <span className="font-medium">{formatMAD(preview.subtotalHT)}</span>
-                  </div>
-                  <div className="pt-1.5 flex justify-between">
-                    <span className="font-semibold">{trUi("ui.total_ttc")}</span>
-                    <span className="text-lg font-bold">{formatMAD(preview.totalTTC)}</span>
-                  </div>
-                  {preview.totalTTC > 0 && (
-                    <p className="text-ck-meta text-ck-muted">{trUi("ui.tva_20_incluse")}</p>
-                  )}
-                  <div className="flex justify-between text-xs text-ck-muted">
-                    <span>{trUi("ui.caution_suggeree")}</span>
-                    <span>{formatMAD(preview.depositAmount)}</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
+          <FormSection icon="add" title={lang === "ar" ? "الخيارات" : "Options"}>
           <div className="space-y-1.5">
             <Label htmlFor="options">{trUi("ui.options_siege_bebe_gps_etc")}</Label>
             <Input id="options" name="options" defaultValue={reservation?.options || ""} placeholder={trUi("ui.siege_bebe_gps")} />
           </div>
 
+          </FormSection>
+          </div>
+          <FormSummary title={trUi("ui.apercu_tarification_calcule")}
+            total={preview ? formatMAD(preview.totalTTC) : null}
+            totalLabel={trUi("ui.total_ttc")}
+            note={preview && preview.totalTTC > 0 ? trUi("ui.tva_20_incluse") : undefined}
+            empty={{ fr: "Sélectionnez un véhicule et des dates pour calculer le prix.", ar: "اختر المركبة والتواريخ لحساب السعر." }}
+            rows={preview ? [
+              { label: trUi("reservations.rate_days").replace("{days}", lang === "ar" ? new Intl.NumberFormat("ar-MA-u-nu-latn", { style: "unit", unit: "day", unitDisplay: "long" }).format(preview.days) : String(preview.days)), value: formatMAD(preview.dailyPriceHT) },
+              { label: trUi("ui.sous_total"), value: formatMAD(preview.subtotalHT) },
+              { label: trUi("ui.caution_suggeree"), value: formatMAD(preview.depositAmount) },
+            ] : []} />
+          </div>
           </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" disabled={saving} onClick={onClose}>{trUi("common.cancel")}</Button>
