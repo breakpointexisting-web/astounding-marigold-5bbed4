@@ -30,7 +30,7 @@ it("ne présente pas un parc non autorisé comme vide", () => {
 it("annonce que le bouton ouvre les dossiers à facturer", () => {
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot: buildDemoSnapshot(), lang: "fr", onBill: () => {} }));
   expect(html).toContain("Voir les 25 dossiers à facturer");
-  expect(html).toContain("Répartition du parc");
+  expect(html).toContain("Disponibilité de la flotte");
 });
 
 it("sépare le solde des factures émises du montant des dossiers à facturer", () => {
@@ -38,23 +38,39 @@ it("sépare le solde des factures émises du montant des dossiers à facturer", 
   const card = html.split('data-kpi="collect"')[1];
   // Phase 3A gives each balance its own labelled section instead of a
   // headline and a secondary detail block; retain the isolation assertions.
-  const [headline, details] = card.split('<section class="pilot-billing-side" aria-labelledby="pilot-kpi-unbilled">');
+  const [details, headline] = card.split('aria-labelledby="pilot-kpi-unpaid"');
   expect(headline).toContain("Factures impayées");
-  expect(headline).toContain("0 <small>MAD</small>");
+  expect(headline).toContain('<span class="sr-only">0</span> <small>MAD</small>');
   expect(headline).not.toContain("148");
   expect(details).toContain("25 dossiers à facturer");
   expect(details).toMatch(/148(?:&nbsp;|\s)367/);
 });
 
-it.each([0, 1, 14, 50, 200])("affiche le fonds de flotte pour %s véhicules avec un DOM borné", count => {
-  const demo = buildDemoSnapshot();
-  const snapshot = { ...demo, fleet: demo.fleet.map(slice => ({
-    ...slice, count: slice.id === "available" ? count : 0,
-  })), kpis: demo.kpis.map(kpi => kpi.id === "available" ? { ...kpi, value: count } : kpi) };
-  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
-  expect(html).toContain(`/ ${count} <span class="sr-only">véhicules</span>`);
-  const visual = html.split('class="pilot-fleet-visual"')[1].split('class="pilot-fleet-summary"')[0];
-  expect(visual.match(/flex-grow:/g) ?? []).toHaveLength(count > 0 ? 1 : 0);
+it.each([0, 1, 8, 9, 16, 17, 200])(
+  "affiche correctement une flotte de %s véhicules", count => {
+    const snapshot = buildDemoSnapshot();
+    snapshot.parkingVehicles = Array.from({ length: count }, (_, i) => ({
+      id: String(i).padStart(3, "0"), plate: `${i}-A-1`, status: "available",
+    }));
+    const html = renderToStaticMarkup(createElement(PilotKpis, {
+      snapshot, lang: "fr", onOpenVehicle: () => {}, onOpenFleet: () => {},
+    }));
+    expect((html.match(/class="parking-bay"/g) ?? [])).toHaveLength(count <= 16 ? count : 0);
+    expect((html.match(/class="parking-row"/g) ?? [])).toHaveLength(count === 0 || count > 16 ? 0 : Math.ceil(count / 8));
+    expect(html.includes('class="parking-proportions"')).toBe(count > 16);
+    expect(html.includes("Aucun véhicule dans la flotte")).toBe(count === 0);
+    expect(html).toContain(`Disponibles : ${count}, Loués : 0, Maintenance : 0`);
+    if (count > 0 && count <= 16) expect(html).toContain('aria-label="0-A-1 · Disponible"');
+  },
+);
+
+it("conserve les outils de flotte dans la carte principale sans afficher de doublon mobile", () => {
+  const html = renderToStaticMarkup(createElement(PilotKpis, {
+    snapshot: buildDemoSnapshot(), lang: "fr", mobileOverview: true, onAvailabilitySearch: () => {},
+  }));
+  expect(html).toContain("Occupation et disponibilité");
+  expect(html.match(/data-kpi="available"/g)).toHaveLength(1);
+  expect(html).not.toContain("reference-fleet-detail");
 });
 
 it("ne crée pas de montant impayé ou d'action de facturation sans données ou droit", () => {
@@ -73,10 +89,9 @@ it.each([0, 1, 15, 23, 50, 75, 99, 100])("affiche le taux métier de %s %% avec 
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
   const card = html.split('data-kpi="occupancy"')[1].split("</article>")[0];
   expect(card).toContain(`${value} %`);
-  expect(card).toContain('class="dial-progress"');
-  expect(card.includes('visibility="hidden"')).toBe(value === 0);
+  expect(card).not.toContain('class="dial-progress"');
+  expect(card).toContain("Comprendre le taux d’occupation");
   if (value === 0) expect(card).toContain("Aucun véhicule utilisable");
-  if (value > 0 && value < 100) expect(card).toContain(`stroke-dasharray="${value} 100"`);
 });
 
 it.each([0, undefined])("n'affiche pas de variation sans base de comparaison (%s)", prevTotal => {
@@ -88,7 +103,7 @@ it.each([0, undefined])("n'affiche pas de variation sans base de comparaison (%s
   const card = html.split('data-kpi="revenue"')[1].split("</article>")[0];
   expect(card).not.toContain("pilot-delta");
   expect(card).not.toContain("Infinity");
-  expect(card).toContain("0 <small>MAD</small>");
+  expect(card).toContain('<span class="sr-only">0</span> <small>MAD</small>');
 });
 
 it.each([2, -2])("ne colore en retard que la part réellement échue (%s jours)", invoiceDueInDays => {
@@ -97,7 +112,7 @@ it.each([2, -2])("ne colore en retard que la part réellement échue (%s jours)"
   snapshot.actions = [{ ...snapshot.actions[0], kind: "unpaid", amount: 250, invoiceDueInDays }];
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
   const card = html.split('data-kpi="collect"')[1].split("</article>")[0];
-  expect(card).toContain("620 <small>MAD</small>");
+  expect(card).toContain('<span class="sr-only">620</span> <small>MAD</small>');
   expect(card.includes("Factures en retard (aperçu)")).toBe(invoiceDueInDays < 0);
   expect(card).not.toContain("Aucune facture impayée");
 });
@@ -168,9 +183,9 @@ it("ne monte que les indicateurs permis et garde séparées les sources indispon
 it("préserve des informations accessibles sur l’occupation et les réservations", () => {
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot: buildDemoSnapshot(), lang: "fr" }));
   expect(html).toContain("Comprendre le taux d’occupation");
-  expect(html).toContain("Comprendre les réservations TTC");
-  expect(html).toContain("Taux d’occupation");
-  expect(html).toContain("Réservations du mois (TTC)");
+  expect(html).toContain("Comprendre les encaissements");
+  expect(html).toContain("Occupation");
+  expect(html.replace(/<[^>]+>/g, "")).toContain("Encaissements · mois en cours");
 });
 
 it("ne crée pas d’action de navigation de facturation sans permission", () => {
@@ -207,4 +222,89 @@ it.each([[0, "لا توجد ملفات للفوترة"], [1, "ملف واحد ل
   snapshot.unbilledReservations = { amount: Number(count) * 100, count: Number(count) };
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "ar", onBill: () => {} }));
   expect(html).toContain(expected);
+});
+
+it("présente la plaque dans l’alerte urgente avec ses cellules", async () => {
+  const { AttentionBrief } = await import("@/components/cockpit/attention-brief");
+  const item = { ...buildDemoSnapshot().actions[0], kind: "maintenance" as const,
+    title: { fr: "Dacia · 12345-أ-6", ar: "Dacia · 12345-أ-6" } };
+  const html = renderToStaticMarkup(createElement(AttentionBrief, {
+    attention: { kind: "high" as const, action: item }, lang: "fr", canNavigate: () => true,
+    onLocateAction: () => {}, onMovement: () => {},
+  }));
+  expect(html).toContain('title="12345-أ-6"');
+  expect(html.match(/ck-plate-cell/g)).toHaveLength(3);
+});
+
+it("place les dossiers à facturer avant les impayés et ne marque que les montants dus", () => {
+  const snapshot = buildDemoSnapshot();
+  const zero = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(zero.indexOf('aria-labelledby="pilot-kpi-unbilled"')).toBeLessThan(zero.indexOf('aria-labelledby="pilot-kpi-unpaid"'));
+  expect(zero).not.toContain('data-due="true"');
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "unpaid" ? { ...kpi, value: 250 } : kpi);
+  const due = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(due).toContain('data-due="true"');
+});
+
+it("garde les valeurs finales accessibles pendant le comptage visuel", () => {
+  const snapshot = buildDemoSnapshot();
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "revenue" ? { ...kpi, value: 1_234_567 } : kpi);
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(html).toContain('class="pilot-counter" aria-hidden="true"');
+  expect(html).toContain('<span class="sr-only">1 234 567</span> <small>MAD</small>');
+});
+
+
+it.each([
+  { date: "2026-12-31T12:00:00Z", delta: -39, tone: "danger" },
+  { date: "2026-12-31T12:00:00Z", delta: 21, tone: "success" },
+  { date: "2026-12-31T12:00:00Z", delta: 0, tone: "neutral" },
+  { date: "2026-12-03T12:00:00Z", delta: -39, tone: "neutral" },
+])("conserve l'état $tone pour une variation de $delta", ({ date, delta, tone }) => {
+  const snapshot = buildDemoSnapshot({}, new Date(date));
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "revenue" ? { ...kpi, prevTotal: 100, delta } : kpi);
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  const card = html.split('data-kpi="revenue"')[1].split("</article>")[0];
+  expect(card).toContain(`class="pilot-delta" data-tone="${tone}"`);
+});
+
+it("distingue les soldes à traiter, vides et inconnus pour la couleur mobile", () => {
+  const snapshot = buildDemoSnapshot();
+  snapshot.unbilledReservations = { count: 0, amount: 0 };
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "unpaid" ? { ...kpi, value: 0, unpaidCount: 0 } : kpi);
+  let html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(html).toContain('data-status="clear" aria-labelledby="pilot-kpi-unbilled"');
+  expect(html).toContain('data-status="clear" aria-labelledby="pilot-kpi-unpaid"');
+  snapshot.unbilledReservations = { count: 1, amount: 120 };
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "unpaid" ? { ...kpi, value: 300, unpaidCount: 1 } : kpi);
+  html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(html).toContain('data-status="pending" aria-labelledby="pilot-kpi-unbilled"');
+  expect(html).toContain('data-status="due" data-due="true" aria-labelledby="pilot-kpi-unpaid"');
+  snapshot.unbilledReservations = { count: 0, amount: 0 };
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "unpaid" ? { ...kpi, value: 0, unpaidCount: 0 } : kpi);
+  snapshot.warnings = ["kpis.unpaid", "kpis.unbilledReservations"];
+  html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(html).toContain('data-status="unknown" aria-labelledby="pilot-kpi-unbilled"');
+  expect(html).toContain('data-status="unknown" aria-labelledby="pilot-kpi-unpaid"');
+});
+
+it("signale une nouvelle activité quand la période précédente ne contient aucune réservation", () => {
+  const demo = buildDemoSnapshot();
+  const snapshot = { ...demo, source: "live" as const, kpis: demo.kpis.map(kpi => kpi.id === "revenue"
+    ? { ...kpi, prevTotal: undefined, compareLabel: { fr: "vs le mois dernier", ar: "مقارنة بالشهر السابق" } } : kpi) };
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(html).toContain('class="pilot-new-badge">Nouveau');
+  expect(html).not.toContain("pilot-mobile-prev");
+  expect(html).not.toContain('class="pilot-delta"');
+});
+
+it("distingue une période vide d'une réservation gratuite et d'une série indisponible", () => {
+  const demo = buildDemoSnapshot();
+  for (const [count, expected] of [[0, true], [1, false], [undefined, false]] as const) {
+    const snapshot = { ...demo, kpis: demo.kpis.map(kpi => kpi.id === "revenue"
+      ? { ...kpi, value: 0, reservationCount: count, spark: [0, 0] } : kpi) };
+    const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+    expect(html.includes("Aucun paiement déclaré")).toBe(expected);
+    expect(html.includes('class="revenue-trace"')).toBe(!expected);
+  }
 });

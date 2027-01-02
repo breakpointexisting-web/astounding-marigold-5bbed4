@@ -11,8 +11,10 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FormSection } from "@/components/ui/form-section";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -540,7 +542,7 @@ function ProfileDialog({
 
   return (
     <Dialog open onOpenChange={(o) => { if (!o && !saving) onClose(); }}>
-      <DialogContent className="max-w-lg">
+      <DialogContent layout="sections" className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AppIcon name="client-settings" size="md" /> {trUi("ui.mon_profil")}
@@ -550,7 +552,9 @@ function ProfileDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} data-dialog-form="">
+          <DialogBody className="space-y-4">
+          <FormSection icon="user" title={{ fr: "Profil", ar: "الملف الشخصي" }}>
           {/* Photo */}
           <div className="flex items-center gap-4 rounded-card bg-surface-card p-3">
             <UserAvatar user={previewUser} src={pendingPhoto} size={72} />
@@ -665,6 +669,8 @@ function ProfileDialog({
             </p>
           )}
 
+          </FormSection>
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               {trUi("common.cancel")}
@@ -741,7 +747,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open onOpenChange={(o) => { if (!o && !saving) onClose(); }}>
-      <DialogContent className="max-w-md">
+      <DialogContent layout="sections" className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AppIcon name="key" size="md" /> {trUi("ui.changer_le_mot_de_passe")}
@@ -751,7 +757,9 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} data-dialog-form="">
+          <DialogBody className="space-y-4">
+          <FormSection icon="key" title={{ fr: "Mot de passe", ar: "كلمة المرور" }}>
           <div className="space-y-1.5">
             <Label htmlFor="password-current">{trUi("ui.mot_de_passe_actuel")}</Label>
             <Input
@@ -835,6 +843,8 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
             </p>
           )}
 
+          </FormSection>
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               {trUi("common.cancel")}

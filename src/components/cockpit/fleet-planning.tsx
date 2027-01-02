@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpRight, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, Search, Wrench, X } from "lucide-react";
+import { ArrowUpRight, ArrowRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Download, Search, Wrench, X } from "lucide-react";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { Content as PopoverContent } from "@radix-ui/react-popover";
 import * as Tooltip from "@radix-ui/react-tooltip";
@@ -36,7 +36,7 @@ const labels: Record<PlanningTone, Record<Locale, string>> = {
 };
 
 const legendLabels: Record<GanttLegendKey, Record<Locale, string>> = {
-  late: { fr: "Retard", ar: "تأخير" },
+  late: { fr: "Départ / retour en retard", ar: "مغادرة أو إرجاع متأخر" },
   pending: { fr: "En attente / départ", ar: "في الانتظار · انطلاق مرتقب" },
   rented: { fr: "Louée", ar: "مؤجرة" },
   reserved: { fr: "Réservée", ar: "محجوزة" },
@@ -404,7 +404,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
       <header className="gantt-head">
         <div className="gantt-heading">
           <div className="gantt-heading-title">
-            <h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte", "تخطيط الأسطول")}</h2>
+            <h2 id="fleet-planning-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><CalendarDays size={20} /></span><span>{tx("Planning de la flotte", "تخطيط الأسطول")}</span></h2>
             {rows.length > 0 && <span title={tx("Taille totale du parc", "إجمالي الأسطول")}>{vehicleCount(rows.length)}</span>}
           </div>
           {rows.length > 0 && <p>{tx("Sélectionnez une réservation pour voir ses détails.", "اختر حجزاً لعرض تفاصيله.")}</p>}
@@ -418,10 +418,10 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
         <div className="gantt-nav">
           <div className="gantt-period">
             <button type="button" className="gantt-icon-btn" onClick={() => changeWeek(week - 1)}
-              aria-label={tx("Semaine précédente", "الأسبوع السابق")}><ChevronLeft size={16} className="pilot-dir" aria-hidden="true" /></button>
+              title={tx("Semaine précédente", "الأسبوع السابق")} aria-label={tx("Semaine précédente", "الأسبوع السابق")}><ChevronLeft size={16} className="pilot-dir" aria-hidden="true" /></button>
             <strong aria-live="polite" dir="auto">{period}</strong>
             <button type="button" className="gantt-icon-btn" onClick={() => changeWeek(week + 1)}
-              aria-label={tx("Semaine suivante", "الأسبوع التالي")}><ChevronRight size={16} className="pilot-dir" aria-hidden="true" /></button>
+              title={tx("Semaine suivante", "الأسبوع التالي")} aria-label={tx("Semaine suivante", "الأسبوع التالي")}><ChevronRight size={16} className="pilot-dir" aria-hidden="true" /></button>
           </div>
           <button type="button" className="gantt-btn" disabled={week === 0} onClick={() => changeWeek(0)}>{tx("Aujourd’hui", "اليوم")}</button>
         </div>

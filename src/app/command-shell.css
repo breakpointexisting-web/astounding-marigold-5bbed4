@@ -71,35 +71,35 @@ html:is(.midnight,.dark) :is(:root .ck.dispatch-shell[data-dashboard],.dispatch-
 }
 /* La vue Flotte et sa fiche portée en portail partagent les rôles sombres du cockpit. */
 html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab=vehicles], body:has(.dispatch-workspace[data-active-tab=vehicles]) :is([data-fleet-detail], .fleet-filter-sheet, [data-slot=select-content])) {
-  --arc-tarmac:#101215; --dispatch-canvas:#101215; --dispatch-paper:#1a1d22;
-  --ds-focus:#b9f227;
-  --dispatch-ink:#f4f6f9; --dispatch-muted:#bac3cf; --dispatch-line:#3a4149; --dispatch-tint:#30363e;
-  --surface-card:#1a1d22; --surface-overlay:#1a1d22; --surface-hover:#30363e; --surface-selected:#303a25;
-  --surface-card-hover:#30363e; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#bac3cf; --text-meta:#bac3cf; --text-faint:#bac3cf;
-  --border:#3a4149; --line:#3a4149; --color-line:#3a4149; --foreground:#f4f6f9; --popover-foreground:#f4f6f9; --ink:#f4f6f9;
-  --ck-ink:#f4f6f9; --ck-text:#e2e7ed; --ck-muted:#bac3cf; --ck-subtle:#bac3cf; --ck-surface:#1a1d22; --ck-sunken:#2a3038;
-  --color-ck-ink:#f4f6f9; --color-ck-text:#e2e7ed; --color-ck-muted:#bac3cf; --color-ck-surface:#1a1d22; --color-ck-sunken:#2a3038;
-  --color-surface-card:#1a1d22; --color-surface-hover:#30363e; --color-surface-selected:#303a25;
+  --arc-tarmac:#0a1020; --dispatch-canvas:#0a1020; --dispatch-paper:#121a2f;
+  --ds-focus:#aaa5ff;
+  --dispatch-ink:#f4f6f9; --dispatch-muted:#b3bfd6; --dispatch-line:#2a3653; --dispatch-tint:#1e2942;
+  --surface-card:#121a2f; --surface-overlay:#121a2f; --surface-hover:#1e2942; --surface-selected:#232650;
+  --surface-card-hover:#1e2942; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#b3bfd6; --text-meta:#b3bfd6; --text-faint:#b3bfd6;
+  --border:#2a3653; --line:#2a3653; --color-line:#2a3653; --foreground:#f4f6f9; --popover-foreground:#f4f6f9; --ink:#f4f6f9;
+  --ck-ink:#f4f6f9; --ck-text:#e2e7ed; --ck-muted:#b3bfd6; --ck-subtle:#b3bfd6; --ck-surface:#121a2f; --ck-sunken:#18223a;
+  --color-ck-ink:#f4f6f9; --color-ck-text:#e2e7ed; --color-ck-muted:#b3bfd6; --color-ck-surface:#121a2f; --color-ck-sunken:#18223a;
+  --color-surface-card:#121a2f; --color-surface-hover:#1e2942; --color-surface-selected:#232650;
   color:var(--dispatch-ink);
 }
 /* Les autres espaces opérationnels partagent les rôles sombres du cockpit. */
 html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles]), body:has(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles])) :is([data-slot=dialog-content], [data-slot=sheet-content], [data-slot=select-content], [data-slot=dropdown-menu-content])) {
-  --arc-tarmac:#101215; --dispatch-canvas:#101215; --dispatch-paper:#1a1d22;
-  --ds-focus:#b9f227;
-  --dispatch-ink:#f4f6f9; --dispatch-muted:#bac3cf; --dispatch-selected:#303a25; --ds-field-placeholder:#bac3cf; --ds-field-border:#59636f; --dispatch-line:#3a4149; --dispatch-tint:#30363e;
-  --surface-card:#1a1d22; --surface-overlay:#1a1d22; --surface-hover:#30363e; --surface-selected:#303a25;
-  --surface-secondary:#292f37; --surface-raised:#292f37; --surface-subtle:#292f37; --surface-field:#292f37;
-  --surface-card-hover:#30363e; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#bac3cf; --text-meta:#bac3cf; --text-faint:#bac3cf;
-  --border:#3a4149; --line:#3a4149; --color-line:#3a4149; --card-foreground:#f4f6f9; --color-card-foreground:#f4f6f9; --foreground:#f4f6f9; --popover-foreground:#f4f6f9; --ink:#f4f6f9;
-  --ck-ink:#f4f6f9; --ck-text:#e2e7ed; --ck-muted:#bac3cf; --ck-subtle:#bac3cf; --ck-surface:#1a1d22; --ck-sunken:#2a3038;
-  --color-ck-ink:#f4f6f9; --color-ck-text:#e2e7ed; --color-ck-muted:#bac3cf; --color-ck-surface:#1a1d22; --color-ck-sunken:#2a3038;
-  --color-surface-card:#1a1d22; --color-surface-hover:#30363e; --color-surface-selected:#303a25;
-  --vj-ink:#f4f6f9; --vj-muted:#bac3cf; --vj-faint:#bac3cf; --vj-line:#3a4149; --vj-line-strong:#59636f; --vj-panel-3:#252b32;
-  --ds-dashboard-paper:#1a1d22; --ds-tint:#252b32; --ds-sunken:#252b32; --ds-selected:#303a25; --ds-line:#3a4149; --ds-line-strong:#59636f; --ds-text:#e2e7ed; --studio-muted:#bac3cf; --studio-edge:#3a4149; --ds-surface:#1a1d22; --ds-ink:#f4f6f9; --ds-muted:#bac3cf; --color-ds-ink:#f4f6f9; --color-ds-subtle:#bac3cf;
-  --cx-sheet-bg:#1a1d22; --cx-dock-bg:#1a1d22; --cx-sheet-solid:#1a1d22; --cx-sheet-band:#1a1d22; --cx-sheet-border:#3a4149;
-  --section-header-start:#1a1d22; --section-header-end:#1a1d22; --section-glow:transparent; --section-accent:#3a4149; --section-line:#3a4149; --section-surface:#1a1d22;
-  --section-dark-start:#1a1d22; --section-dark-end:#1a1d22; --section-dark-glow:transparent; --section-dark-line:#3a4149; --section-dark-surface:#1a1d22;
-  --tile-1:#1a1d22; --tile-2:#1a1d22; --tile-3:#1a1d22; --tile-4:#1a1d22; --tile-5:#1a1d22;
+  --arc-tarmac:#0a1020; --dispatch-canvas:#0a1020; --dispatch-paper:#121a2f;
+  --ds-focus:#aaa5ff;
+  --dispatch-ink:#f4f6f9; --dispatch-muted:#b3bfd6; --dispatch-selected:#232650; --ds-field-placeholder:#b3bfd6; --ds-field-border:#4f6087; --dispatch-line:#2a3653; --dispatch-tint:#1e2942;
+  --surface-card:#121a2f; --surface-overlay:#121a2f; --surface-hover:#1e2942; --surface-selected:#232650;
+  --surface-secondary:#18223a; --surface-raised:#18223a; --surface-subtle:#18223a; --surface-field:#18223a;
+  --surface-card-hover:#1e2942; --text-title:#f4f6f9; --text-body:#e2e7ed; --text-subtitle:#b3bfd6; --text-meta:#b3bfd6; --text-faint:#b3bfd6;
+  --border:#2a3653; --line:#2a3653; --color-line:#2a3653; --card-foreground:#f4f6f9; --color-card-foreground:#f4f6f9; --foreground:#f4f6f9; --popover-foreground:#f4f6f9; --ink:#f4f6f9;
+  --ck-ink:#f4f6f9; --ck-text:#e2e7ed; --ck-muted:#b3bfd6; --ck-subtle:#b3bfd6; --ck-surface:#121a2f; --ck-sunken:#18223a;
+  --color-ck-ink:#f4f6f9; --color-ck-text:#e2e7ed; --color-ck-muted:#b3bfd6; --color-ck-surface:#121a2f; --color-ck-sunken:#18223a;
+  --color-surface-card:#121a2f; --color-surface-hover:#1e2942; --color-surface-selected:#232650;
+  --vj-ink:#f4f6f9; --vj-muted:#b3bfd6; --vj-faint:#b3bfd6; --vj-line:#2a3653; --vj-line-strong:#4f6087; --vj-panel-3:#18223a;
+  --ds-dashboard-paper:#121a2f; --ds-tint:#18223a; --ds-sunken:#18223a; --ds-selected:#232650; --ds-line:#2a3653; --ds-line-strong:#4f6087; --ds-text:#e2e7ed; --studio-muted:#b3bfd6; --studio-edge:#2a3653; --ds-surface:#121a2f; --ds-ink:#f4f6f9; --ds-muted:#b3bfd6; --color-ds-ink:#f4f6f9; --color-ds-subtle:#b3bfd6;
+  --cx-sheet-bg:#121a2f; --cx-dock-bg:#121a2f; --cx-sheet-solid:#121a2f; --cx-sheet-band:#121a2f; --cx-sheet-border:#2a3653;
+  --section-header-start:#121a2f; --section-header-end:#121a2f; --section-glow:transparent; --section-accent:#2a3653; --section-line:#2a3653; --section-surface:#121a2f;
+  --section-dark-start:#121a2f; --section-dark-end:#121a2f; --section-dark-glow:transparent; --section-dark-line:#2a3653; --section-dark-surface:#121a2f;
+  --tile-1:#121a2f; --tile-2:#121a2f; --tile-3:#121a2f; --tile-4:#121a2f; --tile-5:#121a2f;
   --tile-ink-1:#f4f6f9; --tile-ink-2:#f4f6f9; --tile-ink-3:#f4f6f9; --tile-ink-4:#f4f6f9; --tile-ink-5:#f4f6f9;
   color:var(--dispatch-ink);
 }
@@ -723,8 +723,7 @@ html:not(.dark) .ck.dispatch-shell {
 .mobile-sheet-heading h2 { margin:0; color:var(--mobile-sheet-ink); font-size:19px; line-height:1.3; font-weight:750 }
 .mobile-sheet-close { display:grid; place-items:center; flex:none; inline-size:44px; block-size:44px; border-radius:10px; font-size:26px }
 .mobile-sheet-body { min-block-size:0; overflow-y:auto; overscroll-behavior:contain; padding:0 20px calc(22px + env(safe-area-inset-bottom, 0px)); scrollbar-width:thin }
-.mobile-sheet-groups { display:grid; gap:14px; padding-block-end:6px }
-.mobile-sheet :is(.mobile-sheet-groups,.mobile-quick,.mobile-account-group,.mobile-preferences) h3 { margin:10px 0 7px; font-size:12px; line-height:1.4; font-weight:700; color:var(--mobile-sheet-muted) }
+.mobile-sheet :is(.mobile-account-group,.mobile-preferences) h3 { margin:10px 0 7px; font-size:12px; line-height:1.4; font-weight:700; color:var(--mobile-sheet-muted) }
 .mobile-sheet-list { display:grid; overflow:hidden; border:1px solid var(--mobile-sheet-line); border-radius:16px; background:var(--mobile-group) }
 .mobile-sheet-list > button { display:flex; align-items:center; gap:12px; min-block-size:52px; padding:8px 14px; text-align:start; color:var(--mobile-sheet-ink); font-size:14px; font-weight:650 }
 .mobile-sheet-list > button + button { border-block-start:1px solid var(--mobile-sheet-line) }
@@ -735,13 +734,56 @@ html:not(.dark) .ck.dispatch-shell {
 .dark .mobile-sheet-list > button[aria-current=page] > svg:first-child, .midnight .mobile-sheet-list > button[aria-current=page] > svg:first-child { color:#b9f227 }
 .mobile-row-arrow { flex:none; color:var(--mobile-sheet-muted) }
 [dir=rtl] .mobile-row-arrow { transform:scaleX(-1) }
-.mobile-count { min-inline-size:24px; padding:2px 6px; border-radius:8px; background:var(--mobile-sheet-hover); text-align:center; font-variant-numeric:tabular-nums }
-.mobile-quick { margin-block-end:18px }
-.mobile-quick-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(82px,1fr)); gap:8px }
-.mobile-quick-grid > button { display:grid; justify-items:start; align-content:center; gap:8px; min-inline-size:0; min-block-size:94px; padding:12px; border:1px solid var(--mobile-sheet-line); border-radius:15px; background:var(--mobile-group); color:var(--mobile-sheet-ink); font-size:13px; font-weight:700; text-align:start }
-.mobile-quick-grid > button[aria-current=page] { box-shadow:inset 0 0 0 2px #799f16 }
-.mobile-quick-icon, .mobile-create-icon { position:relative; display:grid; place-items:center; flex:none; inline-size:34px; block-size:34px; border-radius:10px; background:var(--mobile-sheet-hover); color:var(--mobile-sheet-ink) }
-.mobile-quick-icon small { position:absolute; inset-block-start:-5px; inset-inline-end:-8px; min-inline-size:18px; padding:2px 4px; border-radius:7px; background:#b9f227; color:#151719; font-size:10px; text-align:center }
+.mobile-create-icon { position:relative; display:grid; place-items:center; flex:none; inline-size:34px; block-size:34px; border-radius:10px; background:var(--mobile-sheet-hover); color:var(--mobile-sheet-ink) }
+.mobile-sheet.mobile-more-sheet {
+  --mobile-sheet-surface:var(--dashboard-background); --mobile-sheet-ink:var(--dashboard-text);
+  --mobile-sheet-muted:var(--dashboard-muted); --mobile-sheet-hover:var(--dashboard-border);
+  --mobile-focus:var(--dashboard-link);
+  border:1px solid var(--dashboard-border);
+  max-block-size:calc(100dvh - max(12px, env(safe-area-inset-top, 0px)));
+}
+.mobile-more-sheet .mobile-sheet-grip { block-size:18px }
+.mobile-more-sheet .mobile-sheet-heading { padding:0 12px 5px }
+.mobile-more-sheet .mobile-sheet-heading h2 { font-size:23px }
+.mobile-more-sheet .mobile-sheet-close { border:1px solid var(--dashboard-border) }
+.mobile-more-sheet .mobile-menu-groups {
+  display:flex; flex-direction:column; gap:9px;
+  padding:0 12px calc(14px + env(safe-area-inset-bottom, 0px)); scrollbar-width:none;
+}
+.mobile-menu-groups h3 { margin:0 0 7px 2px; font-size:13px; line-height:1.3; font-weight:700; color:var(--dashboard-muted) }
+.mobile-menu-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px }
+.mobile-menu-grid > button {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  min-inline-size:0; min-block-size:81px; padding:7px 1px;
+  border:1px solid var(--dashboard-border); border-radius:13px;
+  background:var(--dashboard-card); color:var(--dashboard-text); box-shadow:var(--dashboard-shadow);
+  text-align:center; font-size:clamp(11px,3.33vw,14px); line-height:1.15; font-weight:700;
+  letter-spacing:-.015em; overflow-wrap:anywhere; text-wrap:balance;
+}
+.mobile-menu-grid > button[aria-current="page"] { border-color:var(--dashboard-link) }
+.mobile-menu-icon {
+  position:relative; display:grid; place-items:center; flex:none;
+  inline-size:38px; block-size:38px; border-radius:11px;
+  background:color-mix(in srgb,var(--dashboard-muted) 10%,var(--dashboard-card));
+  color:var(--dashboard-muted);
+}
+[data-menu-group="management"] .mobile-menu-icon {
+  background:color-mix(in srgb,var(--dashboard-lime) 25%,var(--dashboard-card));
+  color:var(--dashboard-link);
+}
+[data-menu-group="risk"] .mobile-menu-icon { background:var(--dashboard-urgent-bg); color:var(--dashboard-urgent) }
+.mobile-dock-item > .mobile-menu-icon { inline-size:24px; block-size:28px; overflow:visible; background:none; color:inherit }
+.mobile-menu-badge {
+  position:absolute; inset-block-start:-4px; inset-inline-end:-6px;
+  display:grid; place-items:center; min-inline-size:18px; block-size:18px; padding-inline:3px;
+  border:1px solid var(--dashboard-card); border-radius:999px;
+  color:var(--dashboard-on-critical); background:var(--dashboard-urgent);
+  font-size:10px; line-height:1; font-weight:750; font-variant-numeric:tabular-nums;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mobile-menu-grid > button { transition:transform 160ms cubic-bezier(.23,1,.32,1) }
+  .mobile-menu-grid > button:active { transform:scale(.97) }
+}
 .mobile-create-list { margin-block:8px 4px }
 .mobile-create-list > button:first-child .mobile-create-icon { background:#b9f227; color:#151719 }
 .mobile-create-copy { display:grid; gap:2px }
@@ -769,7 +811,7 @@ html:not(.dark) .ck.dispatch-shell {
 .mobile-signout .mobile-account-logout { color:#bd3e46 }
 .dark .mobile-signout .mobile-account-logout, .midnight .mobile-signout .mobile-account-logout { color:#ff9ba0 }
 .mobile-sheet :is(button):focus-visible { outline:2px solid var(--mobile-focus); outline-offset:-3px }
-@media (hover:hover) and (pointer:fine) { .mobile-sheet-list > button:hover, .mobile-quick-grid > button:hover { background:var(--mobile-sheet-hover) } }
+@media (hover:hover) and (pointer:fine) { .mobile-sheet-list > button:hover, .mobile-menu-grid > button:hover { background:var(--mobile-sheet-hover) } }
 .mobile-sheet :is(button):active { background:var(--mobile-sheet-hover) }
 @media (prefers-reduced-motion:no-preference) {
   .mobile-sheet-overlay[data-state=open] { animation:mobile-scrim-in 180ms ease-out }
@@ -779,3 +821,8 @@ html:not(.dark) .ck.dispatch-shell {
 }
 @keyframes mobile-scrim-in { from { opacity:0 } to { opacity:1 } }
 @keyframes mobile-sheet-in { from { transform:translateY(14px); opacity:0 } to { transform:translateY(0); opacity:1 } }
+
+@media (max-width:767px) {
+  .mobile-dock .mobile-label-full { display:none; }
+  .mobile-dock .mobile-label-short { display:inline; }
+}

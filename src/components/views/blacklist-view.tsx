@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { FormSection } from "@/components/ui/form-section";
+import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
@@ -213,7 +214,7 @@ export function BlacklistView() {
       {/* Modale ajout */}
       {showAddDialog && (
         <Dialog open onOpenChange={(o) => !o && setShowAddDialog(false)}>
-          <DialogContent className="max-w-lg">
+          <DialogContent layout="sections" className="max-w-lg">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <AppIcon name="blacklist" tone="danger" size="md" /> {trUi("ui.ajouter_a_la_liste_noire")}
@@ -223,7 +224,8 @@ export function BlacklistView() {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4">
+            <DialogBody className="space-y-4">
+          <FormSection icon="blacklist" title={{ fr: "Liste noire", ar: "القائمة السوداء" }}>
               <div className="space-y-1.5">
                 <Label htmlFor="client">{trUi("ui.client_a_bloquer")}</Label>
                 <Select value={addClientId} onValueChange={setAddClientId}>
@@ -254,7 +256,8 @@ export function BlacklistView() {
                   {trUi("ui.le_motif_sera_enregistre_pour_tracabilite_et_visible_par_tou")}
                 </p>
               </div>
-            </div>
+              </FormSection>
+          </DialogBody>
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowAddDialog(false)}>{trUi("common.cancel")}</Button>

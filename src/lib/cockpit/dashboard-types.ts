@@ -45,6 +45,8 @@ export interface ActionItemData {
   inDays?: number;
   /** Échéance civile de la facture : négatif = dépassée, absent = non renseignée. */
   invoiceDueInDays?: number;
+  /** Plaque du véhicule lié, uniquement si son accès est autorisé. */
+  vehiclePlate?: string;
   /** ID du dossier exact, lorsque le module de destination sait l’ouvrir. */
   recordId?: string;
   /** Libellé de l'action proposée, traduit. */
@@ -77,6 +79,8 @@ export interface KpiData {
   tone?: Tone;
   /** Total de la période précédente (même fenêtre, mois dernier) — revenus. */
   prevTotal?: number;
+  /** Nombre de réservations contribuant au montant, absent si la série est indisponible. */
+  reservationCount?: number;
   /** Nombre de factures impayées correspondant au KPI `unpaid`. */
   unpaidCount?: number;
   /** Ancienneté max en jours sur tous les impayés — null s'il n'y en a aucun. */
@@ -103,6 +107,13 @@ export interface FleetSlice {
   label: Record<Locale, string>;
   count: number;
   tone: Tone;
+}
+
+/** Identité et statut courant issus de la lecture autorisée de la flotte. */
+export interface ParkingVehicle {
+  id: string;
+  plate: string;
+  status: string;
 }
 
 /** Barre du mini-Gantt (planning 7 jours). */
@@ -180,6 +191,13 @@ export type DashboardWarning =
   | `actions.${ActionKind}`
   | `movements.${"departures" | "returns" | "overdueReturns"}` | `todayCounts.${"departures" | "returns"}`;
 
+/** Dossier compté dans les encaissements de la période, par jour civil de création. */
+export interface RevenueReservation {
+  reference: string;
+  day: string;
+  amount: number;
+}
+
 export interface DashboardSnapshot {
   /** Ne jamais substituer le jeu de démonstration à une section live en échec. */
   source?: "demo" | "live";
@@ -191,8 +209,12 @@ export interface DashboardSnapshot {
   kpis: KpiData[];
   actions: ActionItemData[];
   fleet: FleetSlice[];
+  parkingVehicles?: ParkingVehicle[];
+  revenueReservations?: RevenueReservation[];
   planning: { days: PlanningDay[]; rows: PlanningRow[] };
   movements: { departures: MovementRow[]; returns: MovementRow[] };
+  /** Premier retour actif prévu après aujourd’hui, distinct des mouvements du jour. */
+  nextReturn?: MovementRow;
   /** Annonces non actionnables (info). Toujours ≤ 2. */
   notices: Array<{ id: string; tone: Tone; message: Record<Locale, string> }>;
   searchIndex: SearchIndexEntry[];
@@ -201,7 +223,7 @@ export interface DashboardSnapshot {
   /** Réservations sans facture émise, séparées des factures impayées. */
   overdueInvoices?: { amount: number; count: number };
   unbilledReservations?: { amount: number; count: number };
-  /** Fenêtre [from, to[ par date de départ, pour le montant des réservations TTC uniquement. */
+  /** Fenêtre [from, to[ par date de création, pour le montant encaissé déclaré des réservations. */
   period: { key?: DashboardPeriodKey; from: string; to: string; label: Record<Locale, string> };
 }
 

@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { CockpitDashboard } from "@/components/cockpit/cockpit-dashboard";
-import { FinanceSummary } from "@/components/cockpit/finance-summary";
+import { dateTickIndexes, FinanceSummary } from "@/components/cockpit/finance-summary";
 import { buildDemoSnapshot } from "@/lib/cockpit/dashboard-demo";
 import { comparableDelta, formatMAD } from "@/lib/cockpit/dashboard-cockpit";
 import type { KpiData } from "@/lib/cockpit/dashboard-types";
@@ -11,6 +11,8 @@ import type { KpiData } from "@/lib/cockpit/dashboard-types";
 vi.mock("@/components/cockpit/workspace.css", () => ({}));
 vi.mock("@/components/cockpit/pilot/pilot.css", () => ({}));
 vi.mock("@/components/cockpit/operational-panels.css", () => ({}));
+vi.mock("@/components/cockpit/premium.css", () => ({}));
+vi.mock("@/components/cockpit/aurora.css", () => ({}));
 
 function render(overrides: Partial<KpiData>, source: "demo" | "live" = "demo", mobile = false) {
   const snapshot = buildDemoSnapshot({}, "month", new Date("2026-12-03T14:00:00Z"));
@@ -41,7 +43,7 @@ describe("dashboard financial analysis", () => {
     expect(html).toContain("2 déc.");
     expect(html).toContain(`+${formatMAD(300)}`);
     expect(html).toContain("+25\u00a0%");
-    expect(html).toContain("hors encaissements");
+    expect(html).toContain("selon le statut actuel");
   });
 
   it("shows a negative change with a real reference and no percentage when the reference is zero", () => {
@@ -170,4 +172,36 @@ describe("présentation selon les droits", () => {
     expect(html).not.toContain("pilot-kpi-unbilled");
     expect(html).not.toContain("véhicules disponibles");
   });
+});
+
+
+it("aligne les totaux, les dates et les graduations sur sept jours civils", () => {
+  const snapshot = buildDemoSnapshot({}, "week", new Date("2026-12-19T14:00:00Z"));
+  const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue")!;
+  Object.assign(revenue, { value: 700, spark: [100, 0, 100, 100, 0, 200, 200], prevTotal: 0 });
+  const html = renderToStaticMarkup(createElement(FinanceSummary, { snapshot, lang: "fr" }));
+  expect(html).toContain("5 / 7");
+  expect(html).toContain(formatMAD(100));
+  expect(html).toContain("13 déc.");
+  expect(html).toContain("19 déc.");
+  expect(html).not.toMatch(/2026,? 1[0-9]:00/);
+  // Une graduation par date, à intervalles réguliers, la dernière étant le jour courant.
+  const ticks = [...html.matchAll(/data-tick="" style="left:([\d.]+)%/g)].map(match => Number(match[1]));
+  expect(ticks).toHaveLength(7);
+  const gaps = ticks.slice(1).map((value, i) => value - ticks[i]);
+  for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0], 3);
+  // Le repère final partage l'abscisse de la dernière graduation, donc de la courbe.
+  expect(Number(html.match(/data-kind="terminal"[^>]*left:([\d.]+)%/)![1])).toBeCloseTo(ticks[6], 3);
+  expect(html).toContain('class="finance-canvas"');
+  expect(html).toContain('data-kind="terminal"');
+});
+
+it("garde des graduations régulières finissant sur le dernier jour, quelle que soit la durée", () => {
+  for (const terminal of [1, 2, 6, 8, 18, 29, 30]) for (const max of [4, 7]) {
+    const ticks = dateTickIndexes(terminal, max);
+    expect(ticks.at(-1)).toBe(terminal);
+    expect(ticks.length).toBeLessThanOrEqual(max);
+    expect(new Set(ticks.slice(1).map((value, i) => value - ticks[i])).size).toBeLessThanOrEqual(1);
+  }
+  expect(dateTickIndexes(0, 7)).toEqual([0]);
 });

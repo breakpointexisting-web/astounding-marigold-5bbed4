@@ -51,7 +51,7 @@ describe("listes de suivi du cockpit", () => {
     expect((await invoices(request("/api/invoices?collection=overdue"))).status).toBe(200);
     expect(db.invoice.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: {
-        paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" },
+        deletedAt: null, paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" },
         totalTTC: { gt: "invoice-paid" }, dueDate: { lt: expect.any(Date) },
       },
     }));

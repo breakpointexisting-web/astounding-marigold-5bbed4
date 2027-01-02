@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FormSection } from "@/components/ui/form-section";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -981,6 +982,7 @@ export function VehicleFormDialog({
                     id="plate"
                     name="plate"
                     dir="ltr"
+                    className="[unicode-bidi:bidi-override]"
                     required
                     defaultValue={vehicle?.plate}
                     placeholder="12345-A-6"
@@ -1201,10 +1203,7 @@ export function VehicleFormDialog({
 
 function VehicleFormSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="fleet-form-section min-w-0 space-y-3 rounded-card border border-line">
-      <legend className="px-2 text-sm font-semibold text-ck-ink">{title}</legend>
-      {children}
-    </fieldset>
+    <FormSection icon="vehicle" title={title}>{children}</FormSection>
   );
 }
 

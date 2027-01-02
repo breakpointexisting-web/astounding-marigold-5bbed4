@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseClientTasrihProfile } from "@/lib/tasrih/client-profile";
 import { canTasrihDocument } from "@/lib/tasrih/documents";
-import { requireUser } from "@/lib/api-auth";
+import { requireAdmin, requireUser } from "@/lib/api-auth";
+import { Prisma } from "@prisma/client";
+import { activeReservationStatuses, deletionConflict, protectedReservationHistory } from "@/lib/record-deletion";
+import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
 
 // GET /api/clients/[id]
@@ -76,17 +79,52 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const guard = await requireAdmin(req);
+  if (!guard.ok) return guard.response;
   const { id } = await params;
-  // Vérifier qu'il n'y a pas de réservations actives
-  const activeCount = await db.reservation.count({
-    where: { clientId: id, status: { in: ["pending", "confirmed", "active"] } },
-  });
-  if (activeCount > 0) {
-    return NextResponse.json(
-      { error: "Impossible de supprimer : réservations actives liées" },
-      { status: 409 }
-    );
+  const force = new URL(req.url).searchParams.get("force") === "1";
+
+  try {
+    const result = await db.$transaction(async tx => {
+      const client = await tx.client.findUnique({
+        where: { id },
+        select: { _count: { select: { reservations: true, tasrihPreDeclarations: true, driveredInfractions: true, sinistres: true, tasrihDocuments: true } } },
+      });
+      if (!client) return { kind: "missing" } as const;
+      const counts = client._count;
+      if (counts.tasrihPreDeclarations || counts.driveredInfractions || counts.sinistres || counts.tasrihDocuments) {
+        return { kind: "protected" } as const;
+      }
+      if (counts.reservations > 0) {
+        const blocking = await tx.reservation.findFirst({
+          where: { clientId: id, OR: [
+            { status: { in: activeReservationStatuses } }, protectedReservationHistory,
+          ] }, select: { id: true },
+        });
+        if (blocking) return { kind: "reservation" } as const;
+        if (!force) return { kind: "linked", count: counts.reservations } as const;
+        await tx.reservation.deleteMany({ where: { clientId: id } });
+      }
+      await tx.client.delete({ where: { id } });
+      return { kind: "deleted" } as const;
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+
+    if (result.kind === "missing") return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
+    if (result.kind === "protected") return NextResponse.json({
+      error: "Ce client est lié à un sinistre, une infraction ou un dossier Tasrih. Aucun dossier n’a été supprimé.",
+    }, { status: 409 });
+    if (result.kind === "reservation") return NextResponse.json({
+      error: "Ce client a une réservation active ou un dossier de location avec historique à conserver. Aucun dossier n’a été supprimé.",
+    }, { status: 409 });
+    if (result.kind === "linked") return NextResponse.json({
+      error: `Ce client a ${result.count} réservation(s) ancienne(s). Leur suppression est définitive.`,
+      code: "LINKED_RECORDS",
+    }, { status: 409 });
+    await logAction({ action: "delete", entity: "client", entityId: id });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    const response = deletionConflict(error);
+    if (response) return response;
+    throw error;
   }
-  await db.client.delete({ where: { id } });
-  return NextResponse.json({ success: true });
 }

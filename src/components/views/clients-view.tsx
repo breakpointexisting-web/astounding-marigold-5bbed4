@@ -1,11 +1,16 @@
 "use client";
 
+import "./clients-mobile.css";
+import { ArrowDownUp, Phone } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ClientDocumentScan } from "@/components/views/client-document-scan";
 import { ClientTasrihProfileFields } from "@/components/views/client-tasrih-profile-fields";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
-import { readClientDocument, type ClientScanKind } from "@/lib/tasrih/client-document-ocr";
+import { ClientDocumentNoTextError, ClientDocumentReaderTimeoutError, ClientDocumentReaderUnavailableError, readClientDocument, type ClientScanKind } from "@/lib/tasrih/client-document-ocr";
 import { canTasrihDocument, detectRealFileType } from "@/lib/tasrih/documents";
 import { uploadTasrihDocument } from "@/lib/tasrih/upload-document";
+import { createClientPhotoAttachment, type ClientPhotoPair, type ClientPhotoSide } from "@/lib/tasrih/client-photo-attachment";
+import { DocumentVisionError, readClientDocumentWithVision } from "@/lib/tasrih/client-document-vision-browser";
 import type { ClientTasrihProfile } from "@/lib/tasrih/client-profile";
 import { DetailOverview } from "@/components/shared/detail-overview";
 
@@ -14,6 +19,7 @@ import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,6 +28,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FormSection, FormNav } from "@/components/ui/form-section";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatDate, formatMAD } from "@/lib/format";
@@ -91,7 +98,7 @@ interface Client extends ClientTasrihProfile {
 }
 
 export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: string | null; initialSearch?: { query: string; nonce: number } } = {}) {
-  const { t: trUi } = useI18n();
+  const { t: trUi, lang } = useI18n();
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -206,13 +213,24 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
 
   const handleDelete = async (id: string) => {
     if (!confirm(trUi("clients.confirm_delete"))) return;
-    const res = await fetch(`/api/clients/${id}`, { method: "DELETE" });
-    if (res.ok) {
+    try {
+      let res = await fetch(`/api/clients/${id}`, { method: "DELETE" });
+      let error = res.ok ? null : await res.json().catch(() => null);
+      if (res.status === 409 && error?.code === "LINKED_RECORDS") {
+        const warning = localizeApiError(error.error, lang) || trUi("clients.confirm_delete");
+        if (!confirm(warning)) return;
+        res = await fetch(`/api/clients/${id}?force=1`, { method: "DELETE" });
+        error = res.ok ? null : await res.json().catch(() => null);
+      }
+      if (!res.ok) {
+        toast.error(localizeApiError(error?.error, lang) || trUi("message.erreur_lors_de_la_suppression"));
+        return;
+      }
       toast.success(trUi("clients.deleted"));
       setSelected(null);
-      loadData();
-    } else {
-      toast.error(trUi("clients.delete_failed"));
+      void loadData();
+    } catch {
+      toast.error(trUi("message.erreur_lors_de_la_suppression"));
     }
   };
 
@@ -242,9 +260,29 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   if (directoryOrder === "rentals") displayed.sort((a, b) => (b._count?.reservations ?? 0) - (a._count?.reservations ?? 0));
   if (directoryOrder === "name") displayed.sort((a, b) => (a.companyName || a.lastName).localeCompare(b.companyName || b.lastName, "fr"));
 
+  const verifiedCount = clients.filter(client => client.kycStatus === "verified").length;
+  const rejectedCount = clients.filter(client => client.kycStatus === "rejected").length;
+  const directoryReady = !loading && !loadError;
+  const orderOptions = [
+    { value: "default", label: trUi("ui.ordre_initial") },
+    { value: "rentals", label: trUi("ui.plus_de_locations") },
+    { value: "name", label: trUi("ui.nom_de_a_a_z") },
+  ];
+
   return (
-    <PageShell className="workspace-register" header={<WorkspacePageHeader title={trUi("search.group.clients")}
+    <PageShell className="workspace-register clients-workspace" header={<WorkspacePageHeader className="clients-desktop-header" title={trUi("search.group.clients")}
       category={trUi("workspace.category.clients")} count={!loading && !loadError ? clientCount : undefined} actions={headerActions} />}>
+      <div className="clients-mobile-header">
+        <div><h1>{trUi("search.group.clients")}</h1>{directoryReady && <p>{clientCount}</p>}</div>
+        {headerActions}
+      </div>
+      {directoryReady && clients.length > 0 && <div className="clients-mobile-progress">
+        <div className="clients-mobile-track" aria-hidden="true">
+          {verifiedCount > 0 && <span style={{ flexGrow: verifiedCount }} data-verified />}
+          {verifiedCount < clients.length && <span style={{ flexGrow: clients.length - verifiedCount }} />}
+        </div>
+        <p>{lang === "ar" ? `${verifiedCount} تم التحقق منهم من أصل ${clients.length}` : `${verifiedCount} vérifié${verifiedCount === 1 ? "" : "s"} sur ${clients.length}`}</p>
+      </div>}
       <WorkspaceMetricStrip label={trUi("ui.dossiers_clients")} busy={loading} items={segments.map(item => ({
         id: item.key,
         label: item.key === "all" ? trUi("workspace.directory") : item.label,
@@ -254,19 +292,48 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         onSelect: () => setSegment(item.key),
       }))} />
 
-      <WorkspaceCommandBar label={trUi("ui.commandes_du_registre")}>
+      <WorkspaceCommandBar className="clients-mobile-command" label={trUi("ui.commandes_du_registre")}>
         <WorkspaceSearch label={trUi("ui.rechercher_nom_cin_telephone_email")} placeholder={trUi("workspace.search.clients")}
           clearLabel={trUi("workspace.clear_search")} value={search} onChange={setSearch} />
         {!loading && !loadError && clients.length > 1 && (
+          <>
           <label className="workspace-sort"><span>{trUi("ui.trier_par")}</span>
             <select aria-label={trUi("ui.ordre_du_repertoire")} value={directoryOrder} onChange={event => setDirectoryOrder(event.target.value)}>
-              <option value="default">{trUi("ui.ordre_initial")}</option><option value="rentals">{trUi("ui.plus_de_locations")}</option><option value="name">{trUi("ui.nom_de_a_a_z")}</option>
+              {orderOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </label>
+          <div className="clients-mobile-sort">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" variant="outline" size="icon" aria-label={trUi("ui.ordre_du_repertoire")}><ArrowDownUp /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuRadioGroup value={directoryOrder} onValueChange={setDirectoryOrder}>
+                  {orderOptions.map(option => <DropdownMenuRadioItem key={option.value} value={option.value}>{option.label}</DropdownMenuRadioItem>)}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          </>
         )}
       </WorkspaceCommandBar>
-      {!loading && !loadError && <SectionResults label={trUi(displayed.length === 1 ? "clients.results_one" : "clients.results_many").replace("{count}", String(displayed.length))}
-        onReset={search || segment !== "all" ? () => { setSearch(""); setSegment("all"); } : undefined} />}
+      {directoryReady && <div className="clients-mobile-chips" role="group" aria-label={trUi("ui.dossiers_clients")}>
+        {["all", "pending", "verified", "blacklisted", "rejected"].filter(key => key !== "rejected" || rejectedCount > 0).map(key => {
+          const item = segments.find(entry => entry.key === key)!;
+          const labels: Record<string, string> = {
+            all: lang === "ar" ? "الكل" : "Tous",
+            pending: lang === "ar" ? "للتحقق" : "À vérifier",
+            verified: lang === "ar" ? "تم التحقق" : "Vérifiés",
+            blacklisted: trUi("workspace.blacklist"),
+            rejected: lang === "ar" ? "مرفوضون" : "Rejetés",
+          };
+          return <button key={key} type="button" data-status={key} aria-pressed={segment === key} onClick={() => setSegment(key)}>
+            {labels[key]} <bdi>{clients.filter(item.matches).length}</bdi>
+          </button>;
+        })}
+      </div>}
+      {!loading && !loadError && <div className={cn("contents", !search && segment === "all" && "clients-quiet-results")}><SectionResults label={trUi(displayed.length === 1 ? "clients.results_one" : "clients.results_many").replace("{count}", String(displayed.length))}
+        onReset={search || segment !== "all" ? () => { setSearch(""); setSegment("all"); } : undefined} /></div>}
 
       {/* Liste : lignes compactes dans une seule surface sur mobile. */}
       {loading ? (
@@ -297,14 +364,12 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         <EmptyState icon="clients" title={trUi(search || segment !== "all" ? "clients.none_matching" : "clients.none")} description={trUi(search || segment !== "all" ? "clients.change_filters" : "clients.add_first")} />
       ) : (
         <>
-          <div className="mx-1 lg:hidden">
-            <div className="module-record-card overflow-hidden rounded-card border border-line bg-surface-card">
-              <div className="client-mobile-list divide-y divide-line">
+          <div className="lg:hidden">
+              <div className="client-mobile-list">
                 {displayed.map((client) => (
                   <MobileClientRow key={client.id} client={client} onClick={() => handleView(client)} />
                 ))}
               </div>
-            </div>
           </div>
           <div className="dispatch-people-grid hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3">
             {displayed.map((c) => (
@@ -368,53 +433,38 @@ function formatPhoneForDisplay(phone: string) {
 }
 
 function MobileClientRow({ client, onClick }: { client: Client; onClick: () => void }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const name = getClientDisplayName(client);
   const isCompany = client.type === "company";
   const initials = isCompany
     ? (client.companyName || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toLocaleUpperCase("fr-MA")
     : `${client.firstName?.trim()[0] || ""}${client.lastName?.trim()[0] || ""}`.toLocaleUpperCase("fr-MA");
   const status = CLIENT_KYC_STATUS[client.kycStatus as keyof typeof CLIENT_KYC_STATUS];
-  const statusLabel = client.blacklisted ? t("workspace.blacklist") : status ? t(`clients.kyc.${client.kycStatus}`) : client.kycStatus;
-  const statusClass = client.blacklisted || client.kycStatus === "rejected"
-    ? "bg-danger-soft text-danger"
-    : client.kycStatus === "verified"
-      ? "bg-success-soft text-success"
-      : "bg-warning-soft text-warning";
+  const statusLabel = client.blacklisted ? t("workspace.blacklist") : client.kycStatus === "pending"
+    ? lang === "ar" ? "للتحقق" : "À vérifier"
+    : status ? t(`clients.kyc.${client.kycStatus}`) : client.kycStatus;
+  const badgeTone = client.blacklisted || client.kycStatus === "rejected" ? "danger" : client.kycStatus === "verified" ? "verified" : "pending";
+  const phone = client.phone.replace(/[\s().-]/g, "");
+  const callable = /^\+?[0-9]{7,15}$/.test(phone);
   const reservationCount = client._count?.reservations ?? 0;
   const rentalLabel = t(reservationCount === 1 ? "clients.reservation_count_one" : "clients.reservation_count").replace("{count}", String(reservationCount));
   const identity = client.cin?.trim() || client.passportNumber?.trim();
   const identityLabel = client.cin?.trim() ? t("ui.cin") : t("ui.passeport");
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={t("clients.open_detail").replace("{name}", `\u2068${name}\u2069`)}
-      className={cn(
-        "flex min-h-18 w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
-        client.blacklisted && "border-s-[3px] border-s-danger-solid",
-      )}
-    >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface-subtle text-sm font-semibold text-text-subtitle" aria-hidden="true">
-        {initials || "?"}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex min-w-0 items-center justify-between gap-2 text-sm leading-4">
-          <span className="truncate font-semibold text-ink" title={name}><bdi>{name}</bdi></span>
-          <span className={cn("inline-flex h-5 shrink-0 items-center rounded-full px-2.5 text-xs font-medium", statusClass)}>
-            {statusLabel}
-          </span>
-        </span>
-        <span className="block truncate text-sm leading-[14px] text-ck-muted tabular-nums" title={`${formatPhoneForDisplay(client.phone)}${client.city ? ` · ${formatDisplayWords(client.city)}` : ""}`}>
-          <bdi dir="ltr">{formatPhoneForDisplay(client.phone)}</bdi>{client.city ? ` · ${formatDisplayWords(client.city)}` : ""}
-        </span>
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs text-ck-muted tabular-nums">
-          {identity && <span className="workspace-record-id">{identityLabel} <bdi>{identity}</bdi></span>}
-          <span>{rentalLabel}</span>
-        </span>
-      </span>
-    </button>
+    <div className="client-mobile-row">
+      <button type="button" onClick={onClick} className="client-mobile-open"
+        aria-label={t("clients.open_detail").replace("{name}", `\u2068${name}\u2069`)} />
+      <span className="client-mobile-avatar" aria-hidden="true">{initials || "?"}</span>
+      <div className="client-mobile-meta">
+        <div className="client-mobile-name"><strong><bdi>{name}</bdi></strong><span className="client-mobile-badge" data-tone={badgeTone}>{statusLabel}</span></div>
+        {(client.phone || client.city) && <p>{client.phone && <bdi dir="ltr">{formatPhoneForDisplay(client.phone)}</bdi>}{client.phone && client.city ? " · " : ""}{client.city && <bdi>{formatDisplayWords(client.city)}</bdi>}</p>}
+        <p>{identity && <>{identityLabel} <bdi>{identity}</bdi> · </>}{rentalLabel}</p>
+      </div>
+      {callable && <Button asChild variant="outline" size="icon" className="client-mobile-call">
+        <a href={`tel:${phone}`} aria-label={`${t("dispatch.reservations.call")} : ${name}`}><Phone aria-hidden="true" /></a>
+      </Button>}
+    </div>
   );
 }
 
@@ -708,9 +758,9 @@ function ClientDetailDialog({
             « Modifier » en action forte neutre. */}
         </DialogBody>
         <DialogFooter className="gap-2 sm:justify-between">
-          <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
+          {role === "admin" && <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
             <AppIcon name="delete" size="sm" /> {trUi("common.delete")}
-          </Button>
+          </Button>}
           <div className="flex gap-2">
             <Button variant="ghost" size="sm" onClick={onClose}>{trUi("common.close")}</Button>
             <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
@@ -761,6 +811,8 @@ function ClientFormDialog({
   const ar = lang === "ar";
   const tx = (fr: string, arabic: string) => ar ? arabic : fr;
   const canScan = canTasrihDocument(role, "upload");
+  const isMobile = useIsMobile();
+  const vision = canScan && isMobile && process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
   const formRef = useRef<HTMLFormElement>(null);
   const scanActive = useRef(false);
   const submits = useRef(false);
@@ -768,23 +820,153 @@ function ClientFormDialog({
   const [saving, setSaving] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [files, setFiles] = useState<Partial<Record<ClientScanKind, File>>>({});
-  const [scanMessage, setScanMessage] = useState("");
+  const [photos, setPhotos] = useState<Partial<Record<ClientScanKind, ClientPhotoPair>>>({});
+  const [rotations, setRotations] = useState<Partial<Record<ClientScanKind, Partial<Record<ClientPhotoSide, number>>>>>({});
+  const [reviewed, setReviewed] = useState(false);
+  const [visionWarnings, setVisionWarnings] = useState<Partial<Record<ClientScanKind, string>>>({});
+  const [visionRead, setVisionRead] = useState<Partial<Record<ClientScanKind, boolean>>>({});
+  const visionValues = useRef<Partial<Record<ClientScanKind, Record<string, string>>>>({});
+  const machineValues = useRef(new Map<string, string>());
+  const touched = useRef(new Set<string>());
+  const reviewRequired = vision && (Object.values(files).some(Boolean) || Object.values(photos).some(pair => pair?.front || pair?.back));
+  const incompletePhotos = Object.values(photos).some(pair => Boolean(pair?.front) !== Boolean(pair?.back));
+  const [scanFeedback, setScanFeedback] = useState<{
+    kind: ClientScanKind;
+    message: string;
+    retry?: () => void;
+    mobilePartial?: { fields: string[]; retry: () => void };
+  }>();
+  const partial = isMobile ? scanFeedback?.mobilePartial : undefined;
+  const retry = partial?.retry ?? scanFeedback?.retry;
   const isEdit = !!client;
 
-  async function scan(kind: ClientScanKind, file: File) {
+  function refreshVisionFields() {
+    const suggested = { ...visionValues.current.PERMIS, ...visionValues.current.PIECE_IDENTITE };
+    const keys = new Set([...machineValues.current.keys(), ...Object.keys(suggested)]);
+    for (const key of keys) {
+      const field = formRef.current?.elements.namedItem(key);
+      if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || touched.current.has(key)) continue;
+      const previous = machineValues.current.get(key);
+      if (field.value && field.value !== previous) continue;
+      const next = suggested[key] || "";
+      field.value = field.maxLength > 0 && next.length > field.maxLength ? "" : next;
+      if (field.value) machineValues.current.set(key, field.value);
+      else machineValues.current.delete(key);
+    }
+  }
+
+  function resetVision(kind: ClientScanKind) {
+    setVisionWarnings(current => ({ ...current, [kind]: undefined }));
+    delete visionValues.current[kind];
+    refreshVisionFields();
+    setVisionRead(current => ({ ...current, [kind]: false }));
+    setReviewed(false);
+    setScanFeedback(current => current?.kind === kind ? undefined : current);
+  }
+
+  async function scanWithVision(kind: ClientScanKind) {
+    if (scanActive.current || submits.current) return;
+    const file = files[kind];
+    const pair = photos[kind];
+    if (!file && (!pair?.front || !pair.back)) return;
+    scanActive.current = true;
+    setScanning(true);
+    setReviewed(false);
+    const retry = () => void scanWithVision(kind);
+    const report = (message: string, action?: () => void) => setScanFeedback({ kind, message, retry: action });
+    report(tx("Préparation du document…", "جارٍ تجهيز الوثيقة…"));
+    let pdf = false;
+    try {
+      pdf = Boolean(file && detectRealFileType(new Uint8Array(await file.slice(0, 12).arrayBuffer()))?.mime === "application/pdf");
+      const { fields, conflicts, mrz, needsReview, mismatched, expired } = await readClientDocumentWithVision(kind, file
+        ? [{ file }]
+        : [{ file: pair!.front!, turns: rotations[kind]?.front }, { file: pair!.back!, turns: rotations[kind]?.back }],
+      pdf,
+      (page, total) => report(tx(`Lecture en cours (${page}/${total})…`, `جارٍ القراءة (${page}/${total})…`)));
+      visionValues.current[kind] = fields;
+      refreshVisionFields();
+      setVisionRead(current => ({ ...current, [kind]: true }));
+      const message = Object.keys(fields).length
+        ? tx("Vérifiez les valeurs proposées et complétez les champs vides.", "تحقق من القيم المقترحة وأكمل الحقول الفارغة.")
+        : tx("Aucun champ lisible. Reprenez les photos ou complétez les champs manuellement.", "لا توجد حقول مقروءة. أعد التصوير أو أكمل الحقول يدوياً.");
+      const check = conflicts.length
+        ? tx(" Une divergence a été détectée : vérifiez les champs manquants sur la pièce.", " يوجد اختلاف. تحقق من الحقول الفارغة على الوثيقة.")
+        : mrz === "compared"
+          ? tx(" Les champs lisibles de la bande MRZ ont été comparés.", " تمت مقارنة الحقول المقروءة مع السطر المقروء آلياً.")
+          : mrz === "unverified"
+            ? tx(" La bande MRZ n’a pas permis de confirmer les valeurs.", " تعذر تأكيد القيم عبر السطر المقروء آلياً.")
+            : "";
+      const review = mismatched
+        ? tx(" Les faces ne semblent pas appartenir à la même pièce. Vérifiez les photos.", "لا يبدو أن الوجهين يعودان إلى الوثيقة نفسها. تحقق من الصور.")
+        : needsReview
+          ? tx(" Vérification manuelle nécessaire : le modèle, la face ou la bande MRZ n’a pas pu être confirmé.", "يلزم التحقق اليدوي: تعذر تأكيد الطراز أو الوجه أو السطر المقروء آلياً.")
+          : "";
+      const expiration = expired ? tx(" Attention : la pièce est expirée.", "تنبيه: انتهت صلاحية الوثيقة.") : "";
+      setVisionWarnings(current => ({ ...current, [kind]: (check + review + expiration).trim() }));
+      report(message, Object.keys(fields).length ? undefined : retry);
+    } catch (error) {
+      const code = error instanceof DocumentVisionError ? error.code : error instanceof Error ? error.name : "";
+      const message = code === "quota"
+        ? tx("Le quota gratuit de lecture est atteint. Réessayez plus tard ou complétez les champs manuellement.", "تم بلوغ حصة القراءة المجانية. حاول لاحقاً أو أكمل الحقول يدوياً.")
+        : code === "not_configured" || code === "provider_access"
+          ? tx("Le service de lecture n’est pas configuré sur cette prévisualisation.", "خدمة القراءة غير مهيّأة في هذه المعاينة.")
+          : code === "authentication" || code === "forbidden"
+            ? tx("La lecture nécessite une session autorisée. Reconnectez-vous.", "تتطلب القراءة جلسة مصرحاً بها. سجّل الدخول من جديد.")
+            : ["timeout", "TimeoutError", "AbortError"].includes(code)
+              ? tx("La lecture a pris trop de temps. Réessayez ou complétez les champs manuellement.", "استغرقت القراءة وقتاً طويلاً. حاول مجدداً أو أكمل الحقول يدوياً.")
+              : code === "image_too_large"
+                ? tx("Une image reste trop lourde après compression. Recadrez la photo ou importez un fichier plus léger.", "لا تزال الصورة كبيرة بعد ضغطها. أعد تأطيرها أو استورد ملفاً أصغر.")
+                : ["provider_error", "invalid_result", "capacity"].includes(code)
+                  ? tx("Le service de lecture n’a pas renvoyé de résultat utilisable. Réessayez.", "لم تُرجع خدمة القراءة نتيجة صالحة. حاول مجدداً.")
+                  : pdf
+                    ? tx("Le PDF n’a pas pu être lu. Vérifiez qu’il s’ouvre sans mot de passe.", "تعذرت قراءة ملف PDF. تأكد من فتحه دون كلمة مرور.")
+                    : tx("L’image n’a pas pu être lue. Reprenez la photo ou réessayez.", "تعذرت قراءة الصورة. أعد التصوير أو حاول مجدداً.");
+      report(tx("Cloudflare : ", "Cloudflare: ") + message, retry);
+    } finally {
+      scanActive.current = false;
+      setScanning(false);
+    }
+  }
+
+  async function scan(kind: ClientScanKind, file: File, pickAgain: () => void, side?: ClientPhotoSide) {
     if (scanActive.current || submits.current) return;
     scanActive.current = true;
     setScanning(true);
-    setScanMessage("");
+    const report = (message: string, retry?: () => void) => setScanFeedback({ kind, message, retry });
+    const retryReading = () => void scan(kind, file, pickAgain, side);
+    const noFieldsMessage = tx("Aucun champ reconnu. Essayez une photo nette et bien cadrée.", "لم يتم التعرف على أي حقل. جرّب صورة واضحة تظهر الوثيقة كاملة.");
+    if (!vision) report(tx("Lecture du document en cours…", "جارٍ قراءة الوثيقة…"));
+    let pdf = false;
     try {
-      const fileType = detectRealFileType(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
-      if (!fileType || file.size > 10 * 1024 * 1024) {
-        setScanMessage(tx("Choisissez un PDF, JPEG, PNG ou WebP de 10 Mo maximum.", "اختر ملف PDF أو JPEG أو PNG أو WebP بحجم لا يتجاوز 10 ميغابايت."));
+      if (file.size > 10 * 1024 * 1024) {
+        report(tx("Le fichier dépasse 10 Mo. Choisissez un fichier plus léger.", "يتجاوز حجم الملف 10 ميغابايت. اختر ملفًا أصغر."), pickAgain);
         return;
       }
-      setFiles(current => ({ ...current, [kind]: file }));
-      setScanMessage(tx("Lecture du document en cours…", "جارٍ قراءة الوثيقة…"));
-      const values = await readClientDocument(file, kind, fileType.mime === "application/pdf");
+      const fileType = detectRealFileType(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
+      if (!fileType) {
+        report(tx("Format non reconnu. Choisissez un PDF, JPEG, PNG ou WebP.", "صيغة غير معروفة. اختر ملف PDF أو JPEG أو PNG أو WebP."), pickAgain);
+        return;
+      }
+      pdf = fileType.mime === "application/pdf";
+      if (side && pdf) {
+        report(tx("Choisissez une image pour cette face.", "اختر صورة لهذا الوجه."), pickAgain);
+        return;
+      }
+      if (side) setPhotos(current => ({ ...current, [kind]: { ...current[kind], [side]: file } }));
+      else setFiles(current => ({ ...current, [kind]: file }));
+      if (vision) {
+        resetVision(kind);
+        if (side) setRotations(current => ({ ...current, [kind]: { ...current[kind], [side]: 0 } }));
+        return;
+      }
+      const values = await readClientDocument(file, kind, pdf, isMobile, side);
+      if (Object.keys(values).length === 0) {
+        report(isMobile ? tx(
+          "Le texte a été lu, mais aucune donnée n’a pu être associée aux champs du formulaire.",
+          "تمت قراءة النص، لكن تعذّر ربط أي بيانات بحقول النموذج.",
+        ) : noFieldsMessage, pickAgain);
+        return;
+      }
       let filled = 0;
       for (const [name, value] of Object.entries(values)) {
         const field = formRef.current?.elements.namedItem(name);
@@ -793,11 +975,50 @@ function ClientFormDialog({
           filled++;
         }
       }
-      setScanMessage(filled
-        ? tx("Champs préremplis. Vérifiez les valeurs avant d’enregistrer.", "تم ملء بعض الحقول. تحقق من القيم قبل الحفظ.")
-        : tx("Aucun champ vide reconnu. Le fichier reste prêt à joindre.", "لم يتم التعرف على حقول فارغة. الملف جاهز للإرفاق."));
-    } catch {
-      setScanMessage(tx("Lecture automatique indisponible. Vous pouvez saisir les champs et joindre le fichier.", "القراءة التلقائية غير متاحة. يمكنك ملء الحقول وإرفاق الملف."));
+      const fields = kind === "PERMIS" ? [
+        ["licenseNumber", trUi("ui.n_permis")],
+        ["licenseIssueDate", tx("date de délivrance", "تاريخ إصدار الرخصة")],
+        ["licenseExpiryDate", tx("date d’expiration", "تاريخ انتهاء الرخصة")],
+        ["firstName", trUi("ui.prenom")],
+        ["lastName", trUi("ui.nom")],
+        ["firstNameAr", tx("prénom en arabe", "الاسم بالعربية")],
+        ["lastNameAr", tx("nom en arabe", "النسب بالعربية")],
+      ] : [
+        ["address", tx("adresse en français", "العنوان بالفرنسية")],
+        ["addressAr", tx("adresse en arabe", "العنوان بالعربية")],
+        ["cin", "CIN"],
+        ["firstName", trUi("ui.prenom")],
+        ["lastName", trUi("ui.nom")],
+        ["firstNameAr", tx("prénom en arabe", "الاسم بالعربية")],
+        ["lastNameAr", tx("nom en arabe", "النسب بالعربية")],
+      ];
+      const nextFaceNeeded = side && !photos[kind]?.[side === "front" ? "back" : "front"];
+      const missing = fields.filter(([name]) => {
+        const field = formRef.current?.elements.namedItem(name);
+        return (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && !field.value.trim();
+      }).map(([, label]) => label);
+      setScanFeedback({
+        kind,
+        message: filled
+          ? tx("Champs préremplis. Vérifiez les valeurs avant d’enregistrer.", "تم ملء بعض الحقول. تحقق من القيم قبل الحفظ.")
+          : tx("Aucun champ vide reconnu. Le fichier reste prêt à joindre.", "لم يتم التعرف على حقول فارغة. الملف جاهز للإرفاق."),
+        mobilePartial: !nextFaceNeeded && missing.length ? { fields: missing, retry: pickAgain } : undefined,
+      });
+    } catch (error) {
+      if (error instanceof ClientDocumentNoTextError) {
+        report(isMobile ? tx("Aucun texte lisible détecté. Essayez un autre fichier ou reprenez la photo.", "لم يتم العثور على نص مقروء. جرّب ملفًا آخر أو أعد التصوير.") : noFieldsMessage, pickAgain);
+      } else if (error instanceof ClientDocumentReaderTimeoutError) {
+        report(tx(
+          "La lecture a pris trop de temps. Réessayez ou complétez les champs manuellement. Le fichier est prêt à joindre.",
+          "استغرقت القراءة وقتًا طويلاً. أعد المحاولة أو أكمل الحقول يدويًا. الملف جاهز للإرفاق.",
+        ), retryReading);
+      } else if (error instanceof ClientDocumentReaderUnavailableError) {
+        report(tx("Le moteur de lecture n’a pas pu se charger. Vérifiez votre connexion, puis réessayez.", "تعذّر تحميل محرّك القراءة. تحقّق من الاتصال ثم أعد المحاولة."), retryReading);
+      } else {
+        report(pdf
+          ? tx("Le PDF n’a pas pu être lu. Essayez un PDF lisible et sans mot de passe.", "تعذّرت قراءة ملف PDF. جرّب ملفًا صالحًا وغير محمي بكلمة مرور.")
+          : tx("L’image n’a pas pu être lue. Essayez une autre photo.", "تعذّرت قراءة الصورة. جرّب صورة أخرى."), pickAgain);
+      }
     } finally {
       scanActive.current = false;
       setScanning(false);
@@ -812,13 +1033,22 @@ function ClientFormDialog({
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (submits.current || scanActive.current) return;
+    if (submits.current || scanActive.current || incompletePhotos || (reviewRequired && !reviewed)) return;
     submits.current = true;
     setSaving(true);
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
 
     let attaching = false;
+    let preparing = true;
     try {
+      const attachments = { ...files };
+      if (canScan) {
+        for (const kind of ["PIECE_IDENTITE", "PERMIS"] as const) {
+          const pair = photos[kind];
+          if (pair?.front && pair.back) attachments[kind] = await createClientPhotoAttachment(pair.front, pair.back, vision ? rotations[kind] : undefined);
+        }
+      }
+      preparing = false;
       const res = await fetch(savedId.current ? `/api/clients/${savedId.current}` : "/api/clients", {
         method: savedId.current ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -832,7 +1062,7 @@ function ClientFormDialog({
       savedId.current = savedId.current || saved.id;
       const clientId = savedId.current;
       for (const kind of ["PIECE_IDENTITE", "PERMIS"] as const) {
-        const file = files[kind];
+        const file = attachments[kind];
         if (!canScan || !file) continue;
         attaching = true;
         const upload = clientId && await uploadTasrihDocument(file, {
@@ -840,11 +1070,14 @@ function ClientFormDialog({
         });
         if (!upload || !upload.ok) throw new Error("Document non confirmé");
         setFiles(current => ({ ...current, [kind]: undefined }));
+        setPhotos(current => ({ ...current, [kind]: undefined }));
       }
       toast.success(trUi(isEdit ? "clients.saved" : "clients.added"));
       onSaved();
     } catch {
-      toast.error(attaching
+      toast.error(preparing
+        ? tx("Les deux photos n’ont pas pu être réunies. Reprenez les photos ou importez un PDF.", "تعذّر جمع الصورتين. أعد التقاطهما أو استورد ملف PDF.")
+        : attaching
         ? tx("Les pièces non confirmées sont conservées dans ce formulaire. Réessayez sans recréer le client.", "الوثائق غير المؤكدة ما زالت في النموذج. أعد المحاولة دون إنشاء عميل جديد.")
         : trUi("message.erreur"));
     } finally {
@@ -863,18 +1096,64 @@ function ClientFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} ref={formRef} data-dialog-form="">
+        <form onSubmit={onSubmit} ref={formRef} data-dialog-form="" onInputCapture={vision ? event => {
+          const field = event.target;
+          if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && field.name) {
+            touched.current.add(field.name);
+            machineValues.current.delete(field.name);
+            setReviewed(false);
+          }
+        } : undefined}>
           <DialogBody className="space-y-4">
-          {canScan && <fieldset className="space-y-3 rounded-lg border border-border p-3">
+          <FormNav items={[
+            ...(canScan ? [{ id: "client-scan", label: { fr: "Scan", ar: "المسح" } }] : []),
+            { id: "client-identite", label: { fr: "Identité", ar: "الهوية" } },
+            { id: "client-pieces", label: { fr: "Pièces", ar: "الوثائق" } },
+            { id: "client-permis", label: { fr: "Permis", ar: "رخصة السياقة" } },
+            { id: "client-coordonnees", label: { fr: "Coordonnées", ar: "معلومات الاتصال" } },
+            ...(canScan ? [{ id: "client-tasrih", label: "Tasrih" }] : []),
+            { id: "client-statut", label: { fr: "Statut et notes", ar: "الحالة والملاحظات" } },
+          ]} />
+          {canScan && <fieldset id="client-scan" className="space-y-3 rounded-lg border border-border p-3">
             <legend className="px-1 text-sm font-semibold">{tx("Scanner et joindre les pièces", "مسح الوثائق وإرفاقها")}</legend>
-            <p className="text-sm text-muted-foreground">{tx("Les photos et les quatre premières pages d’un PDF peuvent préremplir les champs vides. Pour joindre les deux faces d’une pièce, importez un PDF qui les regroupe. Les pièces sont jointes à l’enregistrement.", "يمكن للصور وأول أربع صفحات من ملف PDF ملء الحقول الفارغة. لإرفاق الواجهتين، استورد ملف PDF يجمعهما. تُرفق الوثائق عند الحفظ.")}</p>
+            {vision && <p className="text-sm font-medium">{tx("Lecture : Cloudflare", "القراءة: Cloudflare")}</p>}
+            <p className="text-sm text-muted-foreground">{vision
+              ? tx("Carte à plat, entière, bien éclairée, sans reflet. Vérifiez l’aperçu de chaque face avant de lancer la lecture Cloudflare. Si vous importez un PDF, toutes ses pages sont lues.", "ضع البطاقة مسطّحة وكاملة في إضاءة جيدة وبدون انعكاس. راجع معاينة كل وجه قبل بدء القراءة عبر Cloudflare. تُقرأ جميع صفحات ملف PDF المستورد.")
+              : isMobile
+              ? tx("Photographiez le recto puis le verso de chaque carte, ou importez un PDF regroupant les deux faces. Les pièces sont jointes à l’enregistrement.", "صوّر الوجه الأمامي ثم الخلفي لكل بطاقة، أو استورد ملف PDF يجمع الوجهين. تُرفق الوثائق عند الحفظ.")
+              : tx("Les photos et les quatre premières pages d’un PDF peuvent préremplir les champs vides. Pour joindre les deux faces d’une pièce, importez un PDF qui les regroupe. Les pièces sont jointes à l’enregistrement.", "يمكن للصور وأول أربع صفحات من ملف PDF ملء الحقول الفارغة. لإرفاق الواجهتين، استورد ملف PDF يجمعهما. تُرفق الوثائق عند الحفظ.")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              {(["PIECE_IDENTITE", "PERMIS"] as const).map(kind => <ClientDocumentScan key={kind} kind={kind} file={files[kind]} disabled={scanning || saving} ar={ar}
-                onPick={file => void scan(kind, file)} onRemove={() => setFiles(current => ({ ...current, [kind]: undefined }))} />)}
+              {(["PIECE_IDENTITE", "PERMIS"] as const).map(kind => <div key={kind}>
+                <ClientDocumentScan kind={kind} file={files[kind]} photos={photos[kind]} twoSided={isMobile} disabled={scanning || saving} ar={ar}
+                vision={vision ? {
+                  turns: rotations[kind] ?? {},
+                  read: Boolean(visionRead[kind]),
+                  onRead: () => void scanWithVision(kind),
+                  onRotate: side => {
+                    resetVision(kind);
+                    setRotations(current => ({ ...current, [kind]: { ...current[kind], [side]: ((current[kind]?.[side] ?? 0) + 1) % 4 } }));
+                  },
+                } : undefined}
+                onPick={(file, pickAgain, side) => void scan(kind, file, pickAgain, side)} onRemove={side => {
+                  if (vision) resetVision(kind);
+                  if (side) setPhotos(current => ({ ...current, [kind]: { ...current[kind], [side]: undefined } }));
+                  else setFiles(current => ({ ...current, [kind]: undefined }));
+                  setScanFeedback(current => current?.kind === kind ? undefined : current);
+                }} />
+                {vision && visionWarnings[kind] && <p role="status" className="mt-2 text-sm font-medium">{visionWarnings[kind]}</p>}
+              </div>)}
             </div>
-            <p className="text-sm" role="status">{scanMessage}</p>
+            <p className="text-sm" role="status">{partial
+              ? tx(
+                `Lecture partielle. À compléter : ${partial.fields.join(", ")}. Vérifiez les valeurs avant d’enregistrer.`,
+                `قراءة جزئية. الحقول التي تحتاج إلى استكمال: ${partial.fields.join("، ")}. تحقق من القيم قبل الحفظ.`,
+              )
+              : scanFeedback?.message}</p>
+            {retry && <Button type="button" variant="outline" size="sm" className="min-h-11"
+              disabled={scanning || saving} onClick={retry}>{tx("Réessayer", "إعادة المحاولة")}</Button>}
           </fieldset>}
 
+          <FormSection id="client-identite" icon="client" title={tx("Identité", "الهوية")}>
           <div className="space-y-1.5">
             <Label htmlFor="type">{trUi("ui.type_de_client")}</Label>
             <Select name="type" defaultValue={client?.type || "individual"}>
@@ -902,6 +1181,9 @@ function ClientFormDialog({
             <Input id="companyName" name="companyName" defaultValue={client?.companyName || ""} />
           </div>
 
+          </FormSection>
+
+          <FormSection id="client-pieces" icon="document" title={tx("Pièces", "الوثائق")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="cin">{trUi("ui.cin_8_caracteres")}</Label>
@@ -913,6 +1195,9 @@ function ClientFormDialog({
             </div>
           </div>
 
+          </FormSection>
+
+          <FormSection id="client-permis" icon="document-signed" title={tx("Permis", "رخصة السياقة")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="licenseNumber">{trUi("ui.n_permis")}</Label>
@@ -932,6 +1217,9 @@ function ClientFormDialog({
             </div>
           </div>
 
+          </FormSection>
+
+          <FormSection id="client-coordonnees" icon="phone" title={tx("Coordonnées", "معلومات الاتصال")}>
           <div className="space-y-1.5">
             <Label htmlFor="phone">{trUi("ui.telephone")}</Label>
             <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required defaultValue={client?.phone} placeholder="+212 6XX-XXXXXX" />
@@ -983,6 +1271,11 @@ function ClientFormDialog({
             <Textarea id="address" name="address" defaultValue={client?.address || ""} rows={2} />
           </div>
 
+          </FormSection>
+
+          {canScan && <div id="client-tasrih"><ClientTasrihProfileFields profile={client} ar={ar} /></div>}
+
+          <FormSection id="client-statut" icon="checklist" title={tx("Statut et notes", "الحالة والملاحظات")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="kycStatus">{trUi("ui.statut_kyc")}</Label>
@@ -997,17 +1290,20 @@ function ClientFormDialog({
             </div>
           </div>
 
-          {canScan && <ClientTasrihProfileFields profile={client} ar={ar} />}
-
           <div className="space-y-1.5">
             <Label htmlFor="notes">{trUi("ui.notes")}</Label>
             <Textarea id="notes" name="notes" defaultValue={client?.notes || ""} rows={2} />
           </div>
 
+          {reviewRequired && <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" checked={reviewed} disabled={scanning || saving} onChange={event => setReviewed(event.target.checked)} />
+            {tx("J’ai vérifié les champs avec les pièces avant l’enregistrement.", "تحققت من الحقول بمقارنتها بالوثائق قبل الحفظ.")}
+          </label>}
+          </FormSection>
           </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close} disabled={saving || scanning}>{trUi("common.cancel")}</Button>
-            <Button type="submit" disabled={saving || scanning} variant="brand">
+            <Button type="submit" disabled={saving || scanning || incompletePhotos || (reviewRequired && !reviewed)} variant="brand">
               {saving ? trUi("common.saving") : isEdit ? trUi("common.save") : trUi("common.add")}
             </Button>
           </DialogFooter>

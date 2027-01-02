@@ -4,7 +4,7 @@ import type { CockpitDestination } from "./cockpit-app";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
-import { CalendarDays, ChevronDown, ChevronRight, ClipboardCheck, MessageCircle, Phone, RotateCcw, Search, SlidersHorizontal, UserRound, X } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronRight, CircleCheck, ClipboardCheck, MessageCircle, Phone, RotateCcw, Search, SlidersHorizontal, TriangleAlert, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -26,12 +26,17 @@ import { WorkspaceIndex } from "./workspace-index";
 import "./workspace.css";
 import "./pilot/pilot.css";
 import "./operational-panels.css";
+/* Finition premium : dernière couche, après toutes les autres. */
+import "./premium.css";
+import "./aurora.css";
 import { PilotKpis } from "./pilot/pilot-top";
 import type { ChartPresentation } from "./chart-motion";
 import { FinanceSummary } from "./finance-summary";
 import { dashboardAttention } from "@/lib/cockpit/dashboard-attention";
 import { AttentionBrief } from "./attention-brief";
 import { DispatchHero } from "./dispatch-hero";
+import { MobileHeroReturn } from "./mobile-hero-return";
+import { heroReturn } from "@/lib/cockpit/hero-return";
 import { BillingQueue } from "./billing-queue";
 import { whatsappLink } from "@/lib/cockpit/contact-links";
 import { ajouterJours, cleJour, dateDuJourMaroc, jourCivilMaroc } from "@/lib/date-maroc";
@@ -58,6 +63,27 @@ import {
   sortActions,
   splitClientName,
 } from "@/lib/cockpit/dashboard-cockpit";
+
+let lowerPanelsPresented = false;
+
+function useLowerPanelEntrance(ready: boolean) {
+  const [entering, setEntering] = React.useState(false);
+  React.useEffect(() => {
+    if (!ready || lowerPanelsPresented) return;
+    const frame = window.requestAnimationFrame(() => {
+      if (lowerPanelsPresented) return;
+      lowerPanelsPresented = true;
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setEntering(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [ready]);
+  React.useEffect(() => {
+    if (!entering) return;
+    const timer = window.setTimeout(() => setEntering(false), 460);
+    return () => window.clearTimeout(timer);
+  }, [entering]);
+  return entering && ready;
+}
 
 const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? record.fr;
 
@@ -91,12 +117,14 @@ const MOVEMENT_TABS = {
   timeline: { fr: "Chronologie", ar: "التسلسل الزمني" },
   departures: { fr: "Départs", ar: "المغادرات" },
   returns: { fr: "Retours", ar: "العودات" },
-  overdueReturns: { fr: "Retards antérieurs", ar: "الإرجاعات المتأخرة" },
+  overdueReturns: { fr: "Retours en retard", ar: "الإرجاعات المتأخرة" },
 };
 type MovementTab = DashboardMovementTab;
 const movementTabs = Object.keys(MOVEMENT_TABS) as MovementTab[];
 
 const ACTION_LIMIT = 4;
+/** En dessous, filtrer la liste n'apporte rien : elle tient d'un coup d'œil. */
+const FILTER_THRESHOLD = 3;
 const MOVEMENT_LIMIT = 6;
 const mobileQuery = "(max-width: 600px)";
 function subscribeMobile(onChange: () => void) {
@@ -177,6 +205,7 @@ export function CockpitDashboard({
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
   const [billing, setBilling] = React.useState(false);
+  const lowerEntry = useLowerPanelEntrance(!loading && !error && !financeDetail);
   const financialPresentation = React.useRef<ChartPresentation>(null);
   const billingReturnFocus = React.useRef<HTMLElement | null>(null);
   const collapseActionsRef = React.useRef<HTMLButtonElement | null>(null);
@@ -228,6 +257,7 @@ export function CockpitDashboard({
   });
   const remainingActions = filteredActions.length - ACTION_LIMIT;
   const visibleActionCount = actionsExpanded ? filteredActions.length : Math.min(filteredActions.length, ACTION_LIMIT);
+  const visibleActions = filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT);
   const hasActiveActionFilters = actionTab !== "all" || normalizedActionQuery.length > 0;
   const category = ACTION_CATEGORIES.find((option) => option.id === actionTab);
   const actionCount = (filter: string) => formatCount(actions.filter((item) => matchesAction(item, filter)).length);
@@ -390,16 +420,24 @@ export function CockpitDashboard({
     .filter((action) => action.kind === "unpaid")
     .sort((a, b) => (a.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER) - (b.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER));
   const isLive = snapshot.source === "live";
+  // L'API plafonne cet aperçu à 8 dossiers : au-delà, le total exact est inconnu.
+  const lateDepartureCount = actions.filter(action => action.kind === "late_departure").length;
+  const lateDepartures = !isLive || snapshot.warnings?.includes("actions.late_departure") ? undefined
+    : lateDepartureCount >= 8 ? "8+" : formatCount(lateDepartureCount);
 
   const attention = dashboardAttention({ ...snapshot, actions }, canSeeMovementDetails);
   const linkedReturn = canSeeMovementDetails && attention && "action" in attention && attention.action.kind === "late_return"
     ? returns.find(row => `ret-${row.id}` === attention.action.id)
     : undefined;
-  const hero = <DispatchHero snapshot={snapshot} lang={lang} canViewFleet={canNavigate("vehicles")}
+  const attentionMovement = attention && "action" in attention ? [...departures, ...returns].find(row =>
+    attention.action.id === `${row.kind === "departure" ? "dep" : "ret"}-${row.id}`) : undefined;
+  const nextHeroReturn = canSeeMovementDetails && !stale ? heroReturn(snapshot) : undefined;
+  const hero = <DispatchHero snapshot={snapshot} lang={lang} mobile={isMobile} canViewFleet={canNavigate("vehicles")}
     onNew={canNavigate("reservations") ? onNewReservation : undefined}
     onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())}
-    pending={loading || refreshing} stale={stale} loading={loading} error={error} showMovements={canSeeMovementDetails}
-    attention={!loading && !error && attention ? <AttentionBrief attention={attention} linkedReturn={linkedReturn} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} /> : undefined}
+    pending={loading || refreshing} stale={stale} loading={loading} error={error} showMovements={canSeeMovementDetails} onOpenMovement={onMovementAction}
+    mobileReturn={!loading && !error && nextHeroReturn && (isMobile || !actions.some(action => action.kind === "late_return" && (action.recordId === nextHeroReturn.id || action.id === `ret-${nextHeroReturn.id}`))) ? <MobileHeroReturn row={nextHeroReturn} now={snapshot.now} lang={lang} onOpen={onMovementAction} horizon={isMobile} /> : undefined}
+    attention={!loading && !error && attention ? <AttentionBrief attention={attention} now={snapshot.now} movement={attentionMovement} linkedReturn={linkedReturn} summaryOnly={attention.kind === "movement" || visibleActions.some(item => "action" in attention && item.id === attention.action.id)} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} /> : undefined}
     onMovement={(movement) => {
       setMovementQuery("");
       setMovementsExpanded(false);
@@ -438,15 +476,16 @@ export function CockpitDashboard({
 
   const fr = lang === "fr";
   const active = canNavigate("reservations") ? snapshot.kpis.find(kpi => kpi.id === "active") : undefined;
+  const mobilePeriodControl = <div className="finance-period-mobile" role="group" aria-label={fr ? "Période financière" : "الفترة المالية"}>
+    {periodLabels.map(({ key, label }) => <button type="button" key={key} aria-pressed={key === periodKey} aria-label={label}
+      onClick={() => updateDashboardUrl({ period: key })}>
+      {key === "month" ? (fr ? "Ce mois" : "هذا الشهر") : key === "previous" ? (fr ? "Mois préc." : "الشهر الماضي") : (fr ? "7 jours" : "7 أيام")}
+    </button>)}
+  </div>;
   const finances = (
     <>
       {revenue && <FinanceSummary presentation={financialPresentation} snapshot={snapshot} lang={lang} mobile={isMobile && !financeDetail} onOpen={financeDetail ? undefined : onFinances}
-        periodControl={isMobile && !financeDetail ? <div className="finance-period-mobile" role="group" aria-label={fr ? "Période financière" : "الفترة المالية"}>
-          {periodLabels.map(({ key, label }) => <button type="button" key={key} aria-pressed={key === periodKey} aria-label={label}
-            onClick={() => updateDashboardUrl({ period: key })}>
-            {key === "month" ? (fr ? "Ce mois" : "هذا الشهر") : key === "previous" ? (fr ? "Mois préc." : "الشهر الماضي") : (fr ? "7 jours" : "7 أيام")}
-          </button>)}
-        </div> : <select aria-label={fr ? "Période financière" : "الفترة المالية"} value={periodKey}
+        periodControl={isMobile && !financeDetail ? undefined : <select aria-label={fr ? "Période financière" : "الفترة المالية"} value={periodKey}
           onChange={event => updateDashboardUrl({ period: parseDashboardPeriod(event.target.value) })}>
           {periodLabels.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
         </select>} />}
@@ -541,7 +580,7 @@ export function CockpitDashboard({
                       type="button"
                       className="shift-search-clear"
                       onClick={() => { setActionQuery(""); actionSearchRef.current?.focus(); }}
-                      aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
+                      title={lang === "fr" ? "Effacer la recherche" : "مسح البحث"} aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
                     >
                       <X size={13} aria-hidden="true" />
                     </button>
@@ -590,30 +629,10 @@ export function CockpitDashboard({
                   </button>
                 )}
   </>;
-  return (
-    <div className="pilot-root" data-hierarchy={attention?.kind ?? "calm"} aria-busy={refreshing || undefined}>
-      {hero}
-      {billing && canNavigate("reservations") && canNavigate("invoices") && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
-        setBilling(false);
-        if (restoreFocus) requestAnimationFrame(() => {
-          if (billingReturnFocus.current?.isConnected) billingReturnFocus.current.focus();
-        });
-      }} onOpen={onOpenReservation} />}
-      <PilotKpis snapshot={snapshot} lang={lang}
-        access={{ fleet: canNavigate("vehicles"), reservations: canNavigate("reservations"), invoices: canNavigate("invoices") }}
-        onInvoices={canNavigate("invoices") ? () => onNavigate("invoices") : undefined}
-        onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
-        onAvailabilitySearch={onAvailabilitySearch}
-        onCollections={canNavigate("invoices") ? scope => onNavigate("invoices", { kind: "collections", scope }) : undefined}
-        onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
-          billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-          setBilling(true);
-        } : undefined} />
-      {(!isMobile || hasActionSources || canSeeMovementDetails) && <div className="shift-grid-primary">
-        {canSeeMovementDetails && (
+  const movementsPanel = canSeeMovementDetails && (
           <section id="ck-activity" data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="dispatch-ticket-shell">
             <Sheet open={agendaOpen} onOpenChange={setAgendaOpen}>
-              <DispatchTicket rows={[...departures, ...returns]} now={snapshot.now} lang={lang}
+              <DispatchTicket rows={[...departures, ...returns]} now={snapshot.now} lang={lang} handledActions={actions} onLocateAction={locateAction} lateDepartures={lateDepartures}
                 counts={[
                   dayCounts?.departures ?? null,
                   dayCounts?.returns ?? null,
@@ -668,7 +687,7 @@ export function CockpitDashboard({
                   controlsId="ck-panel-movements"
                   active={movementTab === tab}
                   onClick={() => selectMovementTab(tab)}
-                  label={tab === "timeline" ? (lang === "fr" ? "Tous" : "الكل") : tab === "overdueReturns" ? (lang === "fr" ? "Retards" : "المتأخرة") : tr(MOVEMENT_TABS[tab], lang)}
+                  label={tab === "timeline" ? (lang === "fr" ? "Tous" : "الكل") : tab === "overdueReturns" ? (lang === "fr" ? "Retours en retard" : "الإرجاعات المتأخرة") : tr(MOVEMENT_TABS[tab], lang)}
                   fullLabel={tab === "timeline" || tab === "overdueReturns" ? `${tr(MOVEMENT_TABS[tab], lang)} ${formatCount(movementTabCounts[tab])}` : undefined}
                   count={movementTabCounts[tab]}
                 />
@@ -710,7 +729,7 @@ export function CockpitDashboard({
                       type="button"
                       className="shift-search-clear"
                       onClick={() => { setMovementQuery(""); movementSearchRef.current?.focus(); }}
-                      aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
+                      title={lang === "fr" ? "Effacer la recherche" : "مسح البحث"} aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
                     >
                       <X size={13} aria-hidden="true" />
                     </button>
@@ -818,14 +837,15 @@ export function CockpitDashboard({
               </SheetContent>
             </Sheet>
           </section>
-        )}
-
-        {(!isMobile || hasActionSources) && <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox">
+        );
+  const prioritiesPanel = (!isMobile || hasActionSources) && <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox" data-compact={visibleActionCount <= 2 || undefined} data-status={actions.length ? "pending" : !loading && !error && !hasActionWarning && hasActionSources && !stale ? "clear" : "unknown"}>
           <InstrumentPixels />
           <header className="shift-section">
-            <h2 id="ck-actions-title" tabIndex={-1}>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</h2>
+            <h2 id="ck-actions-title" tabIndex={-1}><span className="panel-heading-icon" aria-hidden="true"><TriangleAlert className="pilot-status-default" size={20} /><CircleCheck className="pilot-status-check" size={20} /></span><span className="action-heading-standard">{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</span><span className="action-heading-clear">{lang === "fr" ? "Aucune action prioritaire" : "لا يلزم أي إجراء"}</span></h2>
+            <span className="reference-queue-clear">{fr ? "Tout est à jour pour le moment" : "كل شيء محدّث حاليًا"}</span>
+            <ChevronDown className="reference-queue-chevron" size={18} aria-hidden="true" />
             <strong role="status" dir="ltr">{formatCount(actions.length)}</strong>
-          {actions.length > 0 && (isMobile ? (
+          {(actions.length > FILTER_THRESHOLD || hasActiveActionFilters) && (isMobile ? (
               <DialogPrimitive.Root open={actionFiltersOpen} onOpenChange={setActionFiltersOpen}>
                 <DialogPrimitive.Trigger className="queue-filter-trigger" data-filtered={hasActiveActionFilters}>
                   {actionFilterTrigger}
@@ -905,8 +925,9 @@ export function CockpitDashboard({
             </div>
           ) : (
             <ul ref={actionListRef} key={actionTab} className="shift-action-list" id="ck-queue-items">
-              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item, index) => {
-                const vehicle = item.kind === "late_return" ? returns.find(row => `ret-${row.id}` === item.id) : undefined;
+              {visibleActions.map((item, index) => {
+                const vehicle = item.kind === "late_return" ? returns.find(row => item.recordId === row.id || `ret-${row.id}` === item.id)
+                  : item.kind === "late_departure" ? departures.find(row => item.recordId === row.id || `dep-${row.id}` === item.id) : undefined;
                 const documentVehicle = item.kind === "document" && canLoadPlanning && snapshot.source === "live" ? planningVehicles.find(row => row.id === item.recordId) : undefined;
                 return <ActionItem
                   key={item.id}
@@ -915,14 +936,16 @@ export function CockpitDashboard({
                   lang={lang}
                   onAction={canNavigate(item.target) ? onAction : undefined}
                   movement={vehicle}
+                  now={snapshot.now}
                   vehicle={vehicle ? { name: vehicle.vehicle, plate: vehicle.plate, photo: photosByPlate.get(vehicle.plate) }
-                    : documentVehicle ? { name: `${documentVehicle.brand} ${documentVehicle.model}`, plate: documentVehicle.plate, photo: documentVehicle } : undefined}
+                    : documentVehicle ? { name: `${documentVehicle.brand} ${documentVehicle.model}`, plate: documentVehicle.plate, photo: documentVehicle }
+                    : canNavigate("vehicles") && item.vehiclePlate ? { plate: item.vehiclePlate } : undefined}
                 />;
               })}
             </ul>
           )}
 
-          {actions.length > 0 && (
+          {actions.length > 0 && (remainingActions > 0 || hasActiveActionFilters) && (
             <div className="queue-timeline-footer">
               <span role="status">{lang === "fr"
                 ? `${formatCount(visibleActionCount)} action${visibleActionCount === 1 ? "" : "s"} affichée${visibleActionCount === 1 ? "" : "s"} sur ${formatCount(filteredActions.length)}${hasActiveActionFilters ? " résultats" : ""}`
@@ -947,9 +970,38 @@ export function CockpitDashboard({
               )}
             </div>
           )}
-        </section>}
-
-      </div>}
+        </section>;
+  const operations = (!isMobile || hasActionSources || canSeeMovementDetails) && (
+    <div className="shift-grid-primary">
+      {isMobile ? <>{prioritiesPanel}{movementsPanel}</> : <>{movementsPanel}{prioritiesPanel}</>}
+    </div>
+  );
+  const kpis = <PilotKpis snapshot={snapshot} lang={lang} mobileFinance={isMobile && revenue ? finances : undefined} mobilePeriodControl={isMobile && canNavigate("reservations") ? mobilePeriodControl : undefined}
+        mobileAfterMetrics={isMobile ? operations : undefined} mobileOverview={isMobile} onReservations={() => onNavigate("reservations")}
+        access={{ fleet: canNavigate("vehicles"), reservations: canNavigate("reservations"), invoices: canNavigate("invoices") }}
+        onInvoices={canNavigate("invoices") ? () => onNavigate("invoices") : undefined}
+        onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
+        onOpenVehicle={id => onNavigate("vehicles", { kind: "vehicle", id })}
+        onOpenFleet={() => onNavigate("vehicles")}
+        onAvailabilitySearch={onAvailabilitySearch}
+        onNew={canNavigate("reservations") ? onNewReservation : undefined}
+        onCollections={canNavigate("invoices") ? scope => onNavigate("invoices", { kind: "collections", scope }) : undefined}
+        onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
+          billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          setBilling(true);
+        } : undefined} />;
+  return (
+    <div className="pilot-root" data-hierarchy={attention?.kind ?? "calm"} data-lower-entry={lowerEntry || undefined} data-mobile-reference={isMobile || undefined} aria-busy={refreshing || undefined}>
+      {hero}
+      {billing && canNavigate("reservations") && canNavigate("invoices") && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
+        setBilling(false);
+        if (restoreFocus) requestAnimationFrame(() => {
+          if (billingReturnFocus.current?.isConnected) billingReturnFocus.current.focus();
+        });
+      }} onOpen={onOpenReservation} />}
+      {kpis}
+      {isMobile && !canNavigate("reservations") && !canNavigate("invoices") && !canNavigate("vehicles") ? operations : null}
+      {!isMobile && operations}
       {snapshot.notices.length > 0 && (
         <section aria-label={lang === "fr" ? "Pour information" : "للعلم"} className="shift-notices">
           <button
@@ -981,7 +1033,7 @@ export function CockpitDashboard({
           ))}
         </section>
       )}
-      {finances}
+      {(!isMobile || !revenue) && finances}
       {canNavigate("calendar") && (
         <div className="shift-grid-planning" data-desk-target="fleet-planning-title">
           <div className="gantt-panel">
@@ -1146,7 +1198,7 @@ function ActivityRow({
       </button>
       <div className="movement-contact">{wa && <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={"WhatsApp · "+display} title="WhatsApp"><MessageCircle size={17}/></a>}{phone && (
         <Button asChild variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0">
-          <a href={"tel:" + phone.replace(/[\s()-]/g, "")} aria-label={(lang === "fr" ? "Appeler " : "اتصال ") + display}>
+          <a href={"tel:" + phone.replace(/[\s()-]/g, "")} title={(lang === "fr" ? "Appeler " : "اتصال ") + display} aria-label={(lang === "fr" ? "Appeler " : "اتصال ") + display}>
             <Phone size={16} aria-hidden="true" />
           </a>
         </Button>

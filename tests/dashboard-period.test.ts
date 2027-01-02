@@ -36,12 +36,26 @@ describe("Fenêtres TTC semi-ouvertes en Africa/Casablanca", () => {
     expect([period.from, period.to]).toEqual(bounds(current));
   });
   it.each([
-    ["2025-02-25T12:30:00.000Z", "2025-02-18T11:30:00.000Z", "2025-02-11T11:30:00.000Z"],
-    ["2025-04-08T12:30:00.000Z", "2025-04-01T13:30:00.000Z", "2025-03-25T13:30:00.000Z"],
-  ])("week conserve l'heure locale et la contiguïté au %s", (now, split, start) => {
+    ["2025-02-25T12:30:00.000Z", "2025-02-19", "2025-02-12", "2025-02-18T11:30:00.000Z"],
+    ["2025-04-08T12:30:00.000Z", "2025-04-02", "2025-03-26", "2025-04-01T13:30:00.000Z"],
+  ])("week couvre sept dates civiles et compare à la même heure locale au %s", (now, start, referenceStart, referenceEnd) => {
     const { current, reference } = dashboardPeriod(D(now), "week");
-    expect(bounds(current)).toEqual([split, now]);
-    expect(bounds(reference)).toEqual([start, split]);
+    expect(dateDuJourMaroc(current.gte)).toBe(start);
+    expect(dateDuJourMaroc(reference.gte)).toBe(referenceStart);
+    expect(current.lt).toEqual(D(now));
+    expect(reference.lt).toEqual(D(referenceEnd));
+    expect(daysDiff(current.gte, current.lt)).toBe(6);
+    expect(daysDiff(reference.gte, reference.lt)).toBe(6);
+    expect(reference.lt.getTime()).toBeLessThanOrEqual(current.gte.getTime());
+  });
+  it("conserve sept dates, avec un dernier jour vide, à minuit marocain", () => {
+    const now = D("2026-05-31T23:00:00Z");
+    const snapshot = buildDemoSnapshot({}, "week", now);
+    const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue")!;
+    expect(revenue.spark).toHaveLength(7);
+    expect(revenue.spark?.at(-1)).toBe(0);
+    expect(revenue.prevSpark).toHaveLength(7);
+    expect(revenue.prevSpark?.at(-1)).toBe(0);
   });
   it.each([
     ["2025-02-23T10:00:00Z", 25], ["2025-04-06T10:00:00Z", 23],
@@ -69,7 +83,8 @@ describe("Contrat de démonstration", () => {
       amounts.add(ttc.value);
       expect(ttc.compareLabel).toEqual(dashboardPeriod(now, key).compareLabel);
       expect(snapshot.period).toEqual(dashboardPeriod(now, key).period);
-      expect({ ...snapshot, period: month.period, kpis: snapshot.kpis.filter(k => k.id !== "revenue") })
+      expect(snapshot.revenueReservations?.reduce((sum, row) => sum + row.amount, 0)).toBe(ttc.value);
+      expect({ ...snapshot, period: month.period, revenueReservations: month.revenueReservations, kpis: snapshot.kpis.filter(k => k.id !== "revenue") })
         .toEqual({ ...month, kpis: month.kpis.filter(k => k.id !== "revenue") });
     }
     expect(amounts.size).toBe(3);

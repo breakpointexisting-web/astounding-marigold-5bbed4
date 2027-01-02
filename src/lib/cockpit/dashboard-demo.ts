@@ -189,24 +189,27 @@ function dailyTTC(dayKey: string, extreme: boolean): number {
   return extreme ? amount * 20 : amount;
 }
 
-function daySeries(window: { gte: Date; lt: Date }, extreme: boolean): number[] {
+function daySeries(window: { gte: Date; lt: Date }, extreme: boolean, week = false): number[] {
   const first = jourCivilMaroc(window.gte);
-  const span = Math.max(1, daysDiff(window.gte, new Date(window.lt.getTime() - 1)) + 1);
-  return Array.from({ length: Math.min(span, 40) }, (_, i) => dailyTTC(cleJour(ajouterJours(first, i)), extreme));
+  const span = week ? 7 : Math.max(1, daysDiff(window.gte, new Date(window.lt.getTime() - 1)) + 1);
+  return Array.from({ length: Math.min(span, 40) }, (_, i) => {
+    const day = ajouterJours(first, i);
+    return instantEnMaroc(day) >= window.lt ? 0 : dailyTTC(cleJour(day), extreme);
+  });
 }
 
 /* ------------------------------------------------------------------ */
 /*  KPI                                                               */
 /* ------------------------------------------------------------------ */
 function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, empty = false): KpiData[] {
-  const spark = daySeries(windows.current, extreme);
-  const prevSpark = daySeries(windows.reference, extreme);
+  const spark = daySeries(windows.current, extreme, windows.period.key === "week");
+  const prevSpark = daySeries(windows.reference, extreme, windows.period.key === "week");
   const value = spark.reduce((s, v) => s + v, 0);
   const prevTotal = prevSpark.reduce((s, v) => s + v, 0);
   return [
     {
       id: "revenue",
-      label: FR_AR("Montant des réservations TTC", "مبلغ الحجوزات شامل الضريبة"),
+      label: FR_AR("Montant encaissé des réservations", "المبلغ المحصل من الحجوزات"),
       value,
       format: "mad",
       prevTotal,
@@ -215,14 +218,14 @@ function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, emp
       compareLabel: windows.compareLabel,
       spark,
       prevSpark,
-      foot: FR_AR("Par date de départ · hors encaissements", "حسب تاريخ المغادرة، وليس المبالغ المحصّلة"),
+      foot: FR_AR("Par date de création · selon le statut actuel", "حسب تاريخ الإنشاء · وفق حالة الدفع الحالية"),
     },
     {
       id: "occupancy",
       label: FR_AR("Taux d’occupation", "نسبة الإشغال"),
       value: occupancyRate({ rented: RENTED, maintenance: MAINTENANCE, total: FLEET_TOTAL }),
       format: "pct",
-      compareLabel: FR_AR(`${RENTED} loués sur ${USABLE} véhicules utilisables`, `${RENTED} مكتراة من ${USABLE} مركبة قابلة للاستعمال`),
+      compareLabel: FR_AR(`${RENTED} ${RENTED === 1 ? "loué" : "loués"} sur ${USABLE} véhicules utilisables`, `${RENTED} مكتراة من ${USABLE} مركبة قابلة للاستعمال`),
       spark: [15, 23, 31, 23, 23, 15, 23],
       foot: FR_AR(`${MAINTENANCE} véhicule immobilisé exclu du dénominateur.`, `تُستثنى ${MAINTENANCE} مركبة متوقفة من المقام.`),
       occupiedCount: RENTED, usableVehicles: USABLE, totalVehicles: FLEET_TOTAL,
@@ -299,7 +302,8 @@ function actions(): ActionItemData[] {
       id: "claim-sin-0003",
       kind: "claim",
       severity: "high",
-      title: "SIN-2026-0003 · Hyundai i10",
+      title: `SIN-2026-0003 · ${name(vehicleById("v04"))}`,
+      vehiclePlate: vehicleById("v04").plate,
       detail: FR_AR("Dossier en brouillon", "مسودة ملف"),
       amount: 6_500,
       ageDays: 6,
@@ -481,6 +485,15 @@ export function buildDemoSnapshot(
       }
     : baseMovements;
 
+  const indicators = kpis(windows, Boolean(extreme), Boolean(empty));
+  const firstRevenueDay = jourCivilMaroc(windows.current.gte);
+  // The design fixture already has synthetic daily totals. Show a demo
+  // receipt for each nonzero day without changing the finance card's series.
+  const revenueReservations = (indicators.find(kpi => kpi.id === "revenue")?.spark ?? []).flatMap((amount, i) => {
+    const day = cleJour(ajouterJours(firstRevenueDay, i));
+    return amount ? [{ reference: `DEMO-${day}`, day, amount }] : [];
+  });
+
   return {
     source: "demo",
     warnings: flags.partial ? ["todayCounts.returns"] : [],
@@ -495,10 +508,12 @@ export function buildDemoSnapshot(
       agency: "Casablanca",
     },
     now: iso(now),
-    kpis: kpis(windows, Boolean(extreme), Boolean(empty)),
+    kpis: indicators,
+    revenueReservations,
     unbilledReservations: empty ? { amount: 0, count: 0 } : DEMO_UNBILLED,
     actions: allActions,
     fleet: FLEET,
+    parkingVehicles: DEMO_VEHICLES.map(({ id, plate, status }) => ({ id, plate, status })),
     planning: { days: planningDays(now), rows: planningRows() },
     movements: allMovements,
     notices: [],

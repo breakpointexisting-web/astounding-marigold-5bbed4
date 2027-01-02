@@ -5,6 +5,13 @@ import { db } from "@/lib/db";
 import { normalizeVehicleImageUrl } from "@/lib/vehicle-image";
 import { notifySitePublic } from "@/lib/site-revalidate";
 import { parseOptionalInt } from "@/lib/parse-int";
+import { requireAdmin } from "@/lib/api-auth";
+import { activeReservationStatuses, deletionConflict, protectedReservationHistory } from "@/lib/record-deletion";
+
+const deleteCounts = {
+  reservations: true, maintenanceRecords: true, expenses: true, rentalPayments: true,
+  sinistres: true, infractions: true, tasrihPreDeclarations: true, policesAssurance: true,
+} as const;
 
 // GET /api/vehicles/[id]
 export async function GET(
@@ -132,87 +139,79 @@ export async function PUT(
 
 // DELETE /api/vehicles/[id]
 //
-// Un véhicule lié à des réservations / maintenances / dépenses ne peut pas être
-// supprimé directement (contraintes FK). Sans `?force=1` on renvoie 409 avec le
-// décompte : l'interface affiche alors une confirmation explicite. Avec
-// `?force=1`, l'historique lié est supprimé avec le véhicule (transaction).
+// Sans confirmation, renvoie le décompte de l'historique supprimable.
+// Le mode force ne contourne pas les dossiers protégés.
 export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const guard = await requireAdmin(req);
+  if (!guard.ok) return guard.response;
   const { id } = await params;
-  const { searchParams } = new URL(req.url);
-  const force = searchParams.get("force") === "1" || searchParams.get("force") === "true";
-
-  const vehicle = await db.vehicle.findUnique({
-    where: { id },
-    select: {
-      id: true, brand: true, model: true, plate: true,
-      credit: { select: { id: true } },
-      _count: { select: { reservations: true, maintenanceRecords: true, expenses: true, rentalPayments: true } },
-    },
-  });
-  if (!vehicle) {
-    return NextResponse.json({ error: "Véhicule introuvable" }, { status: 404 });
-  }
-
-  const { reservations, maintenanceRecords, expenses } = vehicle._count;
-  const financialRecords = vehicle._count.rentalPayments + (vehicle.credit ? 1 : 0);
-  const linked = reservations + maintenanceRecords + expenses + financialRecords;
-
-  if (linked > 0 && !force) {
-    return NextResponse.json(
-      {
-        error:
-          "Ce véhicule est lié à un historique. Supprimez-le définitivement avec son historique ?",
-        code: "LINKED_RECORDS",
-        counts: { reservations, maintenanceRecords, expenses, financialRecords },
-      },
-      { status: 409 },
-    );
-  }
-
+  const forceValue = new URL(req.url).searchParams.get("force");
+  const force = forceValue === "1" || forceValue === "true";
   try {
-    await db.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
+      const vehicle = await tx.vehicle.findUnique({
+        where: { id },
+        select: {
+          id: true, brand: true, model: true, plate: true,
+          credit: { select: { id: true } },
+          _count: { select: deleteCounts },
+        },
+      });
+      if (!vehicle) return { kind: "missing" } as const;
+      const { reservations, maintenanceRecords, expenses, rentalPayments, sinistres, infractions, tasrihPreDeclarations, policesAssurance } = vehicle._count;
+      const financialRecords = rentalPayments + Number(Boolean(vehicle.credit));
+      const counts = { reservations, maintenanceRecords, expenses, financialRecords };
+      // Keep independent dossiers intact, including a dossier attached to a
+      // reservation whose vehicle was subsequently changed.
+      const reservationLinks = reservations > 0 && await tx.reservation.findFirst({
+        where: { vehicleId: id, OR: [{ status: { in: activeReservationStatuses } }, protectedReservationHistory] },
+        select: { id: true },
+      });
+      if (sinistres || infractions || tasrihPreDeclarations || policesAssurance || financialRecords || reservationLinks) {
+        const blockers = [
+          ...(sinistres ? [`${sinistres} sinistre(s)`] : []),
+          ...(infractions ? [`${infractions} infraction(s)`] : []),
+          ...(tasrihPreDeclarations ? [`${tasrihPreDeclarations} déclaration(s) Tasrih`] : []),
+          ...(policesAssurance ? [`${policesAssurance} police(s) d’assurance`] : []),
+          ...(financialRecords ? ["crédit ou encaissements liés"] : []),
+          ...(reservationLinks ? ["réservation active ou avec historique à conserver"] : []),
+        ];
+        return { kind: "protected", blockers } as const;
+      }
+      const linked = Object.values(counts).some(count => count > 0);
+      if (linked && !force) return { kind: "linked", counts } as const;
       if (reservations > 0) {
-        // Les inspections sont supprimées en cascade avec leur réservation ;
-        // les factures liées sont détachées (reservationId → null).
-        await tx.inspection.deleteMany({
-          where: { reservation: { vehicleId: id } },
-        });
-        await tx.invoice.updateMany({
-          where: { reservation: { vehicleId: id } },
-          data: { reservationId: null },
-        });
         await tx.reservation.deleteMany({ where: { vehicleId: id } });
       }
-      if (maintenanceRecords > 0) {
-        await tx.maintenanceRecord.deleteMany({ where: { vehicleId: id } });
-      }
-      // Les dépenses sont supprimées en cascade par la FK (onDelete: Cascade).
+      if (maintenanceRecords > 0) await tx.maintenanceRecord.deleteMany({ where: { vehicleId: id } });
       await tx.vehicle.delete({ where: { id } });
-    });
+      return { kind: "deleted", vehicle, linked } as const;
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+
+    if (result.kind === "missing") return NextResponse.json({ error: "Véhicule introuvable." }, { status: 404 });
+    if (result.kind === "protected") return NextResponse.json({
+      error: `Véhicule lié à des dossiers à conserver : ${result.blockers.join(", ")}. Aucun dossier n’a été supprimé.`,
+      code: "PROTECTED_RECORDS",
+    }, { status: 409 });
+    if (result.kind === "linked") return NextResponse.json({
+      error: "Ce véhicule est lié à un historique. Confirmez sa suppression avec cet historique.",
+      code: "LINKED_RECORDS", counts: result.counts,
+    }, { status: 409 });
+
+    const { vehicle, linked } = result;
     await logAction({
-      action: "delete",
-      entity: "vehicle",
-      entityId: id,
+      action: "delete", entity: "vehicle", entityId: id,
       entityLabel: `${vehicle.brand} ${vehicle.model} · ${vehicle.plate}`,
-      details: linked > 0
-        ? `Véhicule supprimé avec son historique (${reservations} réservation(s), ${maintenanceRecords} maintenance(s), ${expenses} dépense(s), ${financialRecords} élément(s) financier(s))`
-        : "Véhicule supprimé",
+      details: linked ? "Véhicule supprimé avec son historique" : "Véhicule supprimé",
     });
     notifySitePublic("vehicle.delete");
     return NextResponse.json({ success: true });
-  } catch (e) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2003") {
-      return NextResponse.json(
-        {
-          error:
-            "Suppression impossible : des enregistrements liés existent encore. Réessayez avec la suppression de l'historique.",
-        },
-        { status: 409 },
-      );
-    }
-    throw e;
+  } catch (error) {
+    const response = deletionConflict(error);
+    if (response) return response;
+    throw error;
   }
 }
